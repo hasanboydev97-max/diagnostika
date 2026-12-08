@@ -34,6 +34,7 @@ const ChessPuzzle = lazy(() => import('./pages/Games/ChessPuzzle'));
 const FlagQuiz = lazy(() => import('./pages/Games/FlagQuiz'));
 const SpellingBee = lazy(() => import('./pages/Games/SpellingBee'));
 const Shashka = lazy(() => import('./pages/Games/Shashka'));
+const GameContentEditor = lazy(() => import('./pages/Games/content/ContentEditor'));
 
 // OMR Routes
 const OMRGenerator = lazy(() => import('./pages/Admin/OMRGenerator'));
@@ -83,6 +84,7 @@ function App() {
             
             {/* Games Module */}
             <Route path="/games" element={<GamesList />} />
+            <Route path="/games/content" element={<GameContentEditor />} />
             <Route path="/games/math-ninja" element={<MathNinja />} />
             <Route path="/games/english-words" element={<EnglishWords />} />
             <Route path="/games/russian-words" element={<RussianWords />} />

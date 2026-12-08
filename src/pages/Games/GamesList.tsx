@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { fetchCurrentTeacher, getToken } from '../../lib/auth';
-import { Crown, ArrowLeft, Gamepad2, Brain, Flame, BookOpen, Languages, ChevronRight, Sparkles, Search, Grid, Zap, Map, Globe, Award, Headphones } from 'lucide-react';
+import { Crown, ArrowLeft, Gamepad2, Brain, Flame, BookOpen, Languages, ChevronRight, Sparkles, Search, Grid, Zap, Map, Globe, Award, Headphones, Database } from 'lucide-react';
 import QuestLevelMap from '../../components/games/QuestLevelMap';
 
 interface GameItem {
@@ -168,6 +168,16 @@ const GamesList = () => {
                 O'yinlar Portali
               </h1>
             </div>
+            {getToken() && (
+              <button
+                onClick={() => navigate('/games/content')}
+                className="ml-auto sm:ml-2 shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl border border-zinc-200 bg-white text-xs font-semibold text-zinc-700 hover:border-indigo-300 hover:text-indigo-700 cursor-pointer"
+                title="O'yinlar uchun so'z va savollarni boshqarish"
+              >
+                <Database className="w-4 h-4" />
+                <span>Kontent</span>
+              </button>
+            )}
           </div>
 
           {/* Mode Switcher */}
