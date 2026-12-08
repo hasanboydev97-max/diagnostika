@@ -1,7 +1,7 @@
 # 🏫 Maktab Diagnostika Platformasi
 
 Zamonaviy maktablar va o'quv markazlari uchun mo'ljallangan **Senior-level** Fullstack diagnostika platformasi. O'quvchining bilim darajasini avtomatik tahlil qilib, ota-onalar va o'qituvchilar uchun professional neyrotarmoq (Sun'iy Intellekt) xulosasi bilan birga taqdim etadi.
-
+  
 ---
 
 ## 🌟 Asosiy Imkoniyatlar (Features)
