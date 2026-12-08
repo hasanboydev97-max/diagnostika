@@ -9,7 +9,7 @@ export interface TriviaQuestion {
   options: string[];
 }
 
-const UZBEK_QUESTION_BANK: Record<string, TriviaQuestion[]> = {
+export const UZBEK_QUESTION_BANK: Record<string, TriviaQuestion[]> = {
   science: [
     {
       id: 'uz_sci_1',

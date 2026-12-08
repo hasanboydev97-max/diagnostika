@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, Trophy, Clock, X, Check, Flame, Languages, Heart } from 'lucide-react';
 import { toast } from 'sonner';
+import { WORD_BANK, type WordPair } from '../../data/games/russianWords';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 const GAME_ID = 'russian-words';
@@ -15,162 +16,10 @@ interface GameRecord {
   createdAt: string;
 }
 
-interface WordPair {
-  uzbek: string;
-  russian: string;
-  options: string[];
-}
 
 // ─── Vocabulary Bank ─────────────────────────────────────────────────────────
 // Each entry: uzbek word, correct Russian translation, 3 plausible WRONG options.
 // All Russian words verified for accuracy.
-const WORD_BANK: WordPair[] = [
-  // ─ Fruits & Food ─────────────────────────────────────────────────────────
-  { uzbek: 'Olma',       russian: 'Яблоко',      options: ['Груша', 'Слива', 'Дыня'] },
-  { uzbek: 'Nok',        russian: 'Груша',       options: ['Яблоко', 'Слива', 'Виноград'] },
-  { uzbek: 'Uzum',       russian: 'Виноград',    options: ['Яблоко', 'Вишня', 'Лимон'] },
-  { uzbek: 'Limon',      russian: 'Лимон',       options: ['Апельсин', 'Лайм', 'Грейпфрут'] },
-  { uzbek: 'Apelsin',    russian: 'Апельсин',    options: ['Лимон', 'Мандарин', 'Грейпфрут'] },
-  { uzbek: 'Gilos',      russian: 'Вишня',       options: ['Слива', 'Виноград', 'Ягода'] },
-  { uzbek: 'Shaftoli',   russian: 'Персик',      options: ['Слива', 'Абрикос', 'Манго'] },
-  { uzbek: "O'rik",     russian: 'Абрикос',     options: ['Персик', 'Слива', 'Вишня'] },
-  { uzbek: 'Tarvuz',     russian: 'Арбуз',       options: ['Дыня', 'Тыква', 'Огурец'] },
-  { uzbek: 'Non',        russian: 'Хлеб',        options: ['Торт', 'Печенье', 'Рис'] },
-  { uzbek: 'Guruch',     russian: 'Рис',         options: ['Пшеница', 'Кукуруза', 'Ячмень'] },
-  { uzbek: "Go'sht",    russian: 'Мясо',        options: ['Рыба', 'Яйцо', 'Молоко'] },
-  { uzbek: 'Tuxum',      russian: 'Яйцо',        options: ['Мясо', 'Сыр', 'Масло'] },
-  { uzbek: 'Sut',        russian: 'Молоко',      options: ['Вода', 'Сок', 'Йогурт'] },
-  { uzbek: 'Suv',        russian: 'Вода',        options: ['Сок', 'Молоко', 'Чай'] },
-  { uzbek: 'Choy',       russian: 'Чай',         options: ['Кофе', 'Сок', 'Молоко'] },
-  { uzbek: 'Qahva',      russian: 'Кофе',        options: ['Чай', 'Какао', 'Сок'] },
-  { uzbek: 'Shakar',     russian: 'Сахар',       options: ['Соль', 'Мёд', 'Мука'] },
-  { uzbek: 'Tuz',        russian: 'Соль',        options: ['Сахар', 'Перец', 'Мука'] },
-  // ─ Body Parts ──────────────────────────────────────────────────────────────
-  { uzbek: "Qo'l",      russian: 'Рука',        options: ['Нога', 'Ладонь', 'Палец'] },
-  { uzbek: "Ko'z",      russian: 'Глаз',        options: ['Нос', 'Рот', 'Ухо'] },
-  { uzbek: 'Quloq',      russian: 'Ухо',         options: ['Глаз', 'Нос', 'Щека'] },
-  { uzbek: 'Burun',      russian: 'Нос',         options: ['Рот', 'Глаз', 'Подбородок'] },
-  { uzbek: "Og'iz",     russian: 'Рот',         options: ['Нос', 'Губа', 'Подбородок'] },
-  { uzbek: 'Bosh',       russian: 'Голова',      options: ['Шея', 'Череп', 'Мозг'] },
-  { uzbek: 'Oyoq',       russian: 'Нога',        options: ['Ступня', 'Колено', 'Бедро'] },
-  { uzbek: 'Tish',       russian: 'Зуб',         options: ['Губа', 'Язык', 'Дёсна'] },
-  { uzbek: 'Yuz',        russian: 'Лицо',        options: ['Голова', 'Шея', 'Щека'] },
-  { uzbek: 'Qorin',      russian: 'Живот',       options: ['Грудь', 'Спина', 'Бедро'] },
-  { uzbek: 'Yelka',      russian: 'Плечо',       options: ['Локоть', 'Запястье', 'Грудь'] },
-  { uzbek: 'Tizza',      russian: 'Колено',      options: ['Лодыжка', 'Локоть', 'Бедро'] },
-  { uzbek: 'Barmoq',     russian: 'Палец',       options: ['Большой палец', 'Ладонь', 'Запястье'] },
-  // ─ Colors ───────────────────────────────────────────────────────────────────
-  { uzbek: "Ko'k",      russian: 'Синий',       options: ['Зелёный', 'Фиолетовый', 'Серый'] },
-  { uzbek: 'Yashil',     russian: 'Зелёный',     options: ['Синий', 'Жёлтый', 'Бирюзовый'] },
-  { uzbek: 'Qizil',      russian: 'Красный',     options: ['Розовый', 'Оранжевый', 'Бордовый'] },
-  { uzbek: 'Sariq',      russian: 'Жёлтый',      options: ['Оранжевый', 'Золотой', 'Бежевый'] },
-  { uzbek: 'Oq',         russian: 'Белый',       options: ['Серый', 'Кремовый', 'Серебряный'] },
-  { uzbek: 'Qora',       russian: 'Чёрный',      options: ['Серый', 'Тёмный', 'Коричневый'] },
-  { uzbek: 'Pushti',     russian: 'Розовый',     options: ['Фиолетовый', 'Сиреневый', 'Малиновый'] },
-  { uzbek: "To'q sariq", russian: 'Оранжевый',  options: ['Жёлтый', 'Золотой', 'Янтарный'] },
-  { uzbek: 'Jigarrang',  russian: 'Коричневый',  options: ['Бежевый', 'Загар', 'Бордовый'] },
-  { uzbek: 'Kulrang',    russian: 'Серый',       options: ['Серебряный', 'Белый', 'Чёрный'] },
-  // ─ Adjectives ──────────────────────────────────────────────────────────────
-  { uzbek: 'Katta',      russian: 'Большой',     options: ['Огромный', 'Широкий', 'Высокий'] },
-  { uzbek: 'Kichik',     russian: 'Маленький',   options: ['Крошечный', 'Короткий', 'Тонкий'] },
-  { uzbek: 'Baland',     russian: 'Высокий',     options: ['Длинный', 'Широкий', 'Большой'] },
-  { uzbek: 'Past',       russian: 'Низкий',      options: ['Короткий', 'Маленький', 'Плоский'] },
-  { uzbek: 'Tez',        russian: 'Быстрый',     options: ['Скорый', 'Стремительный', 'Резкий'] },
-  { uzbek: 'Sekin',      russian: 'Медленный',   options: ['Спокойный', 'Тихий', 'Мягкий'] },
-  { uzbek: 'Issiq',      russian: 'Горячий',     options: ['Тёплый', 'Жгучий', 'Знойный'] },
-  { uzbek: 'Sovuq',      russian: 'Холодный',    options: ['Прохладный', 'Морозный', 'Студёный'] },
-  { uzbek: 'Yangi',      russian: 'Новый',       options: ['Свежий', 'Современный', 'Недавний'] },
-  { uzbek: 'Eski',       russian: 'Старый',      options: ['Древний', 'Подержанный', 'Ветхий'] },
-  { uzbek: 'Chiroyli',   russian: 'Красивый',    options: ['Симпатичный', 'Милый', 'Прекрасный'] },
-  { uzbek: 'Yaxshi',     russian: 'Хороший',     options: ['Отличный', 'Прекрасный', 'Добрый'] },
-  { uzbek: 'Yomon',      russian: 'Плохой',      options: ['Ужасный', 'Бедный', 'Неверный'] },
-  // ─ Animals ──────────────────────────────────────────────────────────────────
-  { uzbek: 'Mushuk',     russian: 'Кошка',       options: ['Собака', 'Кролик', 'Лиса'] },
-  { uzbek: 'It',         russian: 'Собака',      options: ['Кошка', 'Волк', 'Лиса'] },
-  { uzbek: 'Ot',         russian: 'Лошадь',      options: ['Осёл', 'Верблюд', 'Корова'] },
-  { uzbek: 'Sigir',      russian: 'Корова',      options: ['Овца', 'Коза', 'Буйвол'] },
-  { uzbek: "Qo'y",      russian: 'Овца',        options: ['Коза', 'Ягнёнок', 'Свинья'] },
-  { uzbek: 'Qush',       russian: 'Птица',       options: ['Летучая мышь', 'Насекомое', 'Бабочка'] },
-  { uzbek: 'Baliq',      russian: 'Рыба',        options: ['Лягушка', 'Краб', 'Креветка'] },
-  { uzbek: 'Sher',       russian: 'Лев',         options: ['Тигр', 'Леопард', 'Гепард'] },
-  { uzbek: 'Fil',        russian: 'Слон',        options: ['Носорог', 'Бегемот', 'Жираф'] },
-  { uzbek: 'Maymun',     russian: 'Обезьяна',    options: ['Горилла', 'Шимпанзе', 'Бабуин'] },
-  { uzbek: "Bo'ri",     russian: 'Волк',        options: ['Лиса', 'Собака', 'Гиена'] },
-  { uzbek: 'Ayiq',       russian: 'Медведь',     options: ['Волк', 'Лев', 'Тигр'] },
-  { uzbek: 'Quyon',      russian: 'Кролик',      options: ['Заяц', 'Белка', 'Хомяк'] },
-  // ─ School & People ─────────────────────────────────────────────────────────
-  { uzbek: 'Maktab',     russian: 'Школа',       options: ['Колледж', 'Библиотека', 'Детский сад'] },
-  { uzbek: 'Dars',       russian: 'Урок',        options: ['Класс', 'Домашнее задание', 'Экзамен'] },
-  { uzbek: "O'qituvchi", russian: 'Учитель',     options: ['Профессор', 'Тренер', 'Репетитор'] },
-  { uzbek: "O'quvchi",  russian: 'Ученик',      options: ['Студент', 'Выпускник', 'Слушатель'] },
-  { uzbek: "Do'st",     russian: 'Друг',        options: ['Приятель', 'Товарищ', 'Коллега'] },
-  { uzbek: 'Oila',       russian: 'Семья',       options: ['Родственники', 'Пара', 'Сообщество'] },
-  { uzbek: 'Ota',        russian: 'Отец',        options: ['Дядя', 'Дедушка', 'Брат'] },
-  { uzbek: 'Ona',        russian: 'Мать',        options: ['Тётя', 'Бабушка', 'Сестра'] },
-  { uzbek: 'Aka',        russian: 'Брат',        options: ['Сестра', 'Кузен', 'Дядя'] },
-  { uzbek: 'Opa',        russian: 'Сестра',      options: ['Брат', 'Тётя', 'Кузина'] },
-  { uzbek: 'Shifokor',   russian: 'Врач',        options: ['Медсестра', 'Стоматолог', 'Хирург'] },
-  // ─ Places ───────────────────────────────────────────────────────────────────
-  { uzbek: 'Shahar',     russian: 'Город',       options: ['Посёлок', 'Деревня', 'Столица'] },
-  { uzbek: 'Qishloq',    russian: 'Деревня',     options: ['Посёлок', 'Город', 'Район'] },
-  { uzbek: "Ko'cha",    russian: 'Улица',       options: ['Проспект', 'Дорога', 'Переулок'] },
-  { uzbek: 'Bozor',      russian: 'Рынок',       options: ['Магазин', 'Торговый центр', 'Базар'] },
-  { uzbek: 'Kasalxona',  russian: 'Больница',    options: ['Клиника', 'Аптека', 'Диспансер'] },
-  { uzbek: 'Kutubxona',  russian: 'Библиотека',  options: ['Архив', 'Музей', 'Книжный магазин'] },
-  { uzbek: 'Masjid',     russian: 'Мечеть',      options: ['Церковь', 'Храм', 'Собор'] },
-  { uzbek: 'Park',       russian: 'Парк',        options: ['Сад', 'Зоопарк', 'Площадь'] },
-  // ─ Transport ──────────────────────────────────────────────────────────────
-  { uzbek: 'Mashina',    russian: 'Машина',      options: ['Фургон', 'Грузовик', 'Джип'] },
-  { uzbek: 'Avtobus',    russian: 'Автобус',     options: ['Трамвай', 'Маршрутка', 'Троллейбус'] },
-  { uzbek: 'Samolyot',   russian: 'Самолёт',     options: ['Вертолёт', 'Планёр', 'Реактивный самолёт'] },
-  { uzbek: 'Poyezd',     russian: 'Поезд',       options: ['Трамвай', 'Метро', 'Электричка'] },
-  { uzbek: 'Kema',       russian: 'Корабль',     options: ['Лодка', 'Паром', 'Яхта'] },
-  { uzbek: 'Velosiped',  russian: 'Велосипед',   options: ['Самокат', 'Трицикл', 'Мопед'] },
-  // ─ Technology ──────────────────────────────────────────────────────────────
-  { uzbek: 'Telefon',    russian: 'Телефон',     options: ['Планшет', 'Радио', 'Пейджер'] },
-  { uzbek: 'Kompyuter',  russian: 'Компьютер',   options: ['Ноутбук', 'Монитор', 'Принтер'] },
-  { uzbek: 'Televizor',  russian: 'Телевизор',   options: ['Экран', 'Монитор', 'Проектор'] },
-  { uzbek: 'Kamera',     russian: 'Камера',      options: ['Веб-камера', 'Сканер', 'Проектор'] },
-  // ─ Furniture & Home ─────────────────────────────────────────────────────────
-  { uzbek: 'Uy',         russian: 'Дом',         options: ['Квартира', 'Вилла', 'Коттедж'] },
-  { uzbek: 'Eshik',      russian: 'Дверь',       options: ['Ворота', 'Окно', 'Стена'] },
-  { uzbek: 'Deraza',     russian: 'Окно',        options: ['Дверь', 'Стекло', 'Штора'] },
-  { uzbek: 'Stol',       russian: 'Стол',        options: ['Парта', 'Прилавок', 'Полка'] },
-  { uzbek: 'Stul',       russian: 'Стул',        options: ['Скамейка', 'Диван', 'Табурет'] },
-  { uzbek: 'Karavot',    russian: 'Кровать',     options: ['Диван', 'Матрас', 'Кушетка'] },
-  { uzbek: 'Lampa',      russian: 'Лампа',       options: ['Лампочка', 'Свеча', 'Фонарь'] },
-  { uzbek: "Ko'zgu",    russian: 'Зеркало',     options: ['Стекло', 'Рамка', 'Экран'] },
-  { uzbek: 'Oshxona',    russian: 'Кухня',       options: ['Ванная', 'Спальня', 'Столовая'] },
-  { uzbek: 'Yotoqxona',  russian: 'Спальня',     options: ['Кухня', 'Кабинет', 'Гостиная'] },
-  { uzbek: 'Hammom',     russian: 'Ванная',      options: ['Туалет', 'Кухня', 'Спальня'] },
-  // ─ Stationery ──────────────────────────────────────────────────────────────
-  { uzbek: 'Kitob',      russian: 'Книга',       options: ['Журнал', 'Учебник', 'Дневник'] },
-  { uzbek: 'Qalam',      russian: 'Карандаш',    options: ['Ручка', 'Маркер', 'Мел'] },
-  { uzbek: 'Ruchka',     russian: 'Ручка',       options: ['Карандаш', 'Маркер', 'Фломастер'] },
-  { uzbek: 'Daftar',     russian: 'Тетрадь',     options: ['Книга', 'Дневник', 'Папка'] },
-  { uzbek: 'Sumka',      russian: 'Сумка',       options: ['Рюкзак', 'Чемодан', 'Кошелёк'] },
-  // ─ Clothing ────────────────────────────────────────────────────────────────
-  { uzbek: 'Kiyim',      russian: 'Одежда',      options: ['Костюм', 'Форма', 'Наряд'] },
-  { uzbek: "Ko'ylak",   russian: 'Рубашка',     options: ['Куртка', 'Блуза', 'Жилет'] },
-  { uzbek: 'Shim',       russian: 'Брюки',       options: ['Шорты', 'Юбка', 'Леггинсы'] },
-  { uzbek: 'Etik',       russian: 'Сапог',       options: ['Туфля', 'Тапочка', 'Сандалия'] },
-  { uzbek: 'Shlyapa',    russian: 'Шляпа',       options: ['Кепка', 'Шлем', 'Берет'] },
-  { uzbek: 'Palto',      russian: 'Пальто',      options: ['Куртка', 'Кардиган', 'Свитер'] },
-  // ─ Time ───────────────────────────────────────────────────────────────────
-  { uzbek: 'Tong',       russian: 'Утро',        options: ['Полдень', 'Рассвет', 'Восход'] },
-  { uzbek: 'Tush',       russian: 'Полдень',     options: ['Утро', 'Полдня', 'День'] },
-  { uzbek: 'Kech',       russian: 'Вечер',       options: ['День', 'Сумерки', 'Закат'] },
-  { uzbek: 'Tun',        russian: 'Ночь',        options: ['Полночь', 'Вечер', 'Темнота'] },
-  { uzbek: 'Kun',        russian: 'День',        options: ['Неделя', 'Дата', 'Период'] },
-  { uzbek: 'Hafta',      russian: 'Неделя',      options: ['Месяц', 'Две недели', 'Период'] },
-  { uzbek: 'Oy',         russian: 'Месяц',       options: ['Год', 'Сезон', 'Квартал'] },
-  { uzbek: 'Yil',        russian: 'Год',         options: ['Десятилетие', 'Век', 'Сезон'] },
-  // ─ Seasons ────────────────────────────────────────────────────────────────
-  { uzbek: 'Bahor',      russian: 'Весна',       options: ['Лето', 'Осень', 'Зима'] },
-  { uzbek: 'Yoz',        russian: 'Лето',        options: ['Весна', 'Осень', 'Зима'] },
-  { uzbek: 'Kuz',        russian: 'Осень',       options: ['Весна', 'Лето', 'Зима'] },
-  { uzbek: 'Qish',       russian: 'Зима',        options: ['Весна', 'Осень', 'Лето'] },
-];
 
 
 
