@@ -5,37 +5,15 @@ import { ArrowLeft, Trophy, Clock, Flame, Volume2, VolumeX, Grid, Sparkles, Chev
 import { toast } from 'sonner';
 import confetti from 'canvas-confetti';
 import { gameSound } from '../../utils/gameSound';
+import { MATCH_DATABASE, type MatchPair } from '../../data/games/matchMaster';
+import { useGameContent } from '../../hooks/useGameContent';
+import { recordGameAnswer, answerMeta } from '../../lib/gameClass';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 const GAME_ID = 'match-master';
 const GAME_DURATION = 90;
 
-interface MatchPair {
-  pairId: string;
-  itemA: string;
-  itemB: string;
-  category: string;
-}
 
-const MATCH_DATABASE: MatchPair[] = [
-  // Kimyo
-  { pairId: 'p1', itemA: 'Suv', itemB: 'H₂O', category: 'Kimyo' },
-  { pairId: 'p2', itemA: 'Temir', itemB: 'Fe', category: 'Kimyo' },
-  { pairId: 'p3', itemA: 'Oltin', itemB: 'Au', category: 'Kimyo' },
-  { pairId: 'p4', itemA: 'Kislorod', itemB: 'O₂', category: 'Kimyo' },
-  { pairId: 'p5', itemA: 'Tuz', itemB: 'NaCl', category: 'Kimyo' },
-  { pairId: 'p6', itemA: 'Kumush', itemB: 'Ag', category: 'Kimyo' },
-  // Chet tillari
-  { pairId: 'p7', itemA: 'Apple', itemB: 'Olma', category: 'Ingliz tili' },
-  { pairId: 'p8', itemA: 'Knowledge', itemB: 'Bilim', category: 'Ingliz tili' },
-  { pairId: 'p9', itemA: 'Teacher', itemB: 'O\'qituvchi', category: 'Ingliz tili' },
-  { pairId: 'p10', itemA: 'Freedom', itemB: 'Erkinlik', category: 'Ingliz tili' },
-  // Geografiya
-  { pairId: 'p11', itemA: 'O\'zbekiston', itemB: 'Toshkent', category: 'Geografiya' },
-  { pairId: 'p12', itemA: 'Fransiya', itemB: 'Parij', category: 'Geografiya' },
-  { pairId: 'p13', itemA: 'Yaponiya', itemB: 'Tokio', category: 'Geografiya' },
-  { pairId: 'p14', itemA: 'Buyuk Britaniya', itemB: 'London', category: 'Geografiya' },
-];
 
 interface Card {
   id: string;
@@ -54,6 +32,10 @@ interface GameRecord {
 }
 
 const MatchMaster = () => {
+  // Kontent serverdan olinadi (o'qituvchi yangi so'z/savol qo'shsa deploy'siz chiqadi); server ishlamasa — o'rnatilgan ro'yxat
+  const { items: contentItems } = useGameContent<MatchPair>('match-master', MATCH_DATABASE, { limit: 100 }, (it: any) => ({ pairId: it.id, itemA: it.itemA, itemB: it.itemB, category: it.category }));
+  const bankRef = useRef(contentItems);
+  bankRef.current = contentItems;
   const navigate = useNavigate();
   const [gameState, setGameState] = useState<'start' | 'playing' | 'gameover'>('start');
   const [playerName, setPlayerName] = useState('');
@@ -100,7 +82,7 @@ const MatchMaster = () => {
 
   const setupGrid = useCallback(() => {
     // Pick 6 random pairs (12 cards total for crisp 4x3 grid)
-    const shuffledPairs = [...MATCH_DATABASE].sort(() => Math.random() - 0.5).slice(0, 6);
+    const shuffledPairs = [...bankRef.current].sort(() => Math.random() - 0.5).slice(0, 6);
 
     const generatedCards: Card[] = [];
     shuffledPairs.forEach(pair => {
@@ -180,6 +162,7 @@ const MatchMaster = () => {
 
     if (newFlipped.length === 2) {
       const [first, second] = newFlipped;
+      recordGameAnswer({ gameId: 'match-master', isCorrect: first.pairId === second.pairId, ...answerMeta({ id: first.pairId }, 'Umumiy bilim', (first as any).category || '') });
 
       if (first.pairId === second.pairId) {
         // MATCH!
@@ -270,6 +253,7 @@ const MatchMaster = () => {
                     type="text"
                     value={playerName}
                     onChange={e => setPlayerName(e.target.value)}
+                    maxLength={30}
                     onKeyDown={e => e.key === 'Enter' && startGame()}
                     placeholder="Ismingizni kiriting..."
                     autoFocus

@@ -3,6 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, Trophy, Clock, X, Check, Flame, BookOpen, Heart } from 'lucide-react';
 import { toast } from 'sonner';
+import { WORD_BANK, type WordPair } from '../../data/games/englishWords';
+import { useGameContent } from '../../hooks/useGameContent';
+import { recordGameAnswer, answerMeta } from '../../lib/gameClass';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 const GAME_ID = 'english-words';
@@ -15,162 +18,10 @@ interface GameRecord {
   createdAt: string;
 }
 
-interface WordPair {
-  uzbek: string;
-  english: string;
-  options: string[]; // 3 wrong answers pre-defined for that word
-}
 
 // ─── Vocabulary Bank ───────────────────────────────────────────────────────────────────────────
 // Each entry: uzbek word, correct English translation, 3 plausible WRONG options.
 // Verified against authoritative Uzbek-English dictionaries.
-const WORD_BANK: WordPair[] = [
-  // ─ Fruits & Food ────────────────────────────────────────────────────────────
-  { uzbek: 'Olma',       english: 'Apple',      options: ['Pear', 'Plum', 'Melon'] },
-  { uzbek: 'Nok',        english: 'Pear',       options: ['Apple', 'Plum', 'Grape'] },
-  { uzbek: 'Uzum',       english: 'Grape',      options: ['Apple', 'Cherry', 'Lemon'] },
-  { uzbek: 'Limon',      english: 'Lemon',      options: ['Orange', 'Lime', 'Grapefruit'] },
-  { uzbek: 'Apelsin',    english: 'Orange',     options: ['Lemon', 'Tangerine', 'Grapefruit'] },
-  { uzbek: 'Gilos',      english: 'Cherry',     options: ['Plum', 'Grape', 'Berry'] },
-  { uzbek: 'Shaftoli',   english: 'Peach',      options: ['Plum', 'Apricot', 'Mango'] },
-  { uzbek: 'O\'rik',     english: 'Apricot',    options: ['Peach', 'Plum', 'Cherry'] },
-  { uzbek: 'Tarvuz',     english: 'Watermelon', options: ['Melon', 'Pumpkin', 'Cucumber'] },
-  { uzbek: 'Non',        english: 'Bread',      options: ['Cake', 'Biscuit', 'Rice'] },
-  { uzbek: 'Guruch',     english: 'Rice',       options: ['Wheat', 'Corn', 'Barley'] },
-  { uzbek: 'Go\'sht',   english: 'Meat',       options: ['Fish', 'Egg', 'Milk'] },
-  { uzbek: 'Tuxum',      english: 'Egg',        options: ['Meat', 'Cheese', 'Butter'] },
-  { uzbek: 'Sut',        english: 'Milk',       options: ['Water', 'Juice', 'Yogurt'] },
-  { uzbek: 'Suv',        english: 'Water',      options: ['Juice', 'Milk', 'Tea'] },
-  { uzbek: 'Choy',       english: 'Tea',        options: ['Coffee', 'Juice', 'Milk'] },
-  { uzbek: 'Qahva',      english: 'Coffee',     options: ['Tea', 'Cocoa', 'Juice'] },
-  { uzbek: 'Shakar',     english: 'Sugar',      options: ['Salt', 'Honey', 'Flour'] },
-  { uzbek: 'Tuz',        english: 'Salt',       options: ['Sugar', 'Pepper', 'Flour'] },
-  // ─ Body Parts ──────────────────────────────────────────────────────────────
-  { uzbek: 'Qo\'l',     english: 'Hand',       options: ['Foot', 'Arm', 'Finger'] },
-  { uzbek: 'Ko\'z',     english: 'Eye',        options: ['Nose', 'Mouth', 'Ear'] },
-  { uzbek: 'Quloq',      english: 'Ear',        options: ['Eye', 'Nose', 'Cheek'] },
-  { uzbek: 'Burun',      english: 'Nose',       options: ['Mouth', 'Eye', 'Chin'] },
-  { uzbek: 'Og\'iz',    english: 'Mouth',      options: ['Nose', 'Lip', 'Chin'] },
-  { uzbek: 'Bosh',       english: 'Head',       options: ['Neck', 'Skull', 'Brain'] },
-  { uzbek: 'Oyoq',       english: 'Leg',        options: ['Foot', 'Knee', 'Hip'] },
-  { uzbek: 'Tish',       english: 'Tooth',      options: ['Lip', 'Tongue', 'Gum'] },
-  { uzbek: 'Yuz',        english: 'Face',       options: ['Head', 'Neck', 'Cheek'] },
-  { uzbek: 'Qorin',      english: 'Stomach',    options: ['Chest', 'Back', 'Hip'] },
-  { uzbek: 'Yelka',      english: 'Shoulder',   options: ['Elbow', 'Wrist', 'Chest'] },
-  { uzbek: 'Tizza',      english: 'Knee',       options: ['Ankle', 'Elbow', 'Hip'] },
-  { uzbek: 'Barmoq',     english: 'Finger',     options: ['Thumb', 'Palm', 'Wrist'] },
-  // ─ Colors ───────────────────────────────────────────────────────────────────
-  { uzbek: 'Ko\'k',     english: 'Blue',       options: ['Green', 'Purple', 'Grey'] },
-  { uzbek: 'Yashil',     english: 'Green',      options: ['Blue', 'Yellow', 'Teal'] },
-  { uzbek: 'Qizil',      english: 'Red',        options: ['Pink', 'Orange', 'Maroon'] },
-  { uzbek: 'Sariq',      english: 'Yellow',     options: ['Orange', 'Gold', 'Beige'] },
-  { uzbek: 'Oq',         english: 'White',      options: ['Grey', 'Cream', 'Silver'] },
-  { uzbek: 'Qora',       english: 'Black',      options: ['Grey', 'Dark', 'Brown'] },
-  { uzbek: 'Pushti',     english: 'Pink',       options: ['Purple', 'Lilac', 'Magenta'] },
-  { uzbek: 'To\'q sariq', english: 'Orange',   options: ['Yellow', 'Gold', 'Amber'] },
-  { uzbek: 'Jigarrang',  english: 'Brown',      options: ['Beige', 'Tan', 'Maroon'] },
-  { uzbek: 'Kulrang',    english: 'Grey',       options: ['Silver', 'White', 'Black'] },
-  // ─ Adjectives ──────────────────────────────────────────────────────────────
-  { uzbek: 'Katta',      english: 'Big',        options: ['Huge', 'Wide', 'Tall'] },
-  { uzbek: 'Kichik',     english: 'Small',      options: ['Tiny', 'Short', 'Thin'] },
-  { uzbek: 'Baland',     english: 'Tall',       options: ['High', 'Long', 'Wide'] },
-  { uzbek: 'Past',       english: 'Low',        options: ['Short', 'Small', 'Flat'] },
-  { uzbek: 'Tez',        english: 'Fast',       options: ['Quick', 'Rapid', 'Swift'] },
-  { uzbek: 'Sekin',      english: 'Slow',       options: ['Calm', 'Quiet', 'Soft'] },
-  { uzbek: 'Issiq',      english: 'Hot',        options: ['Warm', 'Burning', 'Scorching'] },
-  { uzbek: 'Sovuq',      english: 'Cold',       options: ['Cool', 'Freezing', 'Chilly'] },
-  { uzbek: 'Yangi',      english: 'New',        options: ['Fresh', 'Modern', 'Recent'] },
-  { uzbek: 'Eski',       english: 'Old',        options: ['Ancient', 'Used', 'Worn'] },
-  { uzbek: 'Chiroyli',   english: 'Beautiful',  options: ['Pretty', 'Nice', 'Lovely'] },
-  { uzbek: 'Yaxshi',     english: 'Good',       options: ['Nice', 'Fine', 'Great'] },
-  { uzbek: 'Yomon',      english: 'Bad',        options: ['Ugly', 'Poor', 'Wrong'] },
-  // ─ Animals ──────────────────────────────────────────────────────────────────
-  { uzbek: 'Mushuk',     english: 'Cat',        options: ['Dog', 'Rabbit', 'Fox'] },
-  { uzbek: 'It',         english: 'Dog',        options: ['Cat', 'Wolf', 'Fox'] },
-  { uzbek: 'Ot',         english: 'Horse',      options: ['Donkey', 'Camel', 'Cow'] },
-  { uzbek: 'Sigir',      english: 'Cow',        options: ['Sheep', 'Goat', 'Buffalo'] },
-  { uzbek: 'Qo\'y',     english: 'Sheep',      options: ['Goat', 'Lamb', 'Pig'] },
-  { uzbek: 'Qush',       english: 'Bird',       options: ['Bat', 'Insect', 'Butterfly'] },
-  { uzbek: 'Baliq',      english: 'Fish',       options: ['Frog', 'Crab', 'Shrimp'] },
-  { uzbek: 'Sher',       english: 'Lion',       options: ['Tiger', 'Leopard', 'Cheetah'] },
-  { uzbek: 'Fil',        english: 'Elephant',   options: ['Rhino', 'Hippo', 'Giraffe'] },
-  { uzbek: 'Maymun',     english: 'Monkey',     options: ['Gorilla', 'Chimpanzee', 'Baboon'] },
-  { uzbek: 'Bo\'ri',    english: 'Wolf',       options: ['Fox', 'Dog', 'Hyena'] },
-  { uzbek: 'Ayiq',       english: 'Bear',       options: ['Wolf', 'Lion', 'Tiger'] },
-  { uzbek: 'Quyon',      english: 'Rabbit',     options: ['Hare', 'Squirrel', 'Hamster'] },
-  // ─ School & People ─────────────────────────────────────────────────────────
-  { uzbek: 'Maktab',     english: 'School',     options: ['College', 'Library', 'Kindergarten'] },
-  { uzbek: 'Dars',       english: 'Lesson',     options: ['Class', 'Homework', 'Exam'] },
-  { uzbek: 'O\'qituvchi', english: 'Teacher',   options: ['Professor', 'Trainer', 'Tutor'] },
-  { uzbek: 'O\'quvchi',  english: 'Student',    options: ['Pupil', 'Learner', 'Graduate'] },
-  { uzbek: 'Do\'st',    english: 'Friend',      options: ['Buddy', 'Companion', 'Colleague'] },
-  { uzbek: 'Oila',       english: 'Family',     options: ['Relatives', 'Couple', 'Community'] },
-  { uzbek: 'Ota',        english: 'Father',     options: ['Uncle', 'Grandfather', 'Brother'] },
-  { uzbek: 'Ona',        english: 'Mother',     options: ['Aunt', 'Grandmother', 'Sister'] },
-  { uzbek: 'Aka',        english: 'Brother',    options: ['Sister', 'Cousin', 'Uncle'] },
-  { uzbek: 'Opa',        english: 'Sister',     options: ['Brother', 'Aunt', 'Cousin'] },
-  { uzbek: 'Shifokor',   english: 'Doctor',     options: ['Nurse', 'Dentist', 'Surgeon'] },
-  // ─ Places ───────────────────────────────────────────────────────────────────
-  { uzbek: 'Shahar',     english: 'City',       options: ['Town', 'Village', 'Capital'] },
-  { uzbek: 'Qishloq',    english: 'Village',    options: ['Town', 'City', 'District'] },
-  { uzbek: 'Ko\'cha',   english: 'Street',      options: ['Avenue', 'Road', 'Alley'] },
-  { uzbek: 'Bozor',      english: 'Market',     options: ['Shop', 'Mall', 'Bazaar'] },
-  { uzbek: 'Kasalxona',  english: 'Hospital',   options: ['Clinic', 'Pharmacy', 'Dispensary'] },
-  { uzbek: 'Kutubxona',  english: 'Library',    options: ['Archive', 'Museum', 'Bookshop'] },
-  { uzbek: 'Masjid',     english: 'Mosque',     options: ['Church', 'Temple', 'Cathedral'] },
-  { uzbek: 'Park',       english: 'Park',       options: ['Garden', 'Zoo', 'Square'] },
-  // ─ Transport ──────────────────────────────────────────────────────────────
-  { uzbek: 'Mashina',    english: 'Car',        options: ['Van', 'Truck', 'Jeep'] },
-  { uzbek: 'Avtobus',    english: 'Bus',        options: ['Tram', 'Minibus', 'Trolleybus'] },
-  { uzbek: 'Samolyot',   english: 'Airplane',   options: ['Helicopter', 'Glider', 'Jet'] },
-  { uzbek: 'Poyezd',     english: 'Train',      options: ['Tram', 'Subway', 'Trolley'] },
-  { uzbek: 'Kema',       english: 'Ship',       options: ['Boat', 'Ferry', 'Yacht'] },
-  { uzbek: 'Velosiped',  english: 'Bicycle',    options: ['Scooter', 'Tricycle', 'Moped'] },
-  // ─ Technology ──────────────────────────────────────────────────────────────
-  { uzbek: 'Telefon',    english: 'Phone',      options: ['Tablet', 'Radio', 'Pager'] },
-  { uzbek: 'Kompyuter',  english: 'Computer',   options: ['Laptop', 'Monitor', 'Printer'] },
-  { uzbek: 'Televizor',  english: 'Television', options: ['Screen', 'Monitor', 'Projector'] },
-  { uzbek: 'Kamera',     english: 'Camera',     options: ['Webcam', 'Scanner', 'Projector'] },
-  // ─ Furniture & Home ─────────────────────────────────────────────────────────
-  { uzbek: 'Uy',         english: 'House',      options: ['Apartment', 'Flat', 'Villa'] },
-  { uzbek: 'Eshik',      english: 'Door',       options: ['Gate', 'Window', 'Wall'] },
-  { uzbek: 'Deraza',     english: 'Window',     options: ['Door', 'Glass', 'Curtain'] },
-  { uzbek: 'Stol',       english: 'Table',      options: ['Desk', 'Counter', 'Shelf'] },
-  { uzbek: 'Stul',       english: 'Chair',      options: ['Bench', 'Sofa', 'Stool'] },
-  { uzbek: 'Karavot',    english: 'Bed',        options: ['Sofa', 'Mattress', 'Cot'] },
-  { uzbek: 'Lampa',      english: 'Lamp',       options: ['Bulb', 'Candle', 'Lantern'] },
-  { uzbek: 'Ko\'zgu',   english: 'Mirror',      options: ['Glass', 'Frame', 'Screen'] },
-  { uzbek: 'Oshxona',    english: 'Kitchen',    options: ['Bathroom', 'Bedroom', 'Dining room'] },
-  { uzbek: 'Yotoqxona',  english: 'Bedroom',    options: ['Kitchen', 'Study', 'Living room'] },
-  { uzbek: 'Hammom',     english: 'Bathroom',   options: ['Toilet', 'Kitchen', 'Bedroom'] },
-  // ─ Stationery ──────────────────────────────────────────────────────────────
-  { uzbek: 'Kitob',      english: 'Book',       options: ['Magazine', 'Textbook', 'Journal'] },
-  { uzbek: 'Qalam',      english: 'Pencil',     options: ['Pen', 'Marker', 'Chalk'] },
-  { uzbek: 'Ruchka',     english: 'Pen',        options: ['Pencil', 'Marker', 'Crayon'] },
-  { uzbek: 'Daftar',     english: 'Notebook',   options: ['Book', 'Journal', 'Folder'] },
-  { uzbek: 'Sumka',      english: 'Bag',        options: ['Backpack', 'Suitcase', 'Pouch'] },
-  // ─ Clothing ────────────────────────────────────────────────────────────────
-  { uzbek: 'Kiyim',      english: 'Clothes',    options: ['Costume', 'Uniform', 'Outfit'] },
-  { uzbek: 'Ko\'ylak',  english: 'Shirt',       options: ['Jacket', 'Blouse', 'Vest'] },
-  { uzbek: 'Shim',       english: 'Trousers',   options: ['Shorts', 'Skirt', 'Leggings'] },
-  { uzbek: 'Etik',       english: 'Boot',       options: ['Shoe', 'Slipper', 'Sandal'] },
-  { uzbek: 'Shlyapa',    english: 'Hat',        options: ['Cap', 'Helmet', 'Beret'] },
-  { uzbek: 'Palto',      english: 'Coat',       options: ['Jacket', 'Cardigan', 'Jumper'] },
-  // ─ Time ───────────────────────────────────────────────────────────────────
-  { uzbek: 'Tong',       english: 'Morning',    options: ['Noon', 'Dawn', 'Sunrise'] },
-  { uzbek: 'Tush',       english: 'Noon',       options: ['Morning', 'Afternoon', 'Midday'] },
-  { uzbek: 'Kech',       english: 'Evening',    options: ['Afternoon', 'Dusk', 'Twilight'] },
-  { uzbek: 'Tun',        english: 'Night',      options: ['Midnight', 'Evening', 'Dark'] },
-  { uzbek: 'Kun',        english: 'Day',        options: ['Week', 'Date', 'Period'] },
-  { uzbek: 'Hafta',      english: 'Week',       options: ['Month', 'Fortnight', 'Period'] },
-  { uzbek: 'Oy',         english: 'Month',      options: ['Year', 'Season', 'Quarter'] },
-  { uzbek: 'Yil',        english: 'Year',       options: ['Decade', 'Century', 'Season'] },
-  // ─ Seasons ────────────────────────────────────────────────────────────────
-  { uzbek: 'Bahor',      english: 'Spring',     options: ['Summer', 'Autumn', 'Winter'] },
-  { uzbek: 'Yoz',        english: 'Summer',     options: ['Spring', 'Autumn', 'Winter'] },
-  { uzbek: 'Kuz',        english: 'Autumn',     options: ['Spring', 'Summer', 'Winter'] },
-  { uzbek: 'Qish',       english: 'Winter',     options: ['Spring', 'Autumn', 'Summer'] },
-];
 
 
 // Fisher-Yates shuffle
@@ -184,6 +35,10 @@ function shuffle<T>(arr: T[]): T[] {
 }
 
 const EnglishWords = () => {
+  // Kontent serverdan olinadi (o'qituvchi yangi so'z/savol qo'shsa deploy'siz chiqadi); server ishlamasa — o'rnatilgan ro'yxat
+  const { items: contentItems } = useGameContent<WordPair>('english-words', WORD_BANK, { limit: 200 });
+  const bankRef = useRef(contentItems);
+  bankRef.current = contentItems;
   const navigate = useNavigate();
   const [gameState, setGameState] = useState<'start' | 'playing' | 'gameover'>('start');
   const [playerName, setPlayerName] = useState('');
@@ -209,15 +64,15 @@ const EnglishWords = () => {
 
   const pickNextWord = useCallback(() => {
     // Reset pool if all words used
-    if (usedIndices.current.size >= WORD_BANK.length) {
+    if (usedIndices.current.size >= bankRef.current.length) {
       usedIndices.current.clear();
     }
     let idx: number;
-    do { idx = Math.floor(Math.random() * WORD_BANK.length); }
+    do { idx = Math.floor(Math.random() * bankRef.current.length); }
     while (usedIndices.current.has(idx));
     usedIndices.current.add(idx);
 
-    const word = WORD_BANK[idx];
+    const word = bankRef.current[idx];
     const displayOptions = shuffle([word.english, ...word.options]);
     setCurrentWord({ ...word, displayOptions });
   }, []);
@@ -308,6 +163,7 @@ const EnglishWords = () => {
   const handleOptionClick = (option: string) => {
     if (feedback !== null || !currentWord) return;
     setClickedOption(option);
+    recordGameAnswer({ gameId: 'english-words', isCorrect: option === currentWord.english, ...answerMeta(currentWord, 'Ingliz tili', '') });
 
     if (option === currentWord.english) {
       const points = 10 + combo * 2;
@@ -388,6 +244,7 @@ const EnglishWords = () => {
                     type="text"
                     value={playerName}
                     onChange={e => setPlayerName(e.target.value)}
+                    maxLength={30}
                     onKeyDown={e => e.key === 'Enter' && startGame()}
                     placeholder="Ismingizni kiriting..."
                     autoFocus

@@ -13,7 +13,8 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:ui": "vitest --ui",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "seed:games": "node server/scripts/seedGameContent.js"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",

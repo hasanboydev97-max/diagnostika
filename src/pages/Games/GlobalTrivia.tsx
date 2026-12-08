@@ -7,6 +7,7 @@ import MeshGradient from '../../components/ui/MeshGradient';
 import confetti from 'canvas-confetti';
 import { gameSound } from '../../utils/gameSound';
 import { fetchOpenTriviaQuestions, type TriviaQuestion } from '../../services/openTriviaService';
+import { recordGameAnswer, answerMeta } from '../../lib/gameClass';
 
 interface TriviaStage {
   level: number;
@@ -137,6 +138,7 @@ export const GlobalTrivia = () => {
     if (feedback !== null || !questions[currentQIndex]) return;
     setClickedOption(option);
     const q = questions[currentQIndex];
+    recordGameAnswer({ gameId: 'global-trivia', isCorrect: option === q.correctAnswer, ...answerMeta(q, q.category || 'Umumiy bilim', q.category || '') });
 
     if (option === q.correctAnswer) {
       gameSound.playCorrect();
@@ -239,7 +241,7 @@ export const GlobalTrivia = () => {
                   🌍
                 </div>
                 <h1 className="text-2xl md:text-3xl font-black tracking-tight text-slate-900 mb-1.5">Global Live Trivia Duel</h1>
-                <p className="text-xs text-slate-500 font-medium max-w-md mx-auto">Open Trivia API orqali fanlar, tabiat va IT bo'yicha jonli bilimlaringizni sinang!</p>
+                <p className="text-xs text-slate-500 font-medium max-w-md mx-auto">Fanlar, tabiat va IT bo'yicha bilimlaringizni sinang!</p>
               </div>
 
               <div className="mb-8 max-w-md mx-auto">
@@ -266,7 +268,7 @@ export const GlobalTrivia = () => {
                         </div>
                         <div>
                           <h3 className="font-extrabold text-sm text-slate-900">{stage.name}</h3>
-                          <p className="text-xs text-slate-500 mt-0.5">{stage.targetQuestions} ta savol • Open Trivia DB API</p>
+                          <p className="text-xs text-slate-500 mt-0.5">{stage.targetQuestions} ta savol • Bilimlar bellashuvi</p>
                         </div>
                       </div>
 

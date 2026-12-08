@@ -5,6 +5,9 @@ import { ArrowLeft, Trophy, Clock, Target, Volume2, VolumeX, Flame, Heart, Chevr
 import { toast } from 'sonner';
 import confetti from 'canvas-confetti';
 import { gameSound } from '../../utils/gameSound';
+import { BLAST_ROUNDS, type GameRound } from '../../data/games/wordBlast';
+import { useGameContent } from '../../hooks/useGameContent';
+import { recordGameAnswer, answerMeta } from '../../lib/gameClass';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 const GAME_ID = 'word-blast';
@@ -16,54 +19,7 @@ interface BlastWord {
   categoryIndex: number; // Index in categories array
 }
 
-interface GameRound {
-  title: string;
-  categories: string[];
-  words: { term: string; categoryIndex: number }[];
-}
 
-const BLAST_ROUNDS: GameRound[] = [
-  {
-    title: 'Davlatlar va Ularning Poytaxtlari',
-    categories: ['O\'zbekiston', 'Fransiya', 'Yaponiya'],
-    words: [
-      { term: 'Toshkent', categoryIndex: 0 },
-      { term: 'Parij', categoryIndex: 1 },
-      { term: 'Tokio', categoryIndex: 2 },
-      { term: 'Samarqand', categoryIndex: 0 },
-      { term: 'Lion', categoryIndex: 1 },
-      { term: 'Kioto', categoryIndex: 2 },
-      { term: 'Buxoro', categoryIndex: 0 },
-      { term: 'Marsel', categoryIndex: 1 }
-    ]
-  },
-  {
-    title: 'Fanlar Atamalari',
-    categories: ['Fizika', 'Kimyo', 'Biologiya'],
-    words: [
-      { term: 'Tezlanish', categoryIndex: 0 },
-      { term: 'Valentlik', categoryIndex: 1 },
-      { term: 'DNK', categoryIndex: 2 },
-      { term: 'Kuchlanish', categoryIndex: 0 },
-      { term: 'Reaksiya', categoryIndex: 1 },
-      { term: 'Hujayra', categoryIndex: 2 },
-      { term: 'Massasizlik', categoryIndex: 0 },
-      { term: 'Molekula', categoryIndex: 1 }
-    ]
-  },
-  {
-    title: 'Tillar Lug\'ati (Tarjima categoriyasi)',
-    categories: ['Kitob / O\'qish', 'Tabiat / Havo', 'Texnologiya'],
-    words: [
-      { term: 'Book', categoryIndex: 0 },
-      { term: 'Rain', categoryIndex: 1 },
-      { term: 'Computer', categoryIndex: 2 },
-      { term: 'Library', categoryIndex: 0 },
-      { term: 'Sun', categoryIndex: 1 },
-      { term: 'Software', categoryIndex: 2 }
-    ]
-  }
-];
 
 interface GameRecord {
   _id: string;
@@ -73,6 +29,10 @@ interface GameRecord {
 }
 
 const WordBlast = () => {
+  // Kontent serverdan olinadi (o'qituvchi yangi so'z/savol qo'shsa deploy'siz chiqadi); server ishlamasa — o'rnatilgan ro'yxat
+  const { items: contentItems } = useGameContent<GameRound>('word-blast', BLAST_ROUNDS, { limit: 50 });
+  const bankRef = useRef(contentItems);
+  bankRef.current = contentItems;
   const navigate = useNavigate();
   const [gameState, setGameState] = useState<'start' | 'playing' | 'gameover'>('start');
   const [playerName, setPlayerName] = useState('');
@@ -118,7 +78,7 @@ const WordBlast = () => {
   };
 
   const spawnNextWord = useCallback((round?: GameRound) => {
-    const rnd = round || BLAST_ROUNDS[Math.floor(Math.random() * BLAST_ROUNDS.length)];
+    const rnd = round || bankRef.current[Math.floor(Math.random() * bankRef.current.length)];
     setCurrentRound(rnd);
     const item = rnd.words[Math.floor(Math.random() * rnd.words.length)];
     setActiveWord({
@@ -172,6 +132,7 @@ const WordBlast = () => {
 
   const handleCategoryChoice = (catIdx: number) => {
     if (!activeWord) return;
+    recordGameAnswer({ gameId: 'word-blast', isCorrect: catIdx === activeWord.categoryIndex, ...answerMeta(currentRound, 'Umumiy bilim', currentRound.title) });
 
     if (catIdx === activeWord.categoryIndex) {
       // Correct Shoot!
@@ -262,6 +223,7 @@ const WordBlast = () => {
                     type="text"
                     value={playerName}
                     onChange={e => setPlayerName(e.target.value)}
+                    maxLength={30}
                     onKeyDown={e => e.key === 'Enter' && startGame()}
                     placeholder="Ismingizni kiriting..."
                     autoFocus

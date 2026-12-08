@@ -9,7 +9,7 @@ export interface TriviaQuestion {
   options: string[];
 }
 
-const UZBEK_QUESTION_BANK: Record<string, TriviaQuestion[]> = {
+export const UZBEK_QUESTION_BANK: Record<string, TriviaQuestion[]> = {
   science: [
     {
       id: 'uz_sci_1',
@@ -415,6 +415,24 @@ export async function fetchOpenTriviaQuestions(
   difficulty: 'easy' | 'medium' | 'hard' = 'medium',
   amount: number = 5
 ): Promise<TriviaQuestion[]> {
+  // Avval serverdagi kontent (o'qituvchilar qo'shgan savollar bilan); bo'lmasa — o'rnatilgan bank.
+  // Dinamik import: bu fayl seed skriptida Node'da ham o'qiladi, u yerda hook kerak emas.
+  const { fetchGameContent } = await import('../hooks/useGameContent');
+  const DIFF = { easy: 1, medium: 2, hard: 3 } as const;
+  const server = await fetchGameContent<TriviaQuestion & { categoryKey?: string }>('global-trivia', {
+    categoryKey, difficulty: DIFF[difficulty], limit: amount,
+  }) ?? (await fetchGameContent<TriviaQuestion & { categoryKey?: string }>('global-trivia', { categoryKey, limit: amount }));
+  if (server && server.length >= amount) {
+    return server.map(q => ({
+      id: q.id,
+      category: q.category,
+      difficulty,
+      question: q.question,
+      correctAnswer: q.correctAnswer,
+      options: [...q.options].sort(() => Math.random() - 0.5),
+    }));
+  }
+
   const pool = UZBEK_QUESTION_BANK[categoryKey] || UZBEK_QUESTION_BANK.science;
   const filtered = pool.filter(q => q.difficulty === difficulty);
   const candidates = filtered.length >= amount ? filtered : pool;

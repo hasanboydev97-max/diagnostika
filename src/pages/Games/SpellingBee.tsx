@@ -7,21 +7,23 @@ import MeshGradient from '../../components/ui/MeshGradient';
 import confetti from 'canvas-confetti';
 import { gameSound } from '../../utils/gameSound';
 import { fetchAudioSpellingWord, type AudioSpellingItem } from '../../services/dictionaryService';
+import { SPELLING_WORDS_LIST } from '../../data/games/spellingBee';
+import { useGameContent } from '../../hooks/useGameContent';
+import { recordGameAnswer, answerMeta } from '../../lib/gameClass';
 
-const SPELLING_WORDS_LIST = [
-  // Level 1: Basic 4-6 letter words
-  ['APPLE', 'WATER', 'EARTH', 'SOLAR', 'RIVER', 'CLOUD', 'BREAD', 'MUSIC', 'HOUSE', 'LIGHT', 'OCEAN', 'PLANT', 'TRAIN', 'SMILE'],
-  // Level 2: 6-7 letter science & nature words
-  ['PLANET', 'ROCKET', 'GALAXY', 'ENERGY', 'FUTURE', 'FOREST', 'ANIMAL', 'SPRING', 'SILVER', 'YELLOW', 'MONKEY', 'DOCTOR', 'FARMER'],
-  // Level 3: 7-8 letter general & academic words
-  ['FREEDOM', 'SYSTEM', 'SCIENCE', 'NATURE', 'VICTORY', 'CRYSTAL', 'DIAMOND', 'WEATHER', 'MORNING', 'STUDENT', 'TEACHER', 'HISTORY'],
-  // Level 4: 8-9 letter advanced words
-  ['CHAMPION', 'UNIVERSE', 'TREASURE', 'SPLENDID', 'KNOWLEDGE', 'MOUNTAIN', 'KEYBOARD', 'HOSPITAL', 'DISCOVERY', 'LANGUAGE', 'CREATIVE'],
-  // Level 5: Master vocabulary words
-  ['INTELLIGENCE', 'ASTRONOMY', 'BEAUTIFUL', 'COMMUNITY', 'DEVELOPER', 'EDUCATION', 'FANTASTIC', 'GEOGRAPHY', 'IMPORTANT', 'WONDERFUL']
-];
 
 export const SpellingBee = () => {
+  // So'zlar serverdan (bosqich = payload.level); server ishlamasa yoki bosqich bo'sh bo'lsa — o'rnatilgan ro'yxat
+  const { items: serverWords, source: wordsSource } = useGameContent<{ word: string; level: number }>(
+    'spelling-bee', [], { limit: 200 },
+  );
+  const levelWordsRef = useRef<string[][]>(SPELLING_WORDS_LIST);
+  levelWordsRef.current = wordsSource === 'server'
+    ? SPELLING_WORDS_LIST.map((fallback, i) => {
+        const words = serverWords.filter(w => (w.level || 1) === i + 1).map(w => w.word.toUpperCase());
+        return words.length >= 5 ? words : fallback;
+      })
+    : SPELLING_WORDS_LIST;
   const navigate = useNavigate();
   const [gameState, setGameState] = useState<'stage_select' | 'loading' | 'playing' | 'stage_victory' | 'gameover'>('stage_select');
   const [playerName, setPlayerName] = useState('');
@@ -151,7 +153,7 @@ export const SpellingBee = () => {
       toast.error('Ismingizni kiriting!');
       return;
     }
-    const rawWords = SPELLING_WORDS_LIST[stageLvl - 1] || SPELLING_WORDS_LIST[0];
+    const rawWords = levelWordsRef.current[stageLvl - 1] || levelWordsRef.current[0];
     const words = [...rawWords].sort(() => Math.random() - 0.5).slice(0, 5);
     setStageWords(words);
     setCurrentStageLevel(stageLvl);
@@ -192,6 +194,7 @@ export const SpellingBee = () => {
     // Check if word length matches
     if (newPicked.length === currentWordItem.word.length) {
       const builtWord = newPicked.join('');
+      recordGameAnswer({ gameId: 'spelling-bee', isCorrect: builtWord === currentWordItem.word, ...answerMeta(null, 'Ingliz tili', `${currentStageLevel}-bosqich`) });
       if (builtWord === currentWordItem.word) {
         gameSound.playCorrect();
         const newScore = scoreRef.current + 25;
@@ -280,7 +283,7 @@ export const SpellingBee = () => {
                   🎧
                 </div>
                 <h1 className="text-2xl md:text-3xl font-black tracking-tight text-slate-900 mb-1.5">Audio Spelling Bee Quest</h1>
-                <p className="text-xs text-slate-500 font-medium max-w-md mx-auto">Free Dictionary Audio API bilan talaffuzni eshitib, so'zlarni yig'ing!</p>
+                <p className="text-xs text-slate-500 font-medium max-w-md mx-auto">Talaffuzni eshiting va so'zni to'g'ri yozing!</p>
               </div>
 
               <div className="mb-8 max-w-md mx-auto">

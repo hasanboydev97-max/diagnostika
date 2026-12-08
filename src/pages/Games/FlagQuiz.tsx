@@ -7,6 +7,7 @@ import MeshGradient from '../../components/ui/MeshGradient';
 import confetti from 'canvas-confetti';
 import { gameSound } from '../../utils/gameSound';
 import { fetchCountriesQuizData, type CountryQuizItem } from '../../services/countriesService';
+import { recordGameAnswer, answerMeta } from '../../lib/gameClass';
 
 interface QuizStage {
   level: number;
@@ -98,7 +99,9 @@ export const FlagQuiz = () => {
     setCurrentStageLevel(stageLvl);
 
     try {
-      const data = await fetchCountriesQuizData(stageConfig.count);
+      // 1–2-bosqich: taniqli davlatlar, 3-bosqich: o'rtacha ham, 4–5: barcha 195 davlat
+      const maxDifficulty = stageLvl <= 2 ? 1 : stageLvl === 3 ? 2 : 3;
+      const data = await fetchCountriesQuizData(stageConfig.count, maxDifficulty);
       setCountries(data);
       setCurrentIdx(0);
       syncScore(0);
@@ -133,6 +136,7 @@ export const FlagQuiz = () => {
     if (feedback !== null || !countries[currentIdx]) return;
     setClickedOption(option);
     const item = countries[currentIdx];
+    recordGameAnswer({ gameId: 'flag-quiz', isCorrect: option === item.capital, ...answerMeta(item, 'Geografiya', item.region) });
 
     if (option === item.capital) {
       gameSound.playCorrect();
@@ -235,7 +239,7 @@ export const FlagQuiz = () => {
                   🗺️
                 </div>
                 <h1 className="text-2xl md:text-3xl font-black tracking-tight text-slate-900 mb-1.5">Bayroqlar va Poytaxtlar Quiz</h1>
-                <p className="text-xs text-slate-500 font-medium max-w-md mx-auto">REST Countries API orqali dunyo davlatlari bayroqlari va poytaxtlarini sinang!</p>
+                <p className="text-xs text-slate-500 font-medium max-w-md mx-auto">Dunyo davlatlari bayroqlari va poytaxtlarini qanchalik bilishingizni sinang!</p>
               </div>
 
               <div className="mb-8 max-w-md mx-auto">
