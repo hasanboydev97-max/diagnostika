@@ -7,6 +7,7 @@ import confetti from 'canvas-confetti';
 import { gameSound } from '../../utils/gameSound';
 import { MATCH_DATABASE, type MatchPair } from '../../data/games/matchMaster';
 import { useGameContent } from '../../hooks/useGameContent';
+import { recordGameAnswer, answerMeta } from '../../lib/gameClass';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 const GAME_ID = 'match-master';
@@ -161,6 +162,7 @@ const MatchMaster = () => {
 
     if (newFlipped.length === 2) {
       const [first, second] = newFlipped;
+      recordGameAnswer({ gameId: 'match-master', isCorrect: first.pairId === second.pairId, ...answerMeta({ id: first.pairId }, 'Umumiy bilim', (first as any).category || '') });
 
       if (first.pairId === second.pairId) {
         // MATCH!

@@ -5,6 +5,7 @@ import { ArrowLeft, Trophy, Clock, X, Check, Flame, BookOpen, Heart } from 'luci
 import { toast } from 'sonner';
 import { WORD_BANK, type WordPair } from '../../data/games/englishWords';
 import { useGameContent } from '../../hooks/useGameContent';
+import { recordGameAnswer, answerMeta } from '../../lib/gameClass';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 const GAME_ID = 'english-words';
@@ -162,6 +163,7 @@ const EnglishWords = () => {
   const handleOptionClick = (option: string) => {
     if (feedback !== null || !currentWord) return;
     setClickedOption(option);
+    recordGameAnswer({ gameId: 'english-words', isCorrect: option === currentWord.english, ...answerMeta(currentWord, 'Ingliz tili', '') });
 
     if (option === currentWord.english) {
       const points = 10 + combo * 2;

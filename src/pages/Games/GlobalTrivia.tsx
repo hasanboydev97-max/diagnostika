@@ -7,6 +7,7 @@ import MeshGradient from '../../components/ui/MeshGradient';
 import confetti from 'canvas-confetti';
 import { gameSound } from '../../utils/gameSound';
 import { fetchOpenTriviaQuestions, type TriviaQuestion } from '../../services/openTriviaService';
+import { recordGameAnswer, answerMeta } from '../../lib/gameClass';
 
 interface TriviaStage {
   level: number;
@@ -137,6 +138,7 @@ export const GlobalTrivia = () => {
     if (feedback !== null || !questions[currentQIndex]) return;
     setClickedOption(option);
     const q = questions[currentQIndex];
+    recordGameAnswer({ gameId: 'global-trivia', isCorrect: option === q.correctAnswer, ...answerMeta(q, q.category || 'Umumiy bilim', q.category || '') });
 
     if (option === q.correctAnswer) {
       gameSound.playCorrect();

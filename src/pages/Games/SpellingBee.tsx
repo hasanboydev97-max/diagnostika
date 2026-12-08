@@ -9,6 +9,7 @@ import { gameSound } from '../../utils/gameSound';
 import { fetchAudioSpellingWord, type AudioSpellingItem } from '../../services/dictionaryService';
 import { SPELLING_WORDS_LIST } from '../../data/games/spellingBee';
 import { useGameContent } from '../../hooks/useGameContent';
+import { recordGameAnswer, answerMeta } from '../../lib/gameClass';
 
 
 export const SpellingBee = () => {
@@ -193,6 +194,7 @@ export const SpellingBee = () => {
     // Check if word length matches
     if (newPicked.length === currentWordItem.word.length) {
       const builtWord = newPicked.join('');
+      recordGameAnswer({ gameId: 'spelling-bee', isCorrect: builtWord === currentWordItem.word, ...answerMeta(null, 'Ingliz tili', `${currentStageLevel}-bosqich`) });
       if (builtWord === currentWordItem.word) {
         gameSound.playCorrect();
         const newScore = scoreRef.current + 25;

@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { fetchCurrentTeacher, getToken } from '../../lib/auth';
-import { Crown, ArrowLeft, Gamepad2, Brain, Flame, BookOpen, Languages, ChevronRight, Sparkles, Search, Grid, Zap, Map, Globe, Award, Headphones, Database } from 'lucide-react';
+import { Crown, ArrowLeft, Gamepad2, Brain, Flame, BookOpen, Languages, ChevronRight, Sparkles, Search, Grid, Zap, Map, Globe, Award, Headphones, Database, Users, Trophy, LogOut } from 'lucide-react';
 import QuestLevelMap from '../../components/games/QuestLevelMap';
+import {
+  verifyGameClassSession, clearGameClassSession, fetchClassLeaderboard, type GameClassSession,
+} from '../../lib/gameClass';
 
 interface GameItem {
   id: string;
@@ -128,11 +131,27 @@ const GamesList = () => {
   const [loading, setLoading] = useState(true);
   const [activeCategory, setActiveCategory] = useState<'all' | 'math' | 'logic' | 'languages'>('all');
   const [viewMode, setViewMode] = useState<'map' | 'grid'>('map');
+  // Sinf kodi bilan kirgan o'quvchi (o'qituvchi hisobisiz)
+  const [student, setStudent] = useState<GameClassSession | null>(null);
+  const [classBoard, setClassBoard] = useState<Awaited<ReturnType<typeof fetchClassLeaderboard>> | null>(null);
 
   useEffect(() => {
-    if (!getToken()) { navigate('/teacher/login'); return; }
-    fetchCurrentTeacher().then(fresh => { setTeacher(fresh); setLoading(false); });
+    if (getToken()) {
+      fetchCurrentTeacher().then(fresh => { setTeacher(fresh); setLoading(false); });
+      return;
+    }
+    // O'qituvchi emas: sinf sessiyasi bo'lsa — o'quvchi rejimi, aks holda sinf kodi bilan kirish sahifasi
+    verifyGameClassSession().then(s => {
+      if (!s) { navigate('/games/join'); return; }
+      setStudent(s);
+      setLoading(false);
+    });
   }, [navigate]);
+
+  const leaveClass = () => {
+    clearGameClassSession();
+    navigate('/games/join');
+  };
 
   if (loading) {
     return (
@@ -142,7 +161,8 @@ const GamesList = () => {
     );
   }
 
-  const isPremium = teacher?.plan === 'premium';
+  // O'quvchi sinfga kira olgan bo'lsa, server o'qituvchisining premium tarifini allaqachon tekshirgan
+  const isPremium = teacher?.plan === 'premium' || Boolean(student);
 
   const filteredGames = ALL_GAMES.filter(g => activeCategory === 'all' || g.category === activeCategory);
 
@@ -154,9 +174,9 @@ const GamesList = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-0 sm:h-16 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="flex items-center gap-4 min-w-0">
             <button
-              onClick={() => navigate('/online-tests')}
+              onClick={() => (student ? leaveClass() : navigate('/online-tests'))}
               className="w-10 h-10 flex items-center justify-center rounded-xl bg-zinc-100 hover:bg-indigo-50 text-zinc-700 hover:text-indigo-600 transition-colors border border-zinc-200/60 hover:border-indigo-200"
-              title="Ortga qaytish"
+              title={student ? 'Sinfdan chiqish' : 'Ortga qaytish'}
             >
               <ArrowLeft className="w-5 h-5" />
             </button>
@@ -169,14 +189,24 @@ const GamesList = () => {
               </h1>
             </div>
             {getToken() && (
-              <button
-                onClick={() => navigate('/games/content')}
-                className="ml-auto sm:ml-2 shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl border border-zinc-200 bg-white text-xs font-semibold text-zinc-700 hover:border-indigo-300 hover:text-indigo-700 cursor-pointer"
-                title="O'yinlar uchun so'z va savollarni boshqarish"
-              >
-                <Database className="w-4 h-4" />
-                <span>Kontent</span>
-              </button>
+              <div className="ml-auto sm:ml-2 flex shrink-0 gap-1.5">
+                <button
+                  onClick={() => navigate('/games/classes')}
+                  className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-zinc-200 bg-white text-xs font-semibold text-zinc-700 hover:border-indigo-300 hover:text-indigo-700 cursor-pointer"
+                  title="Sinf kodi, o'quvchilar hisoboti va reyting"
+                >
+                  <Users className="w-4 h-4" />
+                  <span className="hidden sm:inline">Sinflar</span>
+                </button>
+                <button
+                  onClick={() => navigate('/games/content')}
+                  className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-zinc-200 bg-white text-xs font-semibold text-zinc-700 hover:border-indigo-300 hover:text-indigo-700 cursor-pointer"
+                  title="O'yinlar uchun so'z va savollarni boshqarish"
+                >
+                  <Database className="w-4 h-4" />
+                  <span className="hidden sm:inline">Kontent</span>
+                </button>
+              </div>
             )}
           </div>
 
@@ -207,6 +237,40 @@ const GamesList = () => {
           </div>
         </div>
       </header>
+
+      {/* O'quvchi (sinf kodi bilan kirgan) uchun panel */}
+      {student && (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+          <div className="bg-white border border-indigo-100 rounded-2xl p-3 sm:p-4 flex flex-wrap items-center gap-3">
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-semibold truncate">{student.name}</p>
+              <p className="text-xs text-zinc-500">{student.className} sinfi · javoblaringiz o'qituvchingizga ko'rinadi</p>
+            </div>
+            <button
+              onClick={() => (classBoard ? setClassBoard(null) : fetchClassLeaderboard().then(setClassBoard))}
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold cursor-pointer"
+            >
+              <Trophy className="w-4 h-4" /> Sinf reytingi
+            </button>
+            <button onClick={leaveClass} className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-zinc-200 text-xs font-semibold cursor-pointer">
+              <LogOut className="w-4 h-4" /> Chiqish
+            </button>
+            {classBoard && (
+              <ol className="w-full divide-y divide-zinc-100 text-sm border-t border-zinc-100 pt-2">
+                {classBoard.length === 0 && <li className="py-2 text-zinc-500">Hali natijalar yo'q — birinchi bo'ling!</li>}
+                {classBoard.slice(0, 10).map(r => (
+                  <li key={`${r.rank}-${r.name}`} className={`py-1.5 flex items-center gap-3 ${r.me ? 'font-semibold text-indigo-700' : ''}`}>
+                    <span className="w-6 text-right font-mono text-zinc-400">{r.rank}</span>
+                    <span className="flex-1 truncate">{r.name}</span>
+                    <span>{r.correct} to'g'ri</span>
+                    <span className="w-12 text-right text-zinc-500">{r.accuracy}%</span>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">

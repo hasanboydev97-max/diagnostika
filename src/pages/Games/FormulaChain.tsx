@@ -8,6 +8,7 @@ import { gameSound } from '../../utils/gameSound';
 import FormattedText from '../../components/FormattedText';
 import { FORMULA_DATABASE, type FormulaItem } from '../../data/games/formulaChain';
 import { useGameContent } from '../../hooks/useGameContent';
+import { recordGameAnswer, answerMeta } from '../../lib/gameClass';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 const GAME_ID = 'formula-chain';
@@ -157,6 +158,7 @@ const FormulaChain = () => {
   const checkSolution = () => {
     const userSequence = selectedBlocks.map(b => b.val).join('');
     const targetSequence = currentFormula.blocks.join('');
+    recordGameAnswer({ gameId: 'formula-chain', isCorrect: userSequence === targetSequence, ...answerMeta(currentFormula, currentFormula.category, currentFormula.title) });
 
     if (userSequence === targetSequence) {
       // Correct!

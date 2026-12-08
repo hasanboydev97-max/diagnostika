@@ -7,6 +7,7 @@ import MeshGradient from '../../components/ui/MeshGradient';
 import confetti from 'canvas-confetti';
 import { gameSound } from '../../utils/gameSound';
 import { fetchCountriesQuizData, type CountryQuizItem } from '../../services/countriesService';
+import { recordGameAnswer, answerMeta } from '../../lib/gameClass';
 
 interface QuizStage {
   level: number;
@@ -135,6 +136,7 @@ export const FlagQuiz = () => {
     if (feedback !== null || !countries[currentIdx]) return;
     setClickedOption(option);
     const item = countries[currentIdx];
+    recordGameAnswer({ gameId: 'flag-quiz', isCorrect: option === item.capital, ...answerMeta(item, 'Geografiya', item.region) });
 
     if (option === item.capital) {
       gameSound.playCorrect();

@@ -8,6 +8,7 @@ import { gameSound } from '../../utils/gameSound';
 import FormattedText from '../../components/FormattedText';
 import { INSPECTOR_DATABASE, type InspectorTask } from '../../data/games/mistakeInspector';
 import { useGameContent } from '../../hooks/useGameContent';
+import { recordGameAnswer, answerMeta } from '../../lib/gameClass';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 const GAME_ID = 'mistake-inspector';
@@ -126,6 +127,7 @@ const MistakeInspector = () => {
   const handleSelectStep = (index: number) => {
     setSelectedStepIndex(index);
     const targetStep = currentTask.steps.find(s => s.stepIndex === index);
+    recordGameAnswer({ gameId: 'mistake-inspector', isCorrect: Boolean(targetStep?.isWrong), ...answerMeta(currentTask, currentTask.category, currentTask.title) });
 
     if (targetStep?.isWrong) {
       // Step correctly identified as wrong!
@@ -152,6 +154,7 @@ const MistakeInspector = () => {
 
   // Handle Fix Selection
   const handleSelectFix = (fixIdx: number) => {
+    recordGameAnswer({ gameId: 'mistake-inspector', isCorrect: fixIdx === currentTask.correctFixIndex, ...answerMeta(currentTask, currentTask.category, currentTask.title) });
     if (fixIdx === currentTask.correctFixIndex) {
       // Fix correct!
       const comboBonus = combo * 15;

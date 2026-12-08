@@ -4,6 +4,8 @@ import { GAME_CONTENT, CONTENT_GAME_IDS, validateContentItem } from '../config/g
 import { getOptionalUser } from '../middleware/auth.js';
 import { escapeRegex } from '../utils/regexUtils.js';
 import { executeResilientTextGen } from '../services/aiOrchestrator.js';
+import GameClass from '../models/GameClass.js';
+import { readStudentToken } from './gameClassController.js';
 
 const isObjectId = id => mongoose.Types.ObjectId.isValid(String(id || ''));
 const clampInt = (v, min, max, def) => {
@@ -18,19 +20,14 @@ const toPublic = d => ({
   _meta: { subject: d.subject, grade: d.grade, topic: d.topic, difficulty: d.difficulty },
 });
 
-/** O'qituvchi kontenti kimga ko'rinadi: o'zi (token) yoki uning sinf kodi orqali kirgan o'quvchi */
+/** O'qituvchi kontenti kimga ko'rinadi: o'zi (JWT) yoki uning sinfiga kirgan o'quvchi (X-Game-Token) */
 async function resolveViewerTeacherId(req) {
   const user = getOptionalUser(req);
   if (user) return user.id;
-  const classCode = String(req.query.classCode || '').trim().toUpperCase();
-  if (!classCode) return null;
-  try {
-    const { default: GameClass } = await import('../models/GameClass.js');
-    const cls = await GameClass.findOne({ code: classCode, isActive: true }).select('teacherId').lean();
-    return cls?.teacherId || null;
-  } catch {
-    return null; // 3-bosqich modeli hali yo'q bo'lsa
-  }
+  const student = readStudentToken(req);
+  if (!student) return null;
+  const cls = await GameClass.findById(student.classId).select('teacherId isActive').lean();
+  return cls?.isActive ? cls.teacherId : null;
 }
 
 // ─── GET /api/games/content/:gameId — o'yin uchun tasodifiy kontent (ochiq) ──

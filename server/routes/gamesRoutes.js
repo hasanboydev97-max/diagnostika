@@ -1,5 +1,5 @@
 import express from 'express';
-import rateLimit from 'express-rate-limit';
+import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 import { submitScore, getLeaderboard } from '../controllers/gamesController.js';
 import {
   getGameContent,
@@ -10,6 +10,17 @@ import {
   deleteContent,
   aiSuggestContent,
 } from '../controllers/gameContentController.js';
+import {
+  createClass,
+  listClasses,
+  updateClass,
+  joinClass,
+  getStudentSession,
+  submitAnswers,
+  studentClassLeaderboard,
+  classReport,
+  schoolLeaderboard,
+} from '../controllers/gameClassController.js';
 import { authMiddleware } from '../middleware/auth.js';
 
 const router = express.Router();
@@ -46,5 +57,36 @@ router.post('/content-manage/bulk', authMiddleware, bulkCreateContent);
 router.post('/content-manage/ai-suggest', authMiddleware, aiSuggestLimiter, aiSuggestContent);
 router.put('/content-manage/:id', authMiddleware, updateContent);
 router.delete('/content-manage/:id', authMiddleware, deleteContent);
+
+// ─── Sinf rejimi ───────────────────────────────────────────────────────────
+// Sinfga kirish: kodni taxmin qilishga qarshi — bitta IP dan 10 daqiqada 30 urinish
+// (bitta sinf ko'pincha bitta maktab IP sidan kiradi, shuning uchun juda past emas)
+const joinLimiter = rateLimit({
+  windowMs: 10 * 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: "Juda ko'p urinish. Birozdan so'ng qayta urinib ko'ring." },
+});
+// Javoblar: o'quvchi tokeni bo'yicha (bir maktab IP sidagi butun sinf bir-birini cheklamasin)
+const answersLimiter = rateLimit({
+  windowMs: 10 * 60 * 1000,
+  max: 120,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: req => (req.headers['x-game-token'] ? `game-token:${String(req.headers['x-game-token']).slice(-48)}` : ipKeyGenerator(req.ip)),
+  message: { message: "Juda ko'p so'rov" },
+});
+
+router.post('/classes/join', joinLimiter, joinClass);
+router.get('/class-session', getStudentSession);
+router.post('/answers', answersLimiter, submitAnswers);
+router.get('/class-leaderboard', studentClassLeaderboard);
+
+router.get('/classes', authMiddleware, listClasses);
+router.post('/classes', authMiddleware, createClass);
+router.patch('/classes/:id', authMiddleware, updateClass);
+router.get('/classes/:id/report', authMiddleware, classReport);
+router.get('/school-leaderboard', authMiddleware, schoolLeaderboard);
 
 export default router;

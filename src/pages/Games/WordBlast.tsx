@@ -7,6 +7,7 @@ import confetti from 'canvas-confetti';
 import { gameSound } from '../../utils/gameSound';
 import { BLAST_ROUNDS, type GameRound } from '../../data/games/wordBlast';
 import { useGameContent } from '../../hooks/useGameContent';
+import { recordGameAnswer, answerMeta } from '../../lib/gameClass';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 const GAME_ID = 'word-blast';
@@ -131,6 +132,7 @@ const WordBlast = () => {
 
   const handleCategoryChoice = (catIdx: number) => {
     if (!activeWord) return;
+    recordGameAnswer({ gameId: 'word-blast', isCorrect: catIdx === activeWord.categoryIndex, ...answerMeta(currentRound, 'Umumiy bilim', currentRound.title) });
 
     if (catIdx === activeWord.categoryIndex) {
       // Correct Shoot!

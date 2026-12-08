@@ -20,14 +20,14 @@ export async function fetchGameContent<T = Record<string, unknown>>(
   Object.entries(params).forEach(([k, v]) => {
     if (v !== undefined && v !== null && v !== '') qs.set(k, String(v));
   });
-  try {
-    const cls = JSON.parse(sessionStorage.getItem(GAME_CLASS_STORAGE_KEY) || 'null');
-    if (cls?.code) qs.set('classCode', cls.code);
-  } catch { /* yo'q */ }
-
   const headers: Record<string, string> = {};
   const token = localStorage.getItem('teacher_token');
   if (token) headers.Authorization = `Bearer ${token}`;
+  try {
+    // Sinfga kirgan o'quvchi: server o'qituvchisining kontentini ham qo'shib beradi
+    const cls = JSON.parse(localStorage.getItem(GAME_CLASS_STORAGE_KEY) || 'null');
+    if (cls?.token) headers['X-Game-Token'] = cls.token;
+  } catch { /* sessiya yo'q */ }
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);

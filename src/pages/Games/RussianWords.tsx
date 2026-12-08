@@ -5,6 +5,7 @@ import { ArrowLeft, Trophy, Clock, X, Check, Flame, Languages, Heart } from 'luc
 import { toast } from 'sonner';
 import { WORD_BANK, type WordPair } from '../../data/games/russianWords';
 import { useGameContent } from '../../hooks/useGameContent';
+import { recordGameAnswer, answerMeta } from '../../lib/gameClass';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 const GAME_ID = 'russian-words';
@@ -157,6 +158,7 @@ const RussianWords = () => {
   const handleOptionClick = (option: string) => {
     if (feedback !== null || !currentWord) return;
     setClickedOption(option);
+    recordGameAnswer({ gameId: 'russian-words', isCorrect: option === currentWord.russian, ...answerMeta(currentWord, 'Rus tili', '') });
     if (option === currentWord.russian) {
       const points = 10 + combo * 2;
       const newScore = scoreRef.current + points;
