@@ -26,7 +26,9 @@ vi.mock('../../server/models/index.js', () => {
     OnlineTest: { findOne: vi.fn(() => lean(structuredClone(TEST_DOC))) },
     OnlineTestResult: {
       countDocuments: vi.fn(async () => 0),
-      findOneAndUpdate: vi.fn(async (q, update) => { saved.push(update.$setOnInsert || update); return {}; }),
+      // Faqat natijaning birinchi yozilishini ($setOnInsert) yig'amiz — fondagi AI feedback
+      // yangilanishlari ($set) vaqtga bog'liq va testni beqaror qiladi
+      findOneAndUpdate: vi.fn(async (q, update) => { if (update?.$setOnInsert) saved.push(update.$setOnInsert); return {}; }),
     },
     Teacher: { findById: vi.fn(() => lean({ _id: 'teacher-1', plan: 'premium' })) },
     Result: {},
@@ -85,7 +87,7 @@ describe('POST /online-test-results', () => {
     expect(res.body.totalScore).toBe(2);
     expect(res.body.correctness).toEqual([true, false]);
     expect(res.body.questions[0].correctOption).toBe('Toshkent');
-    expect(saved.at(-1).score).toBe(1);
+    expect(saved.find(r => r.id === 'r1')?.score).toBe(1);
   });
 });
 
