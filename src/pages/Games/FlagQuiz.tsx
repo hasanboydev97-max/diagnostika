@@ -235,7 +235,7 @@ export const FlagQuiz = () => {
                   🗺️
                 </div>
                 <h1 className="text-2xl md:text-3xl font-black tracking-tight text-slate-900 mb-1.5">Bayroqlar va Poytaxtlar Quiz</h1>
-                <p className="text-xs text-slate-500 font-medium max-w-md mx-auto">REST Countries API orqali dunyo davlatlari bayroqlari va poytaxtlarini sinang!</p>
+                <p className="text-xs text-slate-500 font-medium max-w-md mx-auto">Dunyo davlatlari bayroqlari va poytaxtlarini qanchalik bilishingizni sinang!</p>
               </div>
 
               <div className="mb-8 max-w-md mx-auto">

@@ -1,4 +1,5 @@
 import GameRecord from '../models/GameRecord.js';
+import { validateScoreSubmission, ALLOWED_GAME_IDS } from '../config/games.js';
 
 // ─── POST /api/games/score ─────────────────────────────────────────────────
 // Submit a score. Uses findOneAndUpdate with upsert so a player's personal
@@ -6,21 +7,10 @@ import GameRecord from '../models/GameRecord.js';
 // under race conditions.
 export const submitScore = async (req, res) => {
   try {
-    const { playerName, gameId, score } = req.body;
-
-    // Input validation
-    if (!playerName || typeof playerName !== 'string' || !playerName.trim()) {
-      return res.status(400).json({ message: 'playerName kiritilmagan' });
-    }
-    if (!gameId || typeof gameId !== 'string' || !gameId.trim()) {
-      return res.status(400).json({ message: 'gameId kiritilmagan' });
-    }
-    if (score === undefined || score === null || typeof score !== 'number' || score < 0) {
-      return res.status(400).json({ message: 'score noto\'g\'ri' });
-    }
-
-    const name = playerName.trim().toUpperCase();
-    const gid  = gameId.trim();
+    // Tekshiruv: ruxsat etilgan o'yin, toza ism, butun son ball va o'yin uchun maksimal chegara
+    const check = validateScoreSubmission(req.body);
+    if (!check.ok) return res.status(check.status).json({ message: check.message });
+    const { playerName: name, gameId: gid, score } = check.value;
 
     // Atomic upsert: create if not exists, update only if new score is higher.
     // $max operator guarantees we never overwrite a higher existing score.
@@ -47,15 +37,14 @@ export const submitScore = async (req, res) => {
   } catch (error) {
     // Duplicate key on upsert is a race condition — harmless, just re-fetch
     if (error.code === 11000) {
-      const { playerName, gameId } = req.body;
-      const existing = await GameRecord.findOne({
-        playerName: playerName?.trim().toUpperCase(),
-        gameId: gameId?.trim(),
-      });
+      const check = validateScoreSubmission(req.body);
+      const existing = check.ok
+        ? await GameRecord.findOne({ playerName: check.value.playerName, gameId: check.value.gameId })
+        : null;
       return res.status(200).json({ message: 'Natija saqlandi.', record: existing });
     }
     console.error('[Games] submitScore error:', error);
-    return res.status(500).json({ message: 'Server xatosi', error: error.message });
+    return res.status(500).json({ message: 'Server xatosi' });
   }
 };
 
@@ -65,8 +54,8 @@ export const getLeaderboard = async (req, res) => {
   try {
     const { gameId } = req.params;
 
-    if (!gameId || !gameId.trim()) {
-      return res.status(400).json({ message: 'gameId kiritilmagan' });
+    if (typeof gameId !== 'string' || !ALLOWED_GAME_IDS.includes(gameId.trim())) {
+      return res.status(400).json({ message: "Noma'lum o'yin" });
     }
 
     const leaderboard = await GameRecord
@@ -78,6 +67,6 @@ export const getLeaderboard = async (req, res) => {
     return res.status(200).json(leaderboard);
   } catch (error) {
     console.error('[Games] getLeaderboard error:', error);
-    return res.status(500).json({ message: 'Server xatosi', error: error.message });
+    return res.status(500).json({ message: 'Server xatosi' });
   }
 };

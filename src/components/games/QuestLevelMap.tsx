@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useLayoutEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Lock, Star, Play, Trophy, Sparkles, MapPin, Crown } from 'lucide-react';
@@ -15,10 +15,10 @@ interface LevelStage {
 }
 
 const STAGES: LevelStage[] = [
-  { id: 1, title: 'Global Live Trivia Duel', gameId: 'global-trivia', route: '/games/global-trivia', category: 'logic', targetScore: 60, description: 'Open Trivia API orqali fanlar va IT bo\'yicha jonli duel!', iconName: '🌍' },
+  { id: 1, title: 'Global Live Trivia Duel', gameId: 'global-trivia', route: '/games/global-trivia', category: 'logic', targetScore: 60, description: 'Fanlar va IT bo\'yicha bilimlar bellashuvi!', iconName: '🌍' },
   { id: 2, title: 'Math Ninja Arcade', gameId: 'math-ninja', route: '/games/math-ninja', category: 'math', targetScore: 80, description: '3D plitkalar va maskot bilan tezkor matematik hisob', iconName: '🥷' },
-  { id: 3, title: 'Bayroqlar va Poytaxtlar', gameId: 'flag-quiz', route: '/games/flag-quiz', category: 'logic', targetScore: 70, description: 'REST Countries API bilan dunyo davlatlarini sinang', iconName: '🗺️' },
-  { id: 4, title: 'Audio Spelling Bee', gameId: 'spelling-bee', route: '/games/spelling-bee', category: 'languages', targetScore: 80, description: 'Free Dictionary Audio API talaffuzli so\'z terish', iconName: '🎧' },
+  { id: 3, title: 'Bayroqlar va Poytaxtlar', gameId: 'flag-quiz', route: '/games/flag-quiz', category: 'logic', targetScore: 70, description: 'Dunyo davlatlari bayroqlari va poytaxtlarini sinang', iconName: '🗺️' },
+  { id: 4, title: 'Audio Spelling Bee', gameId: 'spelling-bee', route: '/games/spelling-bee', category: 'languages', targetScore: 80, description: 'Talaffuzni eshitib, inglizcha so\'zni yozing', iconName: '🎧' },
   { id: 5, title: 'Interaktiv Shashka AI', gameId: 'shashka', route: '/games/shashka', category: 'logic', targetScore: 100, description: 'Sun\'iy intellektga qarshi jonli shashka va damalar jangi', iconName: '♟️' },
   { id: 6, title: 'Ingliz Lug\'ati Quest', gameId: 'english-words', route: '/games/english-words', category: 'languages', targetScore: 80, description: 'Asosiy inglizcha so\'zlarni tezkor toping', iconName: '🔤' },
   { id: 7, title: 'Formulalar Sirli Olami', gameId: 'formula-chain', route: '/games/formula-chain', category: 'math', targetScore: 100, description: 'Fizika va matematika formulalarini yig\'ing', iconName: '🧪' },
@@ -45,6 +45,33 @@ export const QuestLevelMap = () => {
   }, []);
 
   const totalStars = Object.values(levelStars).reduce((acc, curr) => acc + curr, 0);
+
+  // Yo'l chizig'i: tugunlarning haqiqiy markazlari o'lchanadi va SVG piksel koordinatalarida chiziladi
+  // (SVG path "d" atributi foizni qabul qilmaydi — avval "50%" yozilgani uchun yo'l umuman chizilmasdi)
+  const pathContainerRef = useRef<HTMLDivElement>(null);
+  const nodeRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const [pathGeom, setPathGeom] = useState<{ w: number; h: number; points: { x: number; y: number }[] }>({ w: 0, h: 0, points: [] });
+
+  useLayoutEffect(() => {
+    const container = pathContainerRef.current;
+    if (!container) return;
+    const measure = () => {
+      const box = container.getBoundingClientRect();
+      const points = nodeRefs.current
+        .filter((el): el is HTMLButtonElement => Boolean(el))
+        .map(el => {
+          const r = el.getBoundingClientRect();
+          return { x: Math.round(r.left + r.width / 2 - box.left), y: Math.round(r.top + r.height / 2 - box.top) };
+        });
+      setPathGeom({ w: Math.round(box.width), h: Math.round(box.height), points });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(container);
+    return () => ro.disconnect();
+  }, []);
+
+  const pathD = pathGeom.points.map((pt, i) => `${i === 0 ? 'M' : 'L'} ${pt.x} ${pt.y}`).join(' ');
 
   // Generate S-curve winding coordinates for stage nodes
   const getNodePosition = (index: number) => {
@@ -89,21 +116,23 @@ export const QuestLevelMap = () => {
       </div>
 
       {/* Dynamic S-Curve Path Container */}
-      <div className="relative z-10 max-w-lg mx-auto py-8 flex flex-col items-center gap-12">
+      <div ref={pathContainerRef} className="relative z-10 max-w-lg mx-auto py-8 flex flex-col items-center gap-12">
         {/* SVG Path Connecting Nodes */}
-        <svg className="absolute inset-0 w-full h-full pointer-events-none z-0" overflow="visible">
-          <path
-            d={STAGES.map((_, i) => {
-              const pos = getNodePosition(i);
-              const y = i * 110 + 40;
-              return `${i === 0 ? 'M' : 'L'} ${pos.x}% ${y}`;
-            }).join(' ')}
+        <svg
+          className="absolute inset-0 w-full h-full pointer-events-none z-0"
+          viewBox={`0 0 ${Math.max(pathGeom.w, 1)} ${Math.max(pathGeom.h, 1)}`}
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          {pathD && <path
+            d={pathD}
             fill="none"
             stroke="rgba(99, 102, 241, 0.35)"
             strokeWidth="8"
             strokeDasharray="10 8"
             strokeLinecap="round"
-          />
+            strokeLinejoin="round"
+          />}
         </svg>
 
         {/* Stage Nodes */}
@@ -138,6 +167,7 @@ export const QuestLevelMap = () => {
 
               {/* Node Circle Button */}
               <motion.button
+                ref={(el: HTMLButtonElement | null) => { nodeRefs.current[idx] = el; }}
                 whileHover={{ scale: isUnlocked ? 1.08 : 1 }}
                 whileTap={{ scale: isUnlocked ? 0.95 : 1 }}
                 onClick={() => {

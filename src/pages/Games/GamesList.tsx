@@ -19,30 +19,30 @@ const ALL_GAMES: GameItem[] = [
   {
     id: 'flag-quiz',
     route: '/games/flag-quiz',
-    tag: 'REST Countries API',
+    tag: 'Geografiya',
     category: 'logic',
     title: 'Bayroqlar va Poytaxtlar Quiz 🗺️',
-    description: 'REST Countries API orqali dunyo davlatlari bayroqlari, qit\'alari va poytaxtlarini sinang!',
+    description: 'Dunyo davlatlarining bayroqlari, qit\'alari va poytaxtlarini qanchalik bilishingizni sinang!',
     icon: Globe,
     isNew: true
   },
   {
     id: 'spelling-bee',
     route: '/games/spelling-bee',
-    tag: 'Audio MP3 API',
+    tag: 'Ingliz tili',
     category: 'languages',
     title: 'Audio Spelling Bee Quest 🎧',
-    description: 'Free Dictionary Audio API bilan talaffuzni eshitib, inglizcha so\'zlarni to\'g mezon yig\'ing!',
+    description: 'Talaffuzni eshiting va inglizcha so\'zni harfma-harf to\'g\'ri yozing!',
     icon: Headphones,
     isNew: true
   },
   {
     id: 'global-trivia',
     route: '/games/global-trivia',
-    tag: 'Open Trivia API',
+    tag: 'Bilimlar bellashuvi',
     category: 'logic',
     title: 'Global Live Trivia Duel 🌍',
-    description: 'Open Trivia API orqali fan va tabiat, IT, geografiya hamda matematika bo\'yicha jonli bilimlar dueli!',
+    description: 'Fan va tabiat, IT, geografiya hamda matematika bo\'yicha bilimlar bellashuvi!',
     icon: Globe,
     isNew: true
   },
@@ -150,8 +150,9 @@ const GamesList = () => {
     <div className="min-h-screen bg-slate-50/50 font-sans text-zinc-900 selection:bg-indigo-600 selection:text-white">
       {/* Header */}
       <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-zinc-200/80 shadow-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-4">
+        {/* Telefonda tablar sarlavha ostidagi alohida qatorga tushadi (375px da qirqilmasligi uchun) */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-0 sm:h-16 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="flex items-center gap-4 min-w-0">
             <button
               onClick={() => navigate('/online-tests')}
               className="w-10 h-10 flex items-center justify-center rounded-xl bg-zinc-100 hover:bg-indigo-50 text-zinc-700 hover:text-indigo-600 transition-colors border border-zinc-200/60 hover:border-indigo-200"
@@ -163,17 +164,17 @@ const GamesList = () => {
               <div className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100 flex items-center justify-center shadow-xs">
                 <Gamepad2 className="w-5 h-5" strokeWidth={2} />
               </div>
-              <h1 className="text-sm font-bold text-zinc-900 tracking-wider uppercase">
+              <h1 className="text-sm font-bold text-zinc-900 tracking-wider uppercase truncate">
                 O'yinlar Portali
               </h1>
             </div>
           </div>
 
           {/* Mode Switcher */}
-          <div className="flex bg-zinc-100 p-1 rounded-xl border border-zinc-200/80">
+          <div className="flex w-full sm:w-auto bg-zinc-100 p-1 rounded-xl border border-zinc-200/80">
             <button
               onClick={() => setViewMode('map')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+              className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                 viewMode === 'map'
                   ? 'bg-indigo-600 text-white shadow-xs'
                   : 'text-zinc-600 hover:text-zinc-900'
@@ -184,7 +185,7 @@ const GamesList = () => {
             </button>
             <button
               onClick={() => setViewMode('grid')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+              className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                 viewMode === 'grid'
                   ? 'bg-indigo-600 text-white shadow-xs'
                   : 'text-zinc-600 hover:text-zinc-900'

@@ -382,6 +382,7 @@ const RussianWords = () => {
                     type="text"
                     value={playerName}
                     onChange={e => setPlayerName(e.target.value)}
+                    maxLength={30}
                     onKeyDown={e => e.key === 'Enter' && startGame()}
                     placeholder="Ismingizni kiriting..."
                     autoFocus

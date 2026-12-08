@@ -280,7 +280,7 @@ export const SpellingBee = () => {
                   🎧
                 </div>
                 <h1 className="text-2xl md:text-3xl font-black tracking-tight text-slate-900 mb-1.5">Audio Spelling Bee Quest</h1>
-                <p className="text-xs text-slate-500 font-medium max-w-md mx-auto">Free Dictionary Audio API bilan talaffuzni eshitib, so'zlarni yig'ing!</p>
+                <p className="text-xs text-slate-500 font-medium max-w-md mx-auto">Talaffuzni eshiting va so'zni to'g'ri yozing!</p>
               </div>
 
               <div className="mb-8 max-w-md mx-auto">
