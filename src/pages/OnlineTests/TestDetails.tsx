@@ -5,8 +5,9 @@ import {
   ArrowLeft, Loader2, Copy, Users, BrainCircuit, Calendar, 
   ExternalLink, FileText, Download, X, Sparkles, Play, 
   Scan, Camera, Upload, CheckCircle2, RefreshCw,
-  Printer, FileSpreadsheet, Trash2
+  Printer, FileSpreadsheet, Trash2, QrCode, Send
 } from 'lucide-react';
+import ShareQrModal from '../../components/ShareQrModal';
 import { getAuthHeaders, getToken, getTeacher } from '../../lib/auth';
 import { toast } from 'sonner';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -19,7 +20,8 @@ import { db, type StudentResult } from '../../lib/db';
 import { QUESTIONS_BLUEPRINT } from '../../lib/blueprint';
 import { generateClassAnalysis, type StudentAnalysis, type CurriculumTopicInsight } from '../../lib/gemini';
 import { openClassReportPrintWindow } from '../../lib/classReportPdfGenerator';
-import { sendTelegramMessage, getSavedChatId } from '../../lib/telegram';
+import { sendTelegramMessage, getSavedChatId, escapeTelegramHtml, splitTelegramMessage } from '../../lib/telegram';
+import ClassResultsTelegramModal from '../../components/ClassResultsTelegramModal';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
@@ -37,6 +39,8 @@ export default function TestDetails() {
   const navigate = useNavigate();
   
   const [test, setTest] = useState<any>(null);
+  const [isQrOpen, setIsQrOpen] = useState(false);
+  const [isTelegramOpen, setIsTelegramOpen] = useState(false);
   const [results, setResults] = useState<Result[]>([]);
   const [loading, setLoading] = useState(true);
   const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
@@ -103,6 +107,39 @@ export default function TestDetails() {
       setLoading(false);
     }
   };
+
+  // ── Jonli kuzatish: o'quvchilar topshirgan sari natijalar avtomatik yangilanadi ──
+  const [isLive, setIsLive] = useState(true);
+  const knownResultIds = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    knownResultIds.current = new Set(results.map(r => String(r.id || r._id)));
+  }, [results]);
+
+  useEffect(() => {
+    if (!isLive || !testId) return;
+    const poll = async () => {
+      if (document.hidden) return; // Fon tabida so'rov yubormaymiz
+      try {
+        const res = await fetch(`${API_URL}/online-tests/${testId}/results`, { headers: getAuthHeaders() });
+        if (!res.ok) return;
+        const fresh: Result[] = await res.json();
+        const known = knownResultIds.current;
+        const added = known ? fresh.filter(r => !known.has(String(r.id || r._id))) : [];
+        if (added.length > 0) {
+          toast.success(
+            added.length === 1
+              ? `${added[0].studentName} testni topshirdi: ${added[0].score}/${added[0].totalScore}`
+              : `${added.length} ta yangi natija keldi`
+          );
+        }
+        if (!known || added.length > 0 || fresh.length !== known.size) setResults(fresh);
+      } catch {
+        /* tarmoq xatosi — keyingi safar */
+      }
+    };
+    const interval = setInterval(poll, 10000);
+    return () => clearInterval(interval);
+  }, [isLive, testId]);
 
   const handleDeleteResult = async (id: string, studentName: string) => {
     if (!window.confirm(`"${studentName}" ning natijasini o'chirib tashlamoqchimisiz? Bu amalni orqaga qaytarib bo'lmaydi.`)) {
@@ -542,13 +579,15 @@ export default function TestDetails() {
       // Botga yuborish
       const chatId = getSavedChatId();
       if (chatId) {
-        let msg = `🎓 <b>AI Sinf Tahlili: ${test.title}</b> 🎓\n\n`;
-        msg += `💡 <b>Umumiy Xulosa:</b>\n${classResult.generalIssues}\n\n`;
+        let msg = `🎓 <b>AI Sinf Tahlili: ${escapeTelegramHtml(test.title)}</b> 🎓\n\n`;
+        msg += `💡 <b>Umumiy Xulosa:</b>\n${escapeTelegramHtml(classResult.generalIssues)}\n\n`;
         msg += `👤 <b>O'quvchilar:</b>\n`;
         classResult.studentBreakdowns.forEach(st => {
-          msg += `• <b>${st.name}</b> (${st.score} ball): ${st.feedback}\n`;
+          msg += `• <b>${escapeTelegramHtml(st.name)}</b> (${st.score} ball): ${escapeTelegramHtml(st.feedback)}\n`;
         });
-        sendTelegramMessage(chatId, msg).catch(() => {});
+        (async () => {
+          for (const part of splitTelegramMessage(msg)) await sendTelegramMessage(chatId, part);
+        })().catch(() => {});
       }
     } catch (error: any) {
       toast.error(error.message || "Tahlilda xatolik");
@@ -638,6 +677,33 @@ export default function TestDetails() {
                   onClick={copyTestLink}
                   variant="indigo"
                   fullWidth
+                />
+
+                <button
+                  onClick={() => setIsQrOpen(true)}
+                  className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-white hover:bg-neutral-50 text-neutral-900 border border-black/10 rounded-2xl text-xs font-bold uppercase tracking-wider transition-all shadow-xs group cursor-pointer"
+                >
+                  <QrCode size={15} className="group-hover:scale-110 transition-transform" /> QR kod (proyektor)
+                </button>
+                <button
+                  onClick={() => setIsTelegramOpen(true)}
+                  disabled={results.length === 0}
+                  className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-white hover:bg-neutral-50 text-neutral-900 border border-black/10 rounded-2xl text-xs font-bold uppercase tracking-wider transition-all shadow-xs group cursor-pointer disabled:opacity-40"
+                  title={results.length === 0 ? "Hali natijalar yo'q" : 'Sinf natijalarini Telegram guruhiga yuborish'}
+                >
+                  <Send size={15} className="group-hover:scale-110 transition-transform" /> Natijalarni Telegramga
+                </button>
+                <ClassResultsTelegramModal
+                  open={isTelegramOpen}
+                  onClose={() => setIsTelegramOpen(false)}
+                  testTitle={test.title || 'Test'}
+                  results={results}
+                />
+                <ShareQrModal
+                  open={isQrOpen}
+                  onClose={() => setIsQrOpen(false)}
+                  url={`${window.location.origin}/online-tests/take/${testId}`}
+                  title={test.title || 'Test'}
                 />
 
                 <button
@@ -746,6 +812,16 @@ export default function TestDetails() {
                     {results.length}
                   </span>
                 </h3>
+                <button
+                  onClick={() => setIsLive(v => !v)}
+                  className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[10px] font-bold uppercase tracking-wider cursor-pointer transition-colors ${
+                    isLive ? 'border-emerald-300 bg-emerald-50 text-emerald-700' : 'border-black/10 bg-white text-neutral-400'
+                  }`}
+                  title={isLive ? "Jonli yangilanish yoqilgan (har 10 soniyada)" : "Jonli yangilanishni yoqish"}
+                >
+                  <span className={`w-1.5 h-1.5 rounded-full ${isLive ? 'bg-emerald-500 animate-pulse' : 'bg-neutral-300'}`} />
+                  {isLive ? 'Jonli' : "To'xtatilgan"}
+                </button>
               </div>
 
               {results.length === 0 ? (

@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
-import { Loader2, ArrowLeft, BrainCircuit, CheckCircle2, XCircle, Award, Sparkles } from 'lucide-react';
+import { Loader2, ArrowLeft, BrainCircuit, CheckCircle2, XCircle, Award, Sparkles, RotateCcw } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { motion } from 'framer-motion';
 import FormattedText from '../../components/FormattedText';
@@ -429,6 +429,38 @@ export default function TestResultView() {
             </button>
           </motion.div>
         )}
+
+        {/* ── Xatolar ustida ishlash ── */}
+        {(() => {
+          const qs: any[] = activeTest?.questions || [];
+          const wrong = qs
+            .map((q: any, i: number) => ({ q, ans: (result.answers || {})[i] }))
+            .filter(({ q, ans }) => (q.correctOption || q.correctAnswerText) && !isAnswerCorrect(ans, q.correctOption, q.options || [], q.correctAnswerText))
+            .map(({ q, ans }) => ({
+              questionText: q.questionText,
+              options: q.options || [],
+              correctOption: q.correctOption,
+              correctAnswerText: q.correctAnswerText,
+              studentAnswer: ans,
+            }));
+          if (wrong.length === 0 || !Array.isArray(wrong[0].options) || wrong[0].options.length === 0) return null;
+          return (
+            <div className="mt-10 p-5 md:p-6 rounded-3xl border border-black/10 bg-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div>
+                <h4 className="font-semibold text-gray-900">Xatolar ustida ishlash</h4>
+                <p className="text-sm text-gray-500 mt-1">{wrong.length} ta xato qilingan savolni qayta ishlab, mavzuni mustahkamlang.</p>
+              </div>
+              <button
+                onClick={() => navigate('/online-tests/practice', {
+                  state: { title: activeTest?.title || result.testTitle || 'Test', backTo: `/online-tests/results/${resultId}`, questions: wrong },
+                })}
+                className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-3 bg-neutral-900 hover:bg-black text-white rounded-xl text-xs font-bold uppercase tracking-wider cursor-pointer shrink-0"
+              >
+                <RotateCcw size={15} /> Mashqni boshlash
+              </button>
+            </div>
+          );
+        })()}
 
         {/* ── Staggered Question Results ── */}
         {(activeTest?.questions || []).length > 0 && (

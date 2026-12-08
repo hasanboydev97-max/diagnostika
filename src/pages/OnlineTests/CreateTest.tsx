@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { ArrowLeft, Sparkles, Plus, Trash2, Loader2, Save, Settings2, FileText, Upload, Table, Camera } from 'lucide-react';
+import { ArrowLeft, Sparkles, Plus, Trash2, Loader2, Save, Settings2, FileText, Upload, Table, Camera, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import FormattedText from '../../components/FormattedText';
 import { getAuthHeaders, getToken, getTeacher } from '../../lib/auth';
@@ -84,6 +84,42 @@ export default function CreateTest() {
       toast.error('Network error during generation.', { id: toastId });
     } finally {
       setGenerating(false);
+    }
+  };
+
+  // Bitta yoqmagan savolni butun testni qayta yaratmasdan AI bilan almashtirish
+  const [regeneratingIndex, setRegeneratingIndex] = useState<number | null>(null);
+  const handleRegenerateQuestion = async (qIndex: number) => {
+    if (!subject.trim()) {
+      toast.error("Savolni qayta yaratish uchun fan nomini kiriting");
+      return;
+    }
+    setRegeneratingIndex(qIndex);
+    const toastId = toast.loading(`${qIndex + 1}-savol qayta yaratilmoqda...`);
+    try {
+      const res = await fetch(`${API_URL}/online-tests/generate`, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify({
+          subject,
+          topic: topic || questions[qIndex]?.topic || '',
+          questionCount: 1,
+          grade,
+          difficulty,
+          language,
+          questionStyle,
+          avoidPreviousTests,
+        })
+      });
+      const data = await res.json();
+      const fresh = Array.isArray(data.questions) ? data.questions[0] : null;
+      if (!res.ok || !fresh) throw new Error(data.error || "Yangi savol yaratilmadi");
+      setQuestions(prev => prev.map((q, i) => (i === qIndex ? fresh : q)));
+      toast.success(`${qIndex + 1}-savol almashtirildi`, { id: toastId });
+    } catch (error: any) {
+      toast.error(error.message || 'Tarmoq xatosi', { id: toastId });
+    } finally {
+      setRegeneratingIndex(null);
     }
   };
 
@@ -713,6 +749,14 @@ export default function CreateTest() {
                       isTextarea={true}
                     />
                   </div>
+                  <button
+                    onClick={() => handleRegenerateQuestion(qIndex)}
+                    disabled={regeneratingIndex !== null || generating}
+                    className="p-2 text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100 rounded-lg transition-colors mt-1 disabled:opacity-40 cursor-pointer"
+                    title="AI bilan qayta yaratish (kunlik AI limitidan 1 ta sarflanadi)"
+                  >
+                    <RefreshCw size={16} className={regeneratingIndex === qIndex ? 'animate-spin' : ''} />
+                  </button>
                   <button
                     onClick={() => setQuestions(questions.filter((_, i) => i !== qIndex))}
                     className="p-2 text-zinc-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors mt-1"

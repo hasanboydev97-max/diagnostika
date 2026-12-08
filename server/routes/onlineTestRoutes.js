@@ -8,6 +8,7 @@ import {
   exportToDocx,
   exportToExcel,
   createTest,
+  duplicateTest,
   submitTestResult,
   deleteTest,
   getTestResultById,
@@ -25,6 +26,7 @@ router.get('/', authMiddleware, getTests);
 router.post('/', authMiddleware, createTest);
 router.post('/generate', authMiddleware, generateAITest);
 router.post('/generate-ocr', authMiddleware, generateOcrTest);
+router.post('/:id/duplicate', authMiddleware, duplicateTest);
 
 
 router.get('/:id', getTestById);
