@@ -5,7 +5,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Loader2, CheckCircle2, XCircle, Trophy, Wifi, WifiOff } from 'lucide-react';
 import FormattedText from '../../components/FormattedText';
 import { toast } from 'sonner';
-import { isAnswerCorrect } from '../../utils/scoring';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 const SOCKET_URL = import.meta.env.VITE_API_URL ? import.meta.env.VITE_API_URL.replace('/api', '') : 'http://localhost:5000';
@@ -139,12 +138,13 @@ export default function LivePlayer() {
     setHasAnswered(true);
     const question = test.questions[currentQuestionIndex];
     const selectedOption = question.options[optionIndex];
-    const isCorrect = isAnswerCorrect(selectedOption, question.correctOption, question.options || [], question.correctAnswerText);
-    setIsCorrectLast(isCorrect);
-    socketRef.current?.emit('submit_answer', {
-      pin: joinDataRef.current?.pin || pin,
-      isCorrect
-    });
+    // To'g'ri javob brauzerda yo'q — server tekshiradi va natijani ack orqali qaytaradi
+    setIsCorrectLast(null);
+    socketRef.current?.emit(
+      'submit_answer',
+      { pin: joinDataRef.current?.pin || pin, questionIndex: currentQuestionIndex, answer: selectedOption },
+      (res: { ok: boolean; isCorrect?: boolean }) => setIsCorrectLast(Boolean(res?.ok && res.isCorrect))
+    );
     setTimeout(() => {
       if (currentQuestionIndex + 1 < test.questions.length) {
         setCurrentQuestionIndex(prev => prev + 1);
@@ -328,18 +328,20 @@ export default function LivePlayer() {
           <motion.div
             key="answered"
             initial="initial" animate="animate" exit="exit" variants={fadeUp}
-            className={`flex-1 flex flex-col items-center justify-center p-6 text-white ${isCorrectLast ? 'bg-[#111111]' : 'bg-red-900'}`}
+            className={`flex-1 flex flex-col items-center justify-center p-6 text-white ${isCorrectLast === null ? 'bg-neutral-700' : isCorrectLast ? 'bg-[#111111]' : 'bg-red-900'}`}
           >
-            {isCorrectLast ? (
+            {isCorrectLast === null ? (
+              <Loader2 size={64} className="mb-8 animate-spin" strokeWidth={1} />
+            ) : isCorrectLast ? (
               <CheckCircle2 size={64} className="mb-8" strokeWidth={1} />
             ) : (
               <XCircle size={64} className="mb-8" strokeWidth={1} />
             )}
             <p className="text-xs uppercase tracking-[0.3em] text-white/60 mb-2">
-              {isCorrectLast ? 'To\'g\'ri' : 'Xato'}
+              {isCorrectLast === null ? 'Tekshirilmoqda' : isCorrectLast ? 'To\'g\'ri' : 'Xato'}
             </p>
             <h2 className="text-4xl font-medium mb-12">
-              {isCorrectLast ? '+100 ball' : 'Keyingi safar!'}
+              {isCorrectLast === null ? '...' : isCorrectLast ? '+100 ball' : 'Keyingi safar!'}
             </h2>
             <div className="border border-white/20 px-6 py-3">
               <span className="text-xs uppercase tracking-[0.2em] text-white/60">

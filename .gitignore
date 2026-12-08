@@ -29,3 +29,7 @@ dist-ssr
 !.env.example
 *.pem
 .vercel
+
+# Katta binar fayllar (ishlatilmaydi, repo hajmini oshiradi)
+*.traineddata
+uploads/

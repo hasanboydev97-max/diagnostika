@@ -1,5 +1,17 @@
 import { Server } from 'socket.io';
 import jwt from 'jsonwebtoken';
+import mongoose from 'mongoose';
+import { OnlineTest } from '../models/index.js';
+import { isQuestionAnsweredCorrectly, resolveCorrectText } from '../utils/answerKey.js';
+
+/** Testni (to'g'ri javoblari bilan) bazadan yuklaydi — faqat serverda baholash uchun */
+async function loadTest(testId) {
+  if (!testId) return null;
+  const query = mongoose.Types.ObjectId.isValid(testId)
+    ? { $or: [{ _id: testId }, { id: testId }] }
+    : { id: String(testId) };
+  return OnlineTest.findOne(query).lean();
+}
 
 // KRITIK-6 FIX: CORS '*' o'rniga aniq domenlar ro'yxati
 const ALLOWED_ORIGINS = [
@@ -59,10 +71,22 @@ export const setupSockets = (httpServer) => {
     }
 
     // Teacher creates a room — KRITIK-7: faqat auth o'qituvchilar
-    socket.on('host_room', ({ testId }) => {
+    socket.on('host_room', async ({ testId } = {}) => {
       // Faqat autentifikatsiyadan o'tgan o'qituvchilar xona ocha olsin
       if (!socket.isTeacher) {
         return socket.emit('error', 'Xona ochish uchun tizimga kirish talab qilinadi.');
+      }
+
+      // Javoblarni serverda tekshirish uchun test xonaga yuklanadi
+      let test;
+      try {
+        test = await loadTest(testId);
+      } catch {
+        return socket.emit('error', "Testni yuklab bo'lmadi.");
+      }
+      if (!test) return socket.emit('error', 'Test topilmadi.');
+      if (socket.userRole !== 'admin' && String(test.teacherId) !== String(socket.teacherId)) {
+        return socket.emit('error', 'Bu test sizga tegishli emas.');
       }
 
       // Generate 6-digit pin
@@ -81,6 +105,7 @@ export const setupSockets = (httpServer) => {
         hostId: socket.id,
         teacherId: socket.teacherId,
         testId,
+        questions: test.questions || [],
         status: 'waiting', // waiting | active | finished
         currentQuestion: -1,
         players: [],
@@ -171,23 +196,27 @@ export const setupSockets = (httpServer) => {
     });
 
 
-    // Student submits answer
-    socket.on('submit_answer', ({ pin, isCorrect }) => {
+    // Student submits answer — to'g'riligi SERVERDA tekshiriladi (mijozning isCorrect qiymatiga ishonilmaydi)
+    socket.on('submit_answer', ({ pin, questionIndex, answer } = {}, ack) => {
+      const reply = typeof ack === 'function' ? ack : () => {};
       const room = liveRooms.get(pin);
-      if (!room || room.status !== 'active') return;
+      if (!room || room.status !== 'active') return reply({ ok: false });
 
       const player = room.players.find(p => p.id === socket.id);
-      if (!player) return;
+      if (!player) return reply({ ok: false });
+
+      const qIndex = Number(questionIndex);
+      const question = Number.isInteger(qIndex) ? room.questions[qIndex] : undefined;
+      if (!question) return reply({ ok: false });
 
       if (!room.answeredMap) room.answeredMap = {};
       if (!room.answeredMap[socket.id]) room.answeredMap[socket.id] = new Set();
-
-      const currentQ = room.currentQuestion;
-      if (room.answeredMap[socket.id].has(currentQ)) {
-        return; // Allaqachon javob berilgan
+      if (room.answeredMap[socket.id].has(qIndex)) {
+        return reply({ ok: false, alreadyAnswered: true }); // Allaqachon javob berilgan
       }
-      room.answeredMap[socket.id].add(currentQ);
+      room.answeredMap[socket.id].add(qIndex);
 
+      const isCorrect = isQuestionAnsweredCorrectly(question, answer);
       if (isCorrect) {
         if (room.scores[socket.id] === undefined) room.scores[socket.id] = 0;
         room.scores[socket.id] += 100;
@@ -195,6 +224,7 @@ export const setupSockets = (httpServer) => {
       }
 
       io.to(room.hostId).emit('leaderboard_update', { players: room.players });
+      reply({ ok: true, isCorrect });
     });
 
 
@@ -222,7 +252,15 @@ export const setupSockets = (httpServer) => {
     // 1v1 DUEL SOCKET LOGIC
     // ==========================================
 
-    socket.on('create_duel', ({ testId, name }) => {
+    socket.on('create_duel', async ({ testId, name } = {}) => {
+      let test;
+      try {
+        test = await loadTest(testId);
+      } catch {
+        return socket.emit('error', "Testni yuklab bo'lmadi.");
+      }
+      if (!test) return socket.emit('error', 'Test topilmadi.');
+
       const pin = Math.floor(100000 + Math.random() * 900000).toString();
 
       const ttlTimer = setTimeout(() => {
@@ -232,9 +270,12 @@ export const setupSockets = (httpServer) => {
         }
       }, ROOM_TTL_MS);
 
+      const safeCreatorName = String(name || '').trim().replace(/[<>]/g, '').substring(0, 50);
       duelRooms.set(pin, {
         testId,
-        player1: { id: socket.id, name, score: 0, currentQuestion: 0, finished: false },
+        questions: test.questions || [],
+        answered: {}, // { [playerSlot]: Set<questionIndex> }
+        player1: { id: socket.id, name: safeCreatorName, score: 0, currentQuestion: 0, finished: false },
         player2: null,
         status: 'waiting',
         ttlTimer
@@ -317,23 +358,37 @@ export const setupSockets = (httpServer) => {
       io.to(pin).emit('duel_started');
     });
 
-    socket.on('duel_progress', ({ pin, score, currentQuestion }) => {
+    // Duel javobi — to'g'riligi va ball SERVERDA hisoblanadi
+    socket.on('duel_answer', ({ pin, questionIndex, answer } = {}, ack) => {
+      const reply = typeof ack === 'function' ? ack : () => {};
       const room = duelRooms.get(pin);
-      if (!room) return;
+      if (!room || room.status !== 'active') return reply({ ok: false });
 
-      let isP1 = room.player1.id === socket.id;
-      if (isP1) {
-        room.player1.score = score;
-        room.player1.currentQuestion = currentQuestion;
-      } else if (room.player2 && room.player2.id === socket.id) {
-        room.player2.score = score;
-        room.player2.currentQuestion = currentQuestion;
-      }
+      let slot = null;
+      if (room.player1.id === socket.id) slot = 'player1';
+      else if (room.player2 && room.player2.id === socket.id) slot = 'player2';
+      if (!slot) return reply({ ok: false });
+
+      const qIndex = Number(questionIndex);
+      const question = Number.isInteger(qIndex) ? room.questions[qIndex] : undefined;
+      if (!question) return reply({ ok: false });
+
+      if (!room.answered[slot]) room.answered[slot] = new Set();
+      if (room.answered[slot].has(qIndex)) return reply({ ok: false, alreadyAnswered: true });
+      room.answered[slot].add(qIndex);
+
+      const player = room[slot];
+      const isCorrect = isQuestionAnsweredCorrectly(question, answer);
+      if (isCorrect) player.score += 1;
+      player.currentQuestion = Math.max(player.currentQuestion, qIndex + 1);
 
       io.to(pin).emit('duel_update', {
         player1: room.player1,
         player2: room.player2
       });
+
+      // Savolga javob berilgandan keyin uning to'g'ri javobini ko'rsatish mumkin
+      reply({ ok: true, isCorrect, correctAnswer: resolveCorrectText(question), score: player.score });
     });
 
     socket.on('duel_finish', ({ pin }) => {

@@ -36,6 +36,52 @@ const LOCAL_BLUEPRINT_KEY = 'maktab_blueprints_v2';
 const LOCAL_DIAGNOSTIC_TESTS_KEY = 'maktab_diagnostic_tests';
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
+// ─── Natijaga kirish tokenlari ────────────────────────────────────────────────
+// PIN serverda tekshiriladi; javobda shu natijaga bog'langan token beriladi.
+// Token natija ID si bo'yicha saqlanadi va keyingi so'rovlarda X-Result-Token sarlavhasida yuboriladi.
+const RESULT_TOKENS_KEY = 'result_access_tokens';
+
+/** Natijani ko'rish uchun PIN kerak (server 401 qaytardi). */
+export class ResultAccessRequiredError extends Error {
+  constructor() {
+    super('RESULT_PIN_REQUIRED');
+    this.name = 'ResultAccessRequiredError';
+  }
+}
+
+function readResultTokens(): Record<string, string> {
+  try {
+    return JSON.parse(localStorage.getItem(RESULT_TOKENS_KEY) || '{}') || {};
+  } catch {
+    return {};
+  }
+}
+
+export function saveResultToken(resultId: string, token: string) {
+  if (!resultId || !token) return;
+  const all = readResultTokens();
+  all[resultId] = token;
+  localStorage.setItem(RESULT_TOKENS_KEY, JSON.stringify(all));
+}
+
+export function getResultToken(resultId: string): string | undefined {
+  return readResultTokens()[resultId];
+}
+
+/** Barcha saqlangan tokenlar (o'quvchi natijalari tarixi uchun), eng ko'pi 20 ta. */
+export function getAllResultTokens(): string[] {
+  return Object.values(readResultTokens()).slice(-20);
+}
+
+function resultAuthHeaders(resultId?: string): Record<string, string> {
+  const headers: Record<string, string> = {};
+  const teacherToken = localStorage.getItem('teacher_token');
+  if (teacherToken) headers.Authorization = `Bearer ${teacherToken}`;
+  const resultToken = resultId ? getResultToken(resultId) : undefined;
+  if (resultToken) headers['X-Result-Token'] = resultToken;
+  return headers;
+}
+
 const LOCAL_CUSTOM_CATEGORIES_KEY = 'maktab_custom_categories';
 
 export const db = {
@@ -87,10 +133,18 @@ export const db = {
     try {
       const res = await fetch(`${API_URL}/results`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...resultAuthHeaders(result.id),
+        },
         body: JSON.stringify(result)
       });
-      if (res.ok) backendSuccess = true;
+      if (res.ok) {
+        backendSuccess = true;
+        // Yangi natija yaratilganda server kirish tokenini qaytaradi
+        const data = await res.json().catch(() => null);
+        if (data?.accessToken) saveResultToken(result.id, data.accessToken);
+      }
       else console.error("Backend returned error:", await res.text());
     } catch (e) {
       console.error("Backend network error:", e);
@@ -114,14 +168,23 @@ export const db = {
     }
   },
 
+  /**
+   * Natijani olish. Server PIN talab qilsa (401) — ResultAccessRequiredError tashlanadi,
+   * chaqiruvchi foydalanuvchini PIN kiritish sahifasiga yo'naltirishi kerak.
+   */
   async getResult(id: string): Promise<StudentResult | undefined> {
     let result: StudentResult | undefined = undefined;
     try {
-      const res = await fetch(`${API_URL}/results/${id}`);
+      const res = await fetch(`${API_URL}/results/${encodeURIComponent(id)}`, {
+        headers: resultAuthHeaders(id),
+      });
       if (res.ok) {
         result = await res.json();
+      } else if (res.status === 401) {
+        throw new ResultAccessRequiredError();
       }
     } catch (e) {
+      if (e instanceof ResultAccessRequiredError) throw e;
       console.warn("Backenddan olishda xatolik, lokal bazadan qidiramiz...");
     }
 
@@ -130,6 +193,33 @@ export const db = {
       result = current.find(r => r.id === id);
     }
     return result;
+  },
+
+  /**
+   * ID + PIN ni serverda tekshiradi. To'g'ri bo'lsa tokenni saqlaydi va natijani qaytaradi,
+   * noto'g'ri bo'lsa null. Server bilan aloqa bo'lmasa — shu qurilmadagi lokal nusxa bilan tekshiriladi.
+   */
+  async verifyResultAccess(id: string, pin: string): Promise<StudentResult | null> {
+    let res: Response;
+    try {
+      res = await fetch(`${API_URL}/results/${encodeURIComponent(id)}/access`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pin }),
+      });
+    } catch {
+      const current: StudentResult[] = await localforage.getItem<StudentResult[]>(LOCAL_DB_KEY) || [];
+      const local = current.find(r => r.id === id);
+      return local && local.pin && local.pin === pin ? local : null;
+    }
+    if (res.status === 401 || res.status === 404) return null;
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || `HTTP ${res.status}`);
+    }
+    const data = await res.json();
+    saveResultToken(id, data.accessToken);
+    return data.result as StudentResult;
   },
 
   async getAllResults(): Promise<StudentResult[]> {

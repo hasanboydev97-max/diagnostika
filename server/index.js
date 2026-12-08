@@ -31,13 +31,13 @@ import {
 } from './config/security.js';
 
 // ─── Services ─────────────────────────────────────────────────────────────────
-import { startTelegramPolling, sendMessage as sendTelegramMsg, broadcastResultToTelegram } from './services/telegramBot.js';
+import { startTelegramPolling, sendMessage as sendTelegramMsg } from './services/telegramBot.js';
 
 // ─── Models ───────────────────────────────────────────────────────────────────
 import { Result, Teacher, TelegramSubscription } from './models/index.js';
 
 // ─── Middleware ───────────────────────────────────────────────────────────────
-import { authMiddleware, adminMiddleware } from './middleware/auth.js';
+import { authMiddleware } from './middleware/auth.js';
 
 // ─── Routes ───────────────────────────────────────────────────────────────────
 import authRoutes from './routes/authRoutes.js';
@@ -45,14 +45,23 @@ import adminRoutes from './routes/adminRoutes.js';
 import { onlineTestRoutes, onlineTestResultRoutes } from './routes/onlineTestRoutes.js';
 import gamesRoutes from './routes/gamesRoutes.js';
 import aiRoutes from './routes/aiRoutes.js';
+import resultRoutes from './routes/resultRoutes.js';
 
 // ─── Sockets ──────────────────────────────────────────────────────────────────
 import { setupSockets } from './sockets/socketManager.js';
 
 // ─── Utils ────────────────────────────────────────────────────────────────────
-import { escapeRegex } from './utils/regexUtils.js';
+import { signResultToken } from './utils/resultAccess.js';
 import { requestLogger, errorLogger } from './utils/logger.js';
-import mongoose from 'mongoose';
+
+/** Telegram HTML parse_mode uchun matnni xavfsiz qilish */
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
 
 // ════════════════════════════════════════════════════════════════════════════
 // 1. ENV VALIDATSIYA — Fail-fast: agar muhim ENV yo'q bo'lsa, darhol to'xtasin
@@ -129,98 +138,8 @@ app.get('/api/health', async (_req, res) => {
   res.status(db.isHealthy ? 200 : 503).json(health);
 });
 
-// ─── Results (Diagnostika) ────────────────────────────────────────────────────
-app.get('/api/results', authMiddleware, async (req, res) => {
-  try {
-    const limit = Math.min(parseInt(req.query.limit) || 100, 500);
-    const filter = req.userRole === 'admin' ? {} : { teacherId: req.teacherId };
-    const results = await Result.find(filter).sort({ _id: -1 }).limit(limit).lean();
-    res.json(results);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-app.get('/api/results/:id', async (req, res) => {
-  try {
-    const { id } = req.params;
-    const query = mongoose.Types.ObjectId.isValid(id)
-      ? { $or: [{ _id: id }, { id }] }
-      : { id };
-
-    let result = await Result.findOne(query).lean();
-    if (!result) {
-      const { OnlineTestResult } = await import('./models/index.js');
-      result = await OnlineTestResult.findOne(query).lean();
-    }
-    if (!result) return res.status(404).json({ error: 'Not found' });
-    res.json(result);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-// Student dashboard uchun natijalar tarixi
-app.get('/api/student-results/:studentName', async (req, res) => {
-  try {
-    const decodedName = decodeURIComponent(req.params.studentName).trim();
-    const regex = new RegExp(`^${escapeRegex(decodedName)}$`, 'i');
-
-    const diagResults = await Result.find({ studentName: regex }).lean();
-    const { OnlineTestResult } = await import('./models/index.js');
-    const onlineResults = await OnlineTestResult.find({ studentName: regex }).lean();
-
-    const normalizedOnline = onlineResults.map(r => ({
-      ...r,
-      totalScore: r.totalScore > 0 ? Math.round((r.score / r.totalScore) * 100) : (r.score || 0),
-      grade: r.testTitle || 'Onlayn Test',
-    }));
-
-    const allResults = [...diagResults, ...normalizedOnline].sort(
-      (a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0),
-    );
-    res.json(allResults);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-// Diagnostika natijasini saqlash (eski frontend bilan moslik)
-app.post('/api/results', async (req, res) => {
-  try {
-    const data = req.body;
-    const internalSecret = ENV.INTERNAL_API_SECRET;
-    const clientSecret = req.headers['x-internal-secret'] || req.body._secret;
-
-    if (internalSecret && clientSecret !== internalSecret) {
-      console.warn(`[/api/results POST] Ruxsatsiz urinish. IP: ${req.ip}`);
-      return res.status(403).json({ error: 'Ruxsatsiz amal' });
-    }
-
-    if (!data.id) return res.status(400).json({ error: 'id maydoni talab qilinadi' });
-
-    const safeData = {
-      id: data.id,
-      pin: data.pin,
-      studentName: data.studentName,
-      grade: data.grade,
-      blueprintSnapshot: data.blueprintSnapshot,
-      scores: data.scores,
-      totalScore: data.totalScore,
-      questionResults: data.questionResults,
-      aiSummaryText: data.aiSummaryText,
-      aiAdviceText: data.aiAdviceText,
-      aiRoadmap: data.aiRoadmap,
-      createdAt: data.createdAt || new Date(),
-    };
-
-    await Result.findOneAndUpdate({ id: safeData.id }, safeData, { upsert: true, new: true });
-    broadcastResultToTelegram(safeData).catch(() => {});
-    res.json({ success: true });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
+// ─── Results (Diagnostika) → server/routes/resultRoutes.js ──────────────────
+app.use('/api', resultRoutes);
 
 // ─── Fayl yuklash ────────────────────────────────────────────────────────────
 app.post('/api/upload', authMiddleware, upload.single('file'), async (req, res) => {
@@ -280,13 +199,14 @@ app.post('/api/telegram/send', authMiddleware, async (req, res) => {
     const isPass = result.totalScore >= 70;
     const statusEmoji = isPass ? '🟢' : '🔴';
     const statusText = isPass ? "O'TDI" : 'YIQILDI';
-    const summaryLink = `${ENV.FRONTEND_URL}/summary/${result.id}`;
+    // O'qituvchi tanlagan chatga yuboriladi — havola PIN so'ramasdan ochilishi uchun kirish tokeni qo'shiladi
+    const summaryLink = `${ENV.FRONTEND_URL}/summary/${encodeURIComponent(result.id)}?t=${encodeURIComponent(signResultToken(result.id))}`;
 
     const msg =
       `🎓 <b>HB DIAGNOSTIKA NATIJASI</b> 🎓\n\n` +
-      `👤 <b>O'quvchi:</b> ${result.studentName}\n` +
-      `🏫 <b>Sinf:</b> ${result.grade || '5'}-sinf\n` +
-      `📊 <b>Natija:</b> <b>${result.totalScore}/100 ball</b> ${statusEmoji} (${statusText})\n\n` +
+      `👤 <b>O'quvchi:</b> ${escapeHtml(result.studentName)}\n` +
+      `🏫 <b>Sinf:</b> ${escapeHtml(result.grade || '5')}-sinf\n` +
+      `📊 <b>Natija:</b> <b>${escapeHtml(result.totalScore)}/100 ball</b> ${statusEmoji} (${statusText})\n\n` +
       `🔗 <a href="${summaryLink}">Batafsil Hisobotni Ko'rish</a>`;
 
     const botRes = await sendTelegramMsg(chatId, msg);

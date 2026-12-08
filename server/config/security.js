@@ -79,6 +79,35 @@ export const aiLimiter = rateLimit({
   message: { error: "AI so'rov limiti. 1 daqiqadan so'ng qayta urinib ko'ring." },
 });
 
+// PIN tekshiruvi (4 xonali PIN = atigi 10 000 variant) — ikki qatlamli himoya:
+// 1) bitta IP dan 15 daqiqada 20 urinish;
+// 2) bitta natija ID siga (har qanday IP dan) 1 soatda 10 urinish — taqsimlangan brute-force'ga qarshi.
+export const pinIpLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "Juda ko'p urinish. 15 daqiqadan so'ng qayta urinib ko'ring." },
+});
+
+export const pinPerResultLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: req => `result:${String(req.params.id || '').slice(0, 64)}`,
+  message: { error: "Bu natija uchun urinishlar soni tugadi. 1 soatdan so'ng qayta urinib ko'ring." },
+});
+
+// Login'siz ochiq AI endpointlari: 10 daqiqada 15 so'rov (IP bo'yicha)
+export const publicAiLimiter = rateLimit({
+  windowMs: 10 * 60 * 1000,
+  max: 15,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "AI so'rov limiti. Birozdan so'ng qayta urinib ko'ring." },
+});
+
 // ─── NoSQL Injection Sanitizer ────────────────────────────────────────────────
 function sanitizeObject(obj) {
   if (obj && typeof obj === 'object') {

@@ -47,10 +47,12 @@ async function executeVisionAiModel(
       mimeType: part.inlineData.mimeType
     }));
 
+    const token = localStorage.getItem('teacher_token');
     const response = await fetch(`${apiUrl}/ai/generate-vision`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {})
       },
       body: JSON.stringify({ prompt, images, requireJson })
     });

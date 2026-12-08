@@ -428,10 +428,52 @@ export default function TakeTest() {
     submitRef.current = true;
     const toastId = toast.loading('Javoblaringiz tekshirilmoqda...');
 
+    // Natijani serverga yuboradi (30s timeout, 3 urinish). Baholash SERVERDA bajariladi:
+    // o'quvchi brauzeri to'g'ri javoblarni bilmaydi, server ball va har bir savol natijasini qaytaradi.
+    const submitToServer = async (payload: Record<string, unknown>) => {
+      let submitRes: Response | null = null;
+      let lastErr: unknown = null;
+      for (let retry = 0; retry <= 2; retry++) {
+        try {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 30000);
+          submitRes = await fetch(`${API_URL}/online-test-results`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+            signal: controller.signal
+          });
+          clearTimeout(timeoutId);
+          break; // Muvaffaqiyatli — loopdan chiqamiz
+        } catch (retryErr: any) {
+          lastErr = retryErr;
+          if (retry < 2) {
+            console.warn(`Submit urinish ${retry + 1} muvaffaqiyatsiz, qayta urinilmoqda...`);
+            await new Promise(r => setTimeout(r, (retry + 1) * 2000));
+          }
+        }
+      }
+      if (!submitRes) throw lastErr || new Error('Server bilan aloqa o\'rnatilmadi');
+
+      if (!submitRes.ok) {
+        let errMsg = 'Server xatosi';
+        try { const d = await submitRes.json(); errMsg = d.error || errMsg; } catch { errMsg = `Server xatosi (${submitRes.status})`; }
+        throw new Error(errMsg);
+      }
+      return await submitRes.json() as {
+        score?: number; totalScore?: number; correctness?: boolean[] | null; questions?: any[];
+      };
+    };
+
+    // Faqat brauzerda saqlangan (lokal) diagnostika testlarida javoblar mijozda bo'ladi
+    const hasLocalAnswerKey = test.questions.some((q: any) => q.correctOption !== undefined && q.correctOption !== null);
+    const gradeLocally = () => test.questions.map((q: any, i: number) =>
+      isAnswerCorrect(currentAnswers[i], q.correctOption, q.options || [], q.correctAnswerText)
+    );
+
     // Diagnostic test path
     if (test.isDiagnostic || test.type === 'diagnostic') {
       try {
-        const questionResults: Record<number, boolean> = {};
         const blueprint = test.questions.map((q: any, idx: number) => {
           const rawTopic = q.questionText
             ? q.questionText.replace(/<[^>]*>/g, '').trim()
@@ -446,9 +488,38 @@ export default function TakeTest() {
             timeEstimate: '1min'
           };
         });
-        test.questions.forEach((q: any, i: number) => {
-          questionResults[blueprint[i].id] = isAnswerCorrect(currentAnswers[i], q.correctOption, q.options || [], q.correctAnswerText);
+
+        const resultId = Math.floor(100000 + Math.random() * 900000).toString();
+        const pin = Math.floor(1000 + Math.random() * 9000).toString();
+
+        // 1. Javoblarni serverga yuboramiz — server baholaydi va natijani o'qituvchi uchun saqlaydi
+        let correctness: boolean[] | null = null;
+        try {
+          const serverResult = await submitToServer({
+            id: resultId,
+            testId,
+            studentName: currentName + (isForced ? ' (Qoidabuzarlik)' : ''),
+            answers: currentAnswers,
+            questions: test.questions,
+            testTitle: test.title,
+            createdAt: new Date().toISOString()
+          });
+          correctness = Array.isArray(serverResult.correctness) ? serverResult.correctness : null;
+        } catch (e) {
+          // Lokal diagnostika testi bo'lsa — javoblar kaliti brauzerda bor, davom etamiz
+          if (!hasLocalAnswerKey) throw e;
+          console.error("Failed to sync diagnostic result to backend:", e);
+        }
+        if (!correctness) {
+          if (!hasLocalAnswerKey) throw new Error('Server natijani baholamadi');
+          correctness = gradeLocally();
+        }
+
+        const questionResults: Record<number, boolean> = {};
+        blueprint.forEach((b: any, i: number) => {
+          questionResults[b.id] = Boolean(correctness![i]);
         });
+
         const categories = [...new Set(blueprint.map((q: any) => q.category))] as string[];
         const scores: Record<string, number> = {};
         
@@ -471,48 +542,8 @@ export default function TakeTest() {
         const totalScore = globalMax > 0 ? Math.round((globalEarned / globalMax) * 100) : 0;
         toast.loading('AI Diagnostik xulosa yaratilmoqda...', { id: toastId });
         const summaryResponse = await generateDiagnosticSummary(currentName, test.grade || '5', scores, questionResults, blueprint);
-        const resultId = Math.floor(100000 + Math.random() * 900000).toString();
-        const pin = Math.floor(1000 + Math.random() * 9000).toString();
-        
-        // Prepare questions with meta and calculate correct count for the teacher view
-        let correctAnswersCount = 0;
-        const questionsWithMeta = test.questions.map((q: any, i: number) => {
-          const isCorrect = isAnswerCorrect(currentAnswers[i], q.correctOption, q.options || [], q.correctAnswerText);
-          if (isCorrect) correctAnswersCount++;
-          return q;
-        });
 
-        // 1. Send result to backend so teacher can see it in TestDetails
-        const backendPayload = {
-          id: resultId,
-          testId,
-          studentName: currentName + (isForced ? ' (Qoidabuzarlik)' : ''),
-          answers: currentAnswers,
-          score: correctAnswersCount,
-          totalScore: test.questions.length,
-          questions: questionsWithMeta,
-          testTitle: test.title,
-          summaryText: summaryResponse.summary, // backward compatibility
-          blueprintSnapshot: blueprint,
-          scores: scores,
-          questionResults: questionResults,
-          aiSummaryText: summaryResponse.summary,
-          aiAdviceText: summaryResponse.advice,
-          aiRoadmap: summaryResponse.roadmap || undefined,
-          createdAt: new Date().toISOString()
-        };
-
-        try {
-          await fetch(`${API_URL}/online-test-results`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(backendPayload)
-          });
-        } catch (e) {
-          console.error("Failed to sync diagnostic result to backend:", e);
-        }
-
-        // 2. Save locally for student's deep view
+        // 2. Save for student's deep view (Summary sahifasi)
         await db.saveResult({
           id: resultId, pin, studentName: currentName, grade: test.grade || '5',
           blueprintSnapshot: blueprint, scores, totalScore, questionResults,
@@ -535,54 +566,30 @@ export default function TakeTest() {
     }
 
     // Regular test path
-    let score = 0;
-    const questionsWithMeta = test.questions.map((q: any, i: number) => {
-      const isCorrect = isAnswerCorrect(currentAnswers[i], q.correctOption, q.options || [], q.correctAnswerText);
-      if (isCorrect) score++;
-      return q;
-    });
-
     const resultId = 'res_' + Date.now().toString();
-    const resultPayload = {
+    const submission = {
       id: resultId, testId,
       studentName: currentName + (isForced ? ' (Qoidabuzarlik)' : ''),
-      answers: currentAnswers, score, totalScore: test.questions.length,
-      questions: questionsWithMeta, testTitle: test.title,
+      answers: currentAnswers,
+      questions: test.questions, testTitle: test.title,
       createdAt: new Date().toISOString()
     };
 
-
     try {
-      // ✅ FIX: 30 soniyalik timeout — server javob bermasa qayta urinamiz
-      let submitRes = null;
-      let lastErr = null;
-      for (let retry = 0; retry <= 2; retry++) {
-        try {
-          const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 30000);
-          submitRes = await fetch(`${API_URL}/online-test-results`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(resultPayload),
-            signal: controller.signal
-          });
-          clearTimeout(timeoutId);
-          break; // Muvaffaqiyatli — loopdan chiqamiz
-        } catch (retryErr: any) {
-          lastErr = retryErr;
-          if (retry < 2) {
-            console.warn(`Submit urinish ${retry + 1} muvaffaqiyatsiz, qayta urinilmoqda...`);
-            await new Promise(r => setTimeout(r, (retry + 1) * 2000));
-          }
-        }
-      }
-      if (!submitRes) throw lastErr || new Error('Server bilan aloqa o\'rnatilmadi');
+      const serverResult = await submitToServer(submission);
 
-      if (!submitRes.ok) {
-        let errMsg = 'Server xatosi';
-        try { const d = await submitRes.json(); errMsg = d.error || errMsg; } catch { errMsg = `Server xatosi (${submitRes.status})`; }
-        throw new Error(errMsg);
+      // Server baholagan natija (to'g'ri javoblar bilan) — natija sahifasida ko'rsatish uchun
+      let score = serverResult.score ?? 0;
+      let totalScore = serverResult.totalScore ?? test.questions.length;
+      let questions = Array.isArray(serverResult.questions) ? serverResult.questions : test.questions;
+      if (!Array.isArray(serverResult.correctness) && hasLocalAnswerKey) {
+        const local = gradeLocally();
+        score = local.filter(Boolean).length;
+        totalScore = test.questions.length;
+        questions = test.questions;
       }
+      const resultPayload = { ...submission, score, totalScore, questions };
+
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
       localStorage.removeItem(SAVE_KEY);
       try { sessionStorage.setItem(`result_${resultId}`, JSON.stringify(resultPayload)); } catch {}

@@ -34,6 +34,22 @@ export const authMiddleware = (req, res, next) => {
   }
 };
 
+/**
+ * Token ixtiyoriy bo'lgan endpointlar uchun: yaroqli token bo'lsa { id, role } qaytaradi,
+ * aks holda null. So'rovni hech qachon rad etmaydi.
+ */
+export const getOptionalUser = (req) => {
+  const token = req.headers.authorization?.split(' ')[1];
+  if (!token || !process.env.JWT_SECRET) return null;
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    if (!decoded?.id || decoded.purpose === 'password_reset') return null;
+    return { id: String(decoded.id), role: decoded.role || 'teacher' };
+  } catch {
+    return null;
+  }
+};
+
 export const adminMiddleware = (req, res, next) => {
   if (req.userRole !== 'admin') {
     return res.status(403).json({ error: 'Ruxsat etilmadi. Faqat admin uchun.' });

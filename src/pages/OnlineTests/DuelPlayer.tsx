@@ -41,6 +41,8 @@ export default function DuelPlayer() {
   const [hasAnsweredCurrent, setHasAnsweredCurrent] = useState(false);
   const [myScore, setMyScore] = useState(0);
   const [selectedOptionIndex, setSelectedOptionIndex] = useState<number | null>(null);
+  // Server javob bergandan keyin ochiladigan to'g'ri javob (savolga javob berilgandan so'ng)
+  const [revealedCorrect, setRevealedCorrect] = useState<string | null>(null);
   const [isWaitingForOpponent, setIsWaitingForOpponent] = useState(false);
   const [disqualificationMsg, setDisqualificationMsg] = useState<string | null>(null);
   const [disqualifiedName, setDisqualifiedName] = useState<string | null>(null);
@@ -231,30 +233,38 @@ export default function DuelPlayer() {
     setHasAnsweredCurrent(true);
     setSelectedOptionIndex(optionIndex);
     
-    const question = test.questions[currentQIndex];
+    const qIndex = currentQIndex;
+    const question = test.questions[qIndex];
     const selectedOption = question.options[optionIndex];
-    // ✅ DRY: umumiy scoring utility ishlatiladi — harf (a/b/c/d) ham, matn ham to'g'ri aniqlaydi
-    const isCorrect = isAnswerCorrect(selectedOption, question.correctOption, question.options || [], question.correctAnswerText);
-    
-    const newScore = isCorrect ? myScore + 1 : myScore;
-    if (isCorrect) setMyScore(newScore);
-    
-    socket?.emit('duel_progress', { 
-      pin, 
-      score: newScore, 
-      currentQuestion: currentQIndex + 1 
-    });
 
-    setTimeout(() => {
-      if (currentQIndex + 1 >= test.questions.length) {
-        setIsWaitingForOpponent(true);
-        socket?.emit('duel_finish', { pin });
-      } else {
-        setCurrentQIndex(prev => prev + 1);
-        setHasAnsweredCurrent(false);
-        setSelectedOptionIndex(null);
+    const goNext = () => {
+      setTimeout(() => {
+        if (qIndex + 1 >= test.questions.length) {
+          setIsWaitingForOpponent(true);
+          socket?.emit('duel_finish', { pin });
+        } else {
+          setCurrentQIndex(prev => prev + 1);
+          setHasAnsweredCurrent(false);
+          setSelectedOptionIndex(null);
+          setRevealedCorrect(null);
+        }
+      }, 1000);
+    };
+
+    // To'g'ri javob brauzerda yo'q — server tekshiradi, ballni hisoblaydi va to'g'ri javobni qaytaradi
+    socket?.timeout(8000).emit(
+      'duel_answer',
+      { pin, questionIndex: qIndex, answer: selectedOption },
+      (err: Error | null, res?: { ok: boolean; isCorrect?: boolean; correctAnswer?: string; score?: number }) => {
+        if (!err && res?.ok) {
+          setRevealedCorrect(res.correctAnswer ?? '');
+          if (typeof res.score === 'number') setMyScore(res.score);
+        } else {
+          setRevealedCorrect('');
+        }
+        goNext();
       }
-    }, 1000);
+    );
   };
 
   const copyLink = () => {
@@ -453,12 +463,17 @@ export default function DuelPlayer() {
                   {test.questions[currentQIndex]?.options.map((opt: string, i: number) => {
                     // ✅ DRY: umumiy scoring utility — harf ham, matn ham to'g'ri variantni aniqlaydi
                     const q = test.questions[currentQIndex];
-                    const isCorrect = isAnswerCorrect(opt, q?.correctOption, q?.options || []);
+                    const isCorrect = revealedCorrect ? isAnswerCorrect(opt, revealedCorrect, q?.options || []) : false;
                     const isSelected = selectedOptionIndex === i;
                     
                     let btnClass = "border p-6 md:p-8 text-center text-xl md:text-2xl font-bold rounded-xl transition-all duration-150 flex items-center justify-center w-full h-full min-h-[120px] ";
                     
-                    if (hasAnsweredCurrent) {
+                    if (hasAnsweredCurrent && revealedCorrect === null) {
+                      // Server javobi kutilmoqda
+                      btnClass += isSelected
+                        ? "bg-zinc-700 border-zinc-800 text-white shadow-none"
+                        : "opacity-30 border-black/5 bg-gray-50 text-gray-400 shadow-none";
+                    } else if (hasAnsweredCurrent) {
                       if (isCorrect) {
                         btnClass += "bg-emerald-500 border-emerald-600 text-white shadow-[0_4px_0_0_#047857]";
                       } else if (isSelected) {

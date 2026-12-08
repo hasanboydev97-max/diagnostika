@@ -1,18 +1,36 @@
 import type { QuestionBlueprint } from './blueprint';
+import { getToken } from './auth';
+import { useAuthStore } from '../store/authStore';
 
 /**
  * agar xato bersa Groq LLaMA-3.3-70B zudlik bilan o'rin oladi.
  * Endi barcha xavfsizlik orqa fonda (backend) ta'minlanadi.
  */
+const AI_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+
+/** O'qituvchi tokeni (ikki xil saqlash joyi bor: lib/auth va zustand authStore). */
+function getTeacherToken(): string | null {
+  return getToken() || useAuthStore.getState().token;
+}
+
+/**
+ * Erkin prompt bilan AI chaqiruvi — faqat login qilgan o'qituvchilar uchun
+ * (server /ai/generate-text endpointi auth talab qiladi).
+ */
 async function executeResilientAiPrompt(prompt: string): Promise<string> {
+  return postAi('/ai/generate-text', { prompt });
+}
+
+async function postAi(endpoint: string, body: unknown): Promise<string> {
   try {
-    const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
-    const response = await fetch(`${apiUrl}/ai/generate-text`, {
+    const token = getTeacherToken();
+    const response = await fetch(`${AI_API_URL}${endpoint}`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
-      body: JSON.stringify({ prompt })
+      body: JSON.stringify(body)
     });
 
     if (!response.ok) {
@@ -23,7 +41,7 @@ async function executeResilientAiPrompt(prompt: string): Promise<string> {
     const data = await response.json();
     return data.text || '';
   } catch (error) {
-    console.error("Backend AI /api/ai/generate-text xatosi:", error);
+    console.error(`Backend AI ${endpoint} xatosi:`, error);
     throw error;
   }
 }
@@ -122,66 +140,32 @@ export function repairAndParseJson<T = any>(rawText: string): T | null {
 
 
 export const generateDiagnosticSummary = async (studentName: string, grade: string, scores: any, questionResults: Record<number, boolean>, blueprint: QuestionBlueprint[]) => {
+  // Ko'nikmalar bo'yicha foizlar
   const skillsMap: Record<string, { total: number; correct: number }> = {};
   blueprint.forEach(q => {
     if (!skillsMap[q.skill]) skillsMap[q.skill] = { total: 0, correct: 0 };
     skillsMap[q.skill].total++;
     if (questionResults[q.id]) skillsMap[q.skill].correct++;
   });
-  
-  const skillScoresText = Object.entries(skillsMap)
-    .map(([skill, stat]) => `- ${skill}: ${Math.round((stat.correct / stat.total) * 100)}%`)
-    .join('\n');
+  const skills = Object.fromEntries(
+    Object.entries(skillsMap).map(([skill, stat]) => [skill, Math.round((stat.correct / stat.total) * 100)])
+  );
 
   const failedQuestions = blueprint.filter(q => !questionResults[q.id]);
-  const failedTopics = failedQuestions.map(q => q.topic).join(', ');
-  const failedDifficulties = [...new Set(failedQuestions.map(q => q.difficulty))].join(', ');
 
-  const scoresText = Object.entries(scores).map(([cat, score]) => `- ${cat}: ${score}%`).join('\n');
-
-  const prompt = `Siz malakali o'qituvchi va psixologsiz. Quyidagi o'quvchining maktab kirish imtihonidagi test natijalarini tahlil qiling va 2 qismdan iborat xulosa yozing.
-O'quvchi ismi: ${studentName}
-O'quvchi sinfi: ${grade}-sinf
-
-Umumiy natijalar (Fanlar bo'yicha):
-${scoresText}
-
-Kognitiv ko'nikmalar tahlili (Qaysi fikrlash turi qanday rivojlangan):
-${skillScoresText}
-
-O'quvchi xato qilgan spesifik joylar:
-- Xato qilingan aniq mavzular: ${failedTopics || 'Deyarli yo\'q, juda yaxshi'}
-- Qaysi qiyinlikdagi savollarda ko'p xato qildi: ${failedDifficulties || 'Hech qaysi'}
-
-Vazifa:
-Iltimos, javobni faqat va faqat quyidagi JSON formatida qaytaring, boshqa hech qanday izoh qo'shmang. Tahlilda o'quvchining KOGNITIV KO'NIKMALARIGA (masalan, "Yodlash zo'r, lekin tahlil qilish yo'q") alohida chuqur urg'u bering. Matn ichida hech qachon qochirilmagan qo'shtirnoq (") ishlatmang, uning o'rniga yakkalik qo'shtirnoq (') ishlating:
-{
-  "summary": "O'quvchining kuchli va zaif tomonlari (qaysi mavzular va ko'nikmalarda oqsagani), umumiy intellektual profili haqida 3-4 gapdan iborat chuqur tahlil (o'zbek tilida).",
-  "advice": "O'quvchi o'zini qanday rivojlantirishi kerakligi, xato qilgan mavzularini qanday to'g'rilashi haqida amaliy, motivatsion 3-4 gapdan iborat maslahat (o'zbek tilida).",
-  "roadmap": [
-    {
-      "time": "1-bosqich (1-2 oy)",
-      "goal": "Qisqa va lo'nda sarlavha (maksimal 3-5 so'z, masalan: Bazaviy bo'shliqlarni yopish)",
-      "exercises": ["Aniq 1-amaliyot (masalan: kunlik 5ta algebra mashqi)", "Aniq 2-amaliyot (masalan: mantiqiy testlar)"],
-      "outcome": "Kutilayotgan natija (masalan: 70% barqaror natija)"
-    },
-    {
-      "time": "2-bosqich (3-4 oy)",
-      "goal": "Qisqa sarlavha (masalan: Mantiq va tahlilni kuchaytirish)",
-      "exercises": ["Amaliyot 1", "Amaliyot 2"],
-      "outcome": "Kutilayotgan natija (masalan: 85% ga yetkazish)"
-    },
-    {
-      "time": "3-bosqich (5-6 oy)",
-      "goal": "Qisqa sarlavha (masalan: Murakkab masalalar va olimpiada)",
-      "exercises": ["Amaliyot 1", "Amaliyot 2"],
-      "outcome": "Kutilayotgan yakuniy natija (masalan: 95% ga erishish)"
-    }
-  ]
-}`;
+  // Prompt serverda quriladi — bu endpoint o'quvchilar uchun login'siz ochiq,
+  // shuning uchun klient faqat tuzilgan ma'lumot yuboradi.
+  const payload = {
+    studentName,
+    grade: String(grade || '5'),
+    scores: Object.fromEntries(Object.entries(scores || {}).map(([k, v]) => [k, Number(v) || 0])),
+    skills,
+    failedTopics: [...new Set(failedQuestions.map(q => q.topic).filter(Boolean))].slice(0, 100),
+    failedDifficulties: [...new Set(failedQuestions.map(q => q.difficulty).filter(Boolean))].slice(0, 10),
+  };
 
   try {
-    const rawText = await executeResilientAiPrompt(prompt);
+    const rawText = await postAi('/ai/diagnostic-summary', payload);
     const cleanText = cleanJsonText(rawText);
     const parsed = JSON.parse(cleanText);
     return {

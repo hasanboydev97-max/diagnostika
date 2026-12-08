@@ -5,6 +5,8 @@ import { OnlineTest, OnlineTestResult, Teacher } from '../models/index.js';
 import { buildDocxBuffer, sanitizePdfText } from '../utils/exportUtils.js';
 import PDFDocument from 'pdfkit';
 import { isAnswerCorrect, computeScore } from '../utils/scoring.js';
+import { stripTestAnswers, gradeSubmission } from '../utils/answerKey.js';
+import { getOptionalUser } from '../middleware/auth.js';
 import { processQuestionBatch } from '../utils/mathSanitizer.js';
 import pLimit from 'p-limit';
 import xlsx from 'xlsx';
@@ -84,7 +86,12 @@ export const getTestById = async (req, res) => {
     // ✅ Kesh orqali o'qiymiz, MongoDB ga bosim nolga tushadi
     const test = await getCachedTest(id);
     if (!test) return res.status(404).json({ error: 'Not found' });
-    res.json(test);
+
+    // Xavfsizlik: to'g'ri javoblar faqat test egasi (yoki admin)ga yuboriladi.
+    // O'quvchilar testni javoblarsiz oladi — baholash serverda bajariladi.
+    const user = getOptionalUser(req);
+    const isOwner = user && (user.role === 'admin' || String(test.teacherId) === user.id);
+    res.json(isOwner ? test : stripTestAnswers(test));
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -333,6 +340,8 @@ export const submitTestResult = async (req, res) => {
       data.id = 'res_' + Date.now() + '_' + Math.random().toString(36).substring(2, 9);
     }
     
+    let gradedCorrectness = null;
+
     // Verify time limit on backend to prevent bypassing
     const test = await getCachedTest(data.testId);
     if (test) {
@@ -359,58 +368,15 @@ export const submitTestResult = async (req, res) => {
         }
       }
 
-      // ✅ KRITIK: Score serverda qayta hisoblanadi — klientdan kelgan qiymatga ishonilmaydi
-      // Hacker score=100 yuborsa ham, DB ga to'g'ri hisoblangan qiymat yoziladi
-      if (test.questions && Array.isArray(test.questions) && data.answers) {
-        let serverScore = 0;
-        let serverTotal = test.questions.length;
-
-        if (data.questions && Array.isArray(data.questions)) {
-          // Frontend questions are shuffled. Match by questionText to find the original question securely.
-          // correctAnswerText — frontend shuffle qilingan options dan olingan to'g'ri matn.
-          // Agar mavjud bo'lsa — eng ishonchli yo'l (harf indeksiga bog'liq emas).
-          const answeredIds = new Set();
-
-          // ✅ SENIOR LEVEL FIX: Ball hisoblashni to'liq isAnswerCorrect (DRY) yordamchisiga yukladik.
-          // ✅ EVENT LOOP OPTIMIZATION (O(N^2) -> O(N)): 
-          // Pre-calculate stripped texts and use Map for O(1) lookups to completely prevent Event Loop blocking during high concurrency
-          const questionMap = new Map();
-          test.questions.forEach(tq => {
-            const stripped = stripHtml(tq.questionText || '');
-            if (!questionMap.has(stripped)) {
-              questionMap.set(stripped, []);
-            }
-            questionMap.get(stripped).push(tq);
-          });
-
-          serverScore = data.questions.reduce((acc, q, i) => {
-            const qStripped = stripHtml(q.questionText || '');
-            const availableList = questionMap.get(qStripped);
-
-            if (availableList && availableList.length > 0) {
-              const originalQ = availableList.shift(); // Olib tashlash - bu ishlatilganligini bildiradi
-
-              const userAns = data.answers[i];
-              if (isAnswerCorrect(userAns, originalQ.correctOption, originalQ.options || [])) {
-                return acc + 1;
-              }
-            }
-            return acc;
-          }, 0);
-        } else {
-          // Fallback: data.questions yo'q (eski format yuborilganda)
-          serverScore = test.questions.reduce((acc, q, i) => {
-            const userAns = data.answers[i];
-            if (isAnswerCorrect(userAns, q.correctOption, q.options || [])) {
-              return acc + 1;
-            }
-            return acc;
-          }, 0);
-        }
-
-        data.score = serverScore;
-        data.totalScore = serverTotal;
-        console.log(`✅ Score serverda hisoblandi: ${serverScore}/${serverTotal} (klientdan: ${req.body.score}/${req.body.totalScore})`);
+      // ✅ KRITIK: Baholash faqat serverda — mijoz to'g'ri javoblarni bilmaydi va
+      // yuborgan score qiymatiga ishonilmaydi. Saqlanadigan savollar snapshoti ham
+      // mijozdan emas, serverdagi asl testdan (to'g'ri javoblar bilan) quriladi.
+      if (Array.isArray(test.questions)) {
+        const graded = gradeSubmission(test.questions, data.questions, data.answers);
+        data.score = graded.score;
+        data.totalScore = graded.totalScore;
+        data.questions = graded.questions;
+        gradedCorrectness = graded.correctness;
       }
 
     }
@@ -430,7 +396,16 @@ export const submitTestResult = async (req, res) => {
     );
 
     // Foydalanuvchiga DARHOL javob qaytaramiz — AI ni kutmaymiz!
-    res.status(201).json({ message: 'Result saved successfully', id: data.id, aiFeedback: defaultFeedback });
+    // Baholangan natija (to'g'ri javoblar bilan) faqat topshirilgandan KEYIN qaytariladi.
+    res.status(201).json({
+      message: 'Result saved successfully',
+      id: data.id,
+      aiFeedback: defaultFeedback,
+      score: data.score,
+      totalScore: data.totalScore,
+      correctness: gradedCorrectness,
+      questions: gradedCorrectness ? data.questions : undefined,
+    });
 
     // ── AI feedback background'da ishlaydi (fire-and-forget) ──────────────
     // Bu blok foydalanuvchiga javob berilgandan KEYIN ishlaydi.
