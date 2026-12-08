@@ -90,7 +90,7 @@ export const GlobalTrivia = () => {
 
   const endGameover = useCallback(() => {
     if (timerRef.current) clearInterval(timerRef.current);
-    gameSound.playWrong();
+    gameSound.playGameOver();
     setGameState('gameover');
   }, []);
 
@@ -118,7 +118,7 @@ export const GlobalTrivia = () => {
       if (timerRef.current) clearInterval(timerRef.current);
       timerRef.current = setInterval(() => {
         setTimeLeft(prev => {
-          if (prev <= 8 && prev > 1) gameSound.playTick();
+          if (prev <= 8 && prev > 1) gameSound.playTick(prev <= 4);
           if (prev <= 1) {
             endGameover();
             return 0;

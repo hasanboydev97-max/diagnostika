@@ -37,7 +37,8 @@ export async function fetchAudioSpellingWord(word?: string): Promise<AudioSpelli
     return {
       id: `audio_${targetWord}_${Date.now()}`,
       word: targetWord.toUpperCase(),
-      audioUrl: audioUrl || `https://ssl.gstatic.com/dictionary/static/sounds/oxford/${targetWord}--_us_1.mp3`,
+      // Faqat lug'atdagi haqiqiy yozuv; bo'lmasa o'yin brauzer ovozi (TTS) bilan o'qiydi
+      audioUrl: audioUrl ? audioUrl.replace(/^\/\//, 'https://') : '',
       definition,
       phonetic,
     };
@@ -46,7 +47,7 @@ export async function fetchAudioSpellingWord(word?: string): Promise<AudioSpelli
     return {
       id: `fb_spell_${targetWord}`,
       word: targetWord.toUpperCase(),
-      audioUrl: `https://ssl.gstatic.com/dictionary/static/sounds/oxford/${targetWord}--_us_1.mp3`,
+      audioUrl: '',
       definition: "Inglizcha so'z talaffuzini tinglab, uni to'g'ri yozing",
       phonetic: `/${targetWord}/`,
     };

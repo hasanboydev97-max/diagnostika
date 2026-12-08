@@ -221,7 +221,7 @@ export const Shashka = () => {
       newBoard[captured.r][captured.c] = 'empty';
       gameSound.playCorrect();
     } else {
-      gameSound.playTick();
+      gameSound.playMove();
     }
 
     setLastMove(move);
@@ -250,7 +250,7 @@ export const Shashka = () => {
   }, [currentStageLevel, unlockedStageLevel, stageStars]);
 
   const handleGameover = useCallback(() => {
-    gameSound.playWrong();
+    gameSound.playGameOver();
     setGameState('gameover');
   }, []);
 

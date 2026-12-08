@@ -1,11 +1,12 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, Trophy, Clock, X, Check, Flame, Languages, Heart } from 'lucide-react';
+import { ArrowLeft, Trophy, Clock, X, Check, Flame, Languages, Heart, Volume2, VolumeX } from 'lucide-react';
 import { toast } from 'sonner';
 import { WORD_BANK, type WordPair } from '../../data/games/russianWords';
 import { useGameContent } from '../../hooks/useGameContent';
 import { recordGameAnswer, answerMeta } from '../../lib/gameClass';
+import { gameSound } from '../../utils/gameSound';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 const GAME_ID = 'russian-words';
@@ -46,6 +47,7 @@ const RussianWords = () => {
   const [timeLeft, setTimeLeft] = useState(GAME_DURATION);
   const [lives, setLives] = useState(3);
   const [combo, setCombo] = useState(0);
+  const [isMuted, setIsMuted] = useState(gameSound.getMuted());
   const [leaderboard, setLeaderboard] = useState<GameRecord[]>([]);
   const [feedback, setFeedback] = useState<'correct' | 'wrong' | null>(null);
   const [clickedOption, setClickedOption] = useState<string | null>(null);
@@ -119,6 +121,7 @@ const RussianWords = () => {
     }
     const s = finalScore ?? scoreRef.current;
     const n = name ?? nameRef.current;
+    if (livesRef.current > 0 && s > 0) gameSound.playVictory(); else gameSound.playGameOver();
     setGameState('gameover');
     fetchLeaderboard();
     saveScore(s, n);
@@ -139,12 +142,14 @@ const RussianWords = () => {
     setFeedback(null);
     setClickedOption(null);
     usedIndices.current.clear();
+    gameSound.playStart();
     setGameState('playing');
     pickNextWord();
 
     if (timerRef.current) clearInterval(timerRef.current);
     timerRef.current = setInterval(() => {
       setTimeLeft(prev => {
+        if (prev <= 10 && prev > 1) gameSound.playTick(prev <= 4);
         if (prev <= 1) {
           if (timerRef.current) clearInterval(timerRef.current);
           endGame(scoreRef.current, nameRef.current);
@@ -163,6 +168,7 @@ const RussianWords = () => {
       const points = 10 + combo * 2;
       const newScore = scoreRef.current + points;
       syncScore(newScore);
+      if (combo + 1 >= 3) gameSound.playCombo(combo + 1); else gameSound.playCorrect();
       setCombo(prev => prev + 1);
       setFeedback('correct');
       setTimeout(() => { setFeedback(null); setClickedOption(null); pickNextWord(); }, 350);
@@ -170,6 +176,7 @@ const RussianWords = () => {
       const newLives = livesRef.current - 1;
       setCombo(0);
       syncLives(newLives);
+      gameSound.playWrong();
       setFeedback('wrong');
       setTimeout(() => {
         setFeedback(null);
@@ -198,12 +205,22 @@ const RussianWords = () => {
           <ArrowLeft className="w-5 h-5" />
         </button>
 
+        <div className="flex items-center gap-2">
+        <button
+          onClick={() => setIsMuted(gameSound.toggleMute())}
+          className="w-10 h-10 bg-zinc-100 border border-zinc-200/80 text-zinc-700 rounded-xl flex items-center justify-center hover:bg-indigo-50 hover:text-indigo-600 transition-colors"
+          title={isMuted ? "Ovozni yoqish" : "Ovozni o'chirish"}
+          aria-label={isMuted ? "Ovozni yoqish" : "Ovozni o'chirish"}
+        >
+          {isMuted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
+        </button>
         {gameState === 'playing' && (
           <div className="bg-white border border-zinc-200/80 px-4 py-2 rounded-xl font-bold text-xs uppercase tracking-wider text-zinc-900 flex items-center gap-2 shadow-xs">
             <Trophy className="w-4 h-4 text-amber-500 fill-amber-500" />
             <span>{score} ball</span>
           </div>
         )}
+        </div>
       </header>
 
       {/* Main Container */}

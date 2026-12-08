@@ -8,6 +8,7 @@ import confetti from 'canvas-confetti';
 import { gameSound } from '../../utils/gameSound';
 import { fetchAudioSpellingWord, type AudioSpellingItem } from '../../services/dictionaryService';
 import { SPELLING_WORDS_LIST } from '../../data/games/spellingBee';
+import { tts } from '../../utils/textToSpeech';
 import { useGameContent } from '../../hooks/useGameContent';
 import { recordGameAnswer, answerMeta } from '../../lib/gameClass';
 
@@ -68,33 +69,30 @@ export const SpellingBee = () => {
     if (isMuted) return;
     const text = wordText || currentWordItem?.word || '';
     const url = audioUrl || currentWordItem?.audioUrl;
+    if (!text && !url) return;
 
-    // 1. Native Web Speech Synthesis (100% reliable, zero network dependency, native pronunciation)
-    if ('speechSynthesis' in window && text) {
-      try {
-        window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(text.toLowerCase());
-        utterance.lang = 'en-US';
-        utterance.rate = 0.85; // slightly slower for clear listening
-        utterance.pitch = 1.0;
-        window.speechSynthesis.speak(utterance);
-        return;
-      } catch (e) {
-        console.warn('[SpeechSynthesis] error, falling back to audio:', e);
-      }
-    }
+    // Zaxira: brauzerning eng sifatli ingliz ovozi (sekinroq — aniq eshitilsin)
+    let fellBack = false;
+    const speak = () => {
+      if (fellBack || !text) return;
+      fellBack = true;
+      tts.speak(text.toLowerCase(), { lang: 'en-US', rate: 0.85 });
+    };
 
-    // 2. Fallback to Audio element
+    tts.stop();
+    audioRef.current?.pause();
+
+    // 1. Avval lug'atdagi haqiqiy ona tili egasi yozuvi — robot ovozidan ancha tabiiy
     if (url) {
-      try {
-        if (audioRef.current) {
-          audioRef.current.pause();
-        }
-        const audio = new Audio(url);
-        audioRef.current = audio;
-        audio.play().catch(e => console.warn('Audio play error:', e));
-      } catch (_) {}
+      const audio = new Audio(url);
+      audio.volume = gameSound.getVolume();
+      audioRef.current = audio;
+      audio.onerror = speak;
+      audio.play().catch(speak);
+      return;
     }
+    // 2. Yozuv bo'lmasa — TTS
+    speak();
   };
 
   const loadWord = async (word: string) => {
@@ -144,7 +142,7 @@ export const SpellingBee = () => {
 
   const endGameover = useCallback(() => {
     if (timerRef.current) clearInterval(timerRef.current);
-    gameSound.playWrong();
+    gameSound.playGameOver();
     setGameState('gameover');
   }, []);
 
@@ -165,7 +163,7 @@ export const SpellingBee = () => {
     if (timerRef.current) clearInterval(timerRef.current);
     timerRef.current = setInterval(() => {
       setTimeLeft(prev => {
-        if (prev <= 7 && prev > 1) gameSound.playTick();
+        if (prev <= 7 && prev > 1) gameSound.playTick(prev <= 4);
         if (prev <= 1) {
           endGameover();
           return 0;
@@ -177,11 +175,12 @@ export const SpellingBee = () => {
     await loadWord(words[0]);
   };
 
-  useEffect(() => () => { if (timerRef.current) clearInterval(timerRef.current); }, []);
+  // Sahifadan chiqilganda taymer, talaffuz va TTS to'xtatiladi
+  useEffect(() => () => { if (timerRef.current) clearInterval(timerRef.current); tts.stop(); audioRef.current?.pause(); }, []);
 
   const handleLetterClick = (letter: string, poolIdx: number) => {
     if (!currentWordItem) return;
-    gameSound.playTick();
+    gameSound.playKey();
 
     const newPicked = [...userLetters, letter];
     setUserLetters(newPicked);

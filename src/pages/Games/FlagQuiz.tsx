@@ -86,7 +86,7 @@ export const FlagQuiz = () => {
 
   const endGameover = useCallback(() => {
     if (timerRef.current) clearInterval(timerRef.current);
-    gameSound.playWrong();
+    gameSound.playGameOver();
     setGameState('gameover');
   }, []);
 
@@ -116,7 +116,7 @@ export const FlagQuiz = () => {
       if (timerRef.current) clearInterval(timerRef.current);
       timerRef.current = setInterval(() => {
         setTimeLeft(prev => {
-          if (prev <= 7 && prev > 1) gameSound.playTick();
+          if (prev <= 7 && prev > 1) gameSound.playTick(prev <= 4);
           if (prev <= 1) {
             endGameover();
             return 0;

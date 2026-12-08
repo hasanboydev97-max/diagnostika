@@ -111,7 +111,7 @@ const MistakeInspector = () => {
           endGame();
           return 0;
         }
-        if (prev <= 10) gameSound.playTick();
+        if (prev <= 10) gameSound.playTick(prev <= 4);
         return prev - 1;
       });
     }, 1000);

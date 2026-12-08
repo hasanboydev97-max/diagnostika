@@ -154,7 +154,7 @@ export const MathNinja = () => {
 
   const endGameover = useCallback(() => {
     if (timerRef.current) clearInterval(timerRef.current);
-    gameSound.playWrong();
+    gameSound.playGameOver();
     setGameState('gameover');
   }, []);
 
@@ -180,7 +180,7 @@ export const MathNinja = () => {
     timerRef.current = setInterval(() => {
       setTimeLeft(prev => {
         if (prev <= 10 && prev > 1) {
-          gameSound.playTick();
+          gameSound.playTick(prev <= 4);
         }
         if (prev <= 1) {
           endGameover();
