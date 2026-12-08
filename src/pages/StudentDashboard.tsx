@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import MeshGradient from '../components/ui/MeshGradient';
 import { useStudentHistory } from '../hooks/useApi';
+import { computeAchievements } from '../utils/achievements';
 
 interface TestResultItem {
   id: string;
@@ -40,6 +41,11 @@ export default function StudentDashboard() {
     }));
     return { bestScore: best, avgScore: avg, chartData: chart };
   }, [results]);
+
+  const achievements = useMemo(
+    () => computeAchievements(results.map(r => ({ percent: r.totalScore || 0, createdAt: r.createdAt }))),
+    [results]
+  );
 
   if (!studentName) {
     navigate('/');
@@ -148,6 +154,30 @@ export default function StudentDashboard() {
             </a>
           </div>
         </motion.div>
+
+        {/* Yutuqlar (nishonlar) */}
+        {results.length > 0 && (
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.28 }} className="bg-white/80 backdrop-blur-xl border border-black/10 p-6 md:p-8 rounded-3xl shadow-sm">
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="text-sm font-bold uppercase tracking-widest">Yutuqlar</h3>
+              <span className="text-xs font-semibold text-gray-500">{achievements.filter(a => a.earned).length} / {achievements.length}</span>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {achievements.map(a => (
+                <div
+                  key={a.id}
+                  title={a.description}
+                  className={`p-4 rounded-2xl border text-center transition-all ${a.earned ? 'border-amber-200 bg-amber-50/60' : 'border-black/5 bg-gray-50 opacity-50 grayscale'}`}
+                >
+                  <div className="text-3xl mb-2" aria-hidden>{a.emoji}</div>
+                  <p className="text-xs font-bold text-gray-900">{a.title}</p>
+                  <p className="text-[10px] text-gray-500 mt-1 leading-snug">{a.description}</p>
+                  {!a.earned && a.progress && <p className="text-[10px] font-mono text-gray-400 mt-1">{a.progress}</p>}
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        )}
 
         {/* Progress chart */}
         {results.length > 1 && (

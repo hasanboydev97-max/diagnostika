@@ -333,6 +333,41 @@ export const createTest = async (req, res) => {
   }
 };
 
+// Testni nusxalash — o'qituvchi eski testdan bir bosishda yangisini yaratadi
+export const duplicateTest = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const query = mongoose.Types.ObjectId.isValid(id)
+      ? { $or: [{ _id: id }, { id }], teacherId: req.teacherId }
+      : { id, teacherId: req.teacherId };
+    const original = await OnlineTest.findOne(query).lean();
+    if (!original) return res.status(404).json({ error: 'Test topilmadi' });
+
+    const teacher = await Teacher.findById(req.teacherId).select('plan');
+    if (teacher && teacher.plan === 'free') {
+      const activeCount = await OnlineTest.countDocuments({ teacherId: req.teacherId });
+      if (activeCount >= 2) {
+        return res.status(403).json({
+          error: 'Free (Bepul) tarifda maksimal 2 ta aktiv test saqlashingiz mumkin. Nusxa yaratish uchun Standard yoki Premium tarifiga o\'ting.'
+        });
+      }
+    }
+
+    // Vaqt oynasi (startTime/endTime) ko'chirilmaydi — nusxa darhol ochiq bo'ladi
+    const { _id, __v, createdAt, startTime: _startTime, endTime: _endTime, ...rest } = original;
+    const copy = await OnlineTest.create({
+      ...rest,
+      id: `test_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+      teacherId: req.teacherId,
+      title: `${original.title || 'Test'} (nusxa)`,
+    });
+    res.status(201).json({ id: copy.id, title: copy.title });
+  } catch (error) {
+    console.error('[duplicateTest]', error.message);
+    res.status(500).json({ error: 'Testni nusxalab bo\'lmadi' });
+  }
+};
+
 export const submitTestResult = async (req, res) => {
   try {
     const data = req.body;

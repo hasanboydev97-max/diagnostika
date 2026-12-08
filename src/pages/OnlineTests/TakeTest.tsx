@@ -1,11 +1,12 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Loader2, ArrowLeft, AlertTriangle, Swords, Volume2, VolumeX } from 'lucide-react';
+import { Loader2, ArrowLeft, AlertTriangle, Swords, Volume2, VolumeX, Flag, Type } from 'lucide-react';
 import { toast } from 'sonner';
 import { motion } from 'framer-motion';
 import MagicButton from '../../components/MagicButton';
 import confetti from 'canvas-confetti';
 import FormattedText from '../../components/FormattedText';
+import { queueSubmission, flushPendingSubmissions, hasPendingSubmission, isNetworkError, type SubmitResponse } from '../../lib/pendingSubmissions';
 import MeshGradient from '../../components/ui/MeshGradient';
 import { tts } from '../../utils/textToSpeech';
 
@@ -80,6 +81,32 @@ export default function TakeTest() {
   const [isHovering, setIsHovering] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
 
+  // "Keyin qaytaman" belgisi qo'yilgan savollar
+  const [flagged, setFlagged] = useState<Set<number>>(new Set());
+  const toggleFlag = (idx: number) => {
+    setFlagged(prev => {
+      const next = new Set(prev);
+      if (next.has(idx)) next.delete(idx); else next.add(idx);
+      return next;
+    });
+  };
+
+  // Shrift kattaligi (telefonda o'qish qulayligi uchun), brauzerda eslab qolinadi
+  const FONT_SCALES = ['sm', 'md', 'lg'] as const;
+  const [fontScale, setFontScale] = useState<typeof FONT_SCALES[number]>(() => {
+    const saved = localStorage.getItem('take_font_scale');
+    return saved === 'sm' || saved === 'lg' ? saved : 'md';
+  });
+  const cycleFontScale = () => {
+    setFontScale(prev => {
+      const next = FONT_SCALES[(FONT_SCALES.indexOf(prev) + 1) % FONT_SCALES.length];
+      localStorage.setItem('take_font_scale', next);
+      return next;
+    });
+  };
+  const questionTextClass = { sm: 'text-base', md: 'text-lg', lg: 'text-2xl' }[fontScale];
+  const optionTextClass = { sm: 'text-sm', md: 'text-base', lg: 'text-xl' }[fontScale];
+
   // Stop speaking when question changes or unmounts
   useEffect(() => {
     tts.stop();
@@ -153,10 +180,11 @@ export default function TakeTest() {
   useEffect(() => {
     if (started && test?.questions) {
       localStorage.setItem(SAVE_KEY, JSON.stringify({
-        studentName, answers, timeLeft, started, currentQIndex, shuffledQuestions: test.questions
+        studentName, answers, timeLeft, started, currentQIndex, shuffledQuestions: test.questions,
+        flagged: [...flagged]
       }));
     }
-  }, [answers, timeLeft, started, studentName, currentQIndex, test?.questions]);
+  }, [answers, timeLeft, started, studentName, currentQIndex, test?.questions, flagged]);
 
   const fetchTest = async (attempt = 0) => {
     try {
@@ -284,6 +312,7 @@ export default function TakeTest() {
     setStudentName(savedProgress.studentName);
     setAnswers(savedProgress.answers || {});
     setCurrentQIndex(savedProgress.currentQIndex || 0);
+    setFlagged(new Set((savedProgress as any).flagged || []));
     if (savedProgress.timeLeft && savedProgress.timeLeft > 0) {
       setTimeLeft(savedProgress.timeLeft);
       totalTimeRef.current = savedProgress.timeLeft;
@@ -406,7 +435,93 @@ export default function TakeTest() {
     setAnswers(prev => ({ ...prev, [currentQIndex]: option }));
   };
 
+  // Klaviatura: A–E yoki 1–5 — variant tanlash, ←/→ — savollar orasida, F — belgi qo'yish
+  useEffect(() => {
+    if (!started || submitting || !test?.questions?.length) return;
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
 
+      const total = test.questions.length;
+      const key = e.key.toLowerCase();
+      const options: string[] = test.questions[currentQIndex]?.options || [];
+
+      let optIdx = -1;
+      if (/^[a-e]$/.test(key)) optIdx = key.charCodeAt(0) - 97;
+      else if (/^[1-5]$/.test(key)) optIdx = Number(key) - 1;
+      if (optIdx >= 0 && optIdx < options.length) {
+        e.preventDefault();
+        setAnswers(prev => ({ ...prev, [currentQIndex]: options[optIdx] }));
+        return;
+      }
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        setCurrentQIndex(prev => Math.min(total - 1, prev + 1));
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        setCurrentQIndex(prev => Math.max(0, prev - 1));
+      } else if (key === 'f') {
+        e.preventDefault();
+        toggleFlag(currentQIndex);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [started, submitting, test, currentQIndex]);
+
+
+
+  // Internet uzilganda navbatga qo'yilgan natija (aloqa tiklanishini kutmoqda)
+  const [offlinePending, setOfflinePending] = useState<Record<string, any> | null>(null);
+
+  // Server javobidan natija sahifasiga o'tish (oddiy test)
+  const finishRegularSubmission = (submission: Record<string, any>, serverResult: SubmitResponse, toastId?: string | number) => {
+    const hasKey = test.questions.some((q: any) => q.correctOption !== undefined && q.correctOption !== null);
+    let score = serverResult.score ?? 0;
+    let totalScore = serverResult.totalScore ?? test.questions.length;
+    let questions: any[] = Array.isArray(serverResult.questions) ? serverResult.questions : test.questions;
+    if (!Array.isArray(serverResult.correctness) && hasKey) {
+      score = test.questions.filter((q: any, i: number) =>
+        isAnswerCorrect(submission.answers?.[i], q.correctOption, q.options || [], q.correctAnswerText)
+      ).length;
+      totalScore = test.questions.length;
+      questions = test.questions;
+    }
+    const resultPayload = { ...submission, score, totalScore, questions };
+
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    localStorage.removeItem(SAVE_KEY);
+    try { sessionStorage.setItem(`result_${submission.id}`, JSON.stringify(resultPayload)); } catch {}
+    toast.success('Test muvaffaqiyatli yakunlandi!', toastId !== undefined ? { id: toastId } : undefined);
+    navigate(`/online-tests/results/${submission.id}`, { state: { resultData: resultPayload } });
+  };
+
+  // Aloqa tiklanganda navbatdagi natijani yuborib, natija sahifasiga o'tamiz
+  useEffect(() => {
+    if (!offlinePending) return;
+    const tryFlush = async () => {
+      const sent = await flushPendingSubmissions();
+      const serverResult = sent[offlinePending.id];
+      if (serverResult) {
+        setOfflinePending(null);
+        finishRegularSubmission(offlinePending, serverResult);
+      } else if (!hasPendingSubmission(offlinePending.id)) {
+        // Server natijani rad etdi (masalan, test vaqti tugagan)
+        setOfflinePending(null);
+        setSubmitting(false);
+        submitRef.current = false;
+        toast.error("Natijani yuborib bo'lmadi: server uni qabul qilmadi.");
+      }
+    };
+    window.addEventListener('online', tryFlush);
+    const interval = setInterval(() => { if (navigator.onLine) tryFlush(); }, 15000);
+    return () => {
+      window.removeEventListener('online', tryFlush);
+      clearInterval(interval);
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [offlinePending]);
 
   // ✅ FIX: useCallback — handleSubmit har render'da qayta yaratilmaydi
   // Bu useEffect dependency'larida infinite loop xavfini yo'q qiladi
@@ -417,6 +532,11 @@ export default function TakeTest() {
     const currentName = studentNameRef.current;
 
     if (!isForced) {
+      if (flagged.size > 0) {
+        const list = [...flagged].sort((a, b) => a - b).map(i => i + 1).join(', ');
+        const ok = window.confirm(`Siz ${list}-savol(lar)ga "keyin qaytaman" belgisini qo'ygansiz. Baribir yakunlaysizmi?`);
+        if (!ok) return;
+      }
       const answeredCount = Object.keys(currentAnswers).length;
       if (answeredCount < test.questions.length) {
         const ok = window.confirm(`${test.questions.length} ta savoldan faqat ${answeredCount} tasiga javob berdingiz. Baribir yakunlaysizmi?`);
@@ -577,33 +697,22 @@ export default function TakeTest() {
 
     try {
       const serverResult = await submitToServer(submission);
-
-      // Server baholagan natija (to'g'ri javoblar bilan) — natija sahifasida ko'rsatish uchun
-      let score = serverResult.score ?? 0;
-      let totalScore = serverResult.totalScore ?? test.questions.length;
-      let questions = Array.isArray(serverResult.questions) ? serverResult.questions : test.questions;
-      if (!Array.isArray(serverResult.correctness) && hasLocalAnswerKey) {
-        const local = gradeLocally();
-        score = local.filter(Boolean).length;
-        totalScore = test.questions.length;
-        questions = test.questions;
-      }
-      const resultPayload = { ...submission, score, totalScore, questions };
-
-      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-      localStorage.removeItem(SAVE_KEY);
-      try { sessionStorage.setItem(`result_${resultId}`, JSON.stringify(resultPayload)); } catch {}
-      toast.success('Test muvaffaqiyatli yakunlandi!', { id: toastId });
-      navigate(`/online-tests/results/${resultId}`, { state: { resultData: resultPayload } });
-
+      finishRegularSubmission(submission, serverResult, toastId);
     } catch (error: any) {
       console.error(error);
+      if (isNetworkError(error)) {
+        // Internet yo'q — natija brauzerda saqlanadi va aloqa tiklanganda avtomatik yuboriladi
+        queueSubmission(submission);
+        setOfflinePending(submission);
+        toast.warning("Internet aloqasi yo'q. Javoblaringiz saqlandi va aloqa tiklanishi bilan avtomatik yuboriladi.", { id: toastId, duration: 8000 });
+        return;
+      }
       toast.error(error.message || "Xatolik yuz berdi. Iltimos qayta urinib ko'ring.", { id: toastId });
       setSubmitting(false);
       submitRef.current = false;
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [test, studentName, answers, testId, navigate, SAVE_KEY]);
+  }, [test, studentName, answers, testId, navigate, SAVE_KEY, flagged]);
 
   // ─── Render States ────────────────────────────────────────────────────────
 
@@ -752,6 +861,19 @@ export default function TakeTest() {
       onPaste={e => e.preventDefault()}
       onContextMenu={e => e.preventDefault()}
     >
+      {offlinePending && (
+        <div className="fixed inset-0 z-50 bg-white/90 backdrop-blur-sm flex items-center justify-center p-6">
+          <div className="max-w-sm text-center">
+            <Loader2 className="mx-auto mb-4 animate-spin text-zinc-400" size={32} />
+            <h2 className="text-lg font-semibold text-zinc-900 mb-2">Internet aloqasi kutilmoqda</h2>
+            <p className="text-sm text-zinc-500 leading-relaxed">
+              Javoblaringiz saqlandi. Aloqa tiklanishi bilan ular avtomatik yuboriladi — sahifani yopmang.
+              Yopsangiz ham, saytni keyingi safar ochganingizda yuboriladi.
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* Progress Bar */}
       <div className="h-[2px] w-full bg-zinc-100">
         <div
@@ -790,13 +912,19 @@ export default function TakeTest() {
               <h3 className="text-xs font-semibold text-zinc-900 uppercase tracking-wider">Savollar</h3>
               <span className="text-[10px] font-bold text-zinc-500">{Object.keys(answers).length} / {test.questions.length}</span>
             </div>
+            {flagged.size > 0 && (
+              <p className="mb-2 text-[10px] font-semibold text-amber-700 flex items-center gap-1">
+                <Flag size={10} /> Belgilangan: {[...flagged].sort((a, b) => a - b).map(i => i + 1).join(', ')}
+              </p>
+            )}
 
             <div className="grid grid-cols-5 gap-1 md:gap-1.5">
               {test.questions.map((_: any, idx: number) => {
                 const isAnswered = answers[idx] !== undefined;
                 const isCurrent = idx === currentQIndex;
+                const isFlagged = flagged.has(idx);
 
-                let btnClass = "w-full aspect-square rounded text-[11px] font-semibold transition-all flex items-center justify-center border cursor-pointer ";
+                let btnClass = "relative w-full aspect-square rounded text-[11px] font-semibold transition-all flex items-center justify-center border cursor-pointer ";
                 if (isCurrent) {
                   btnClass += "border-zinc-900 bg-zinc-900 text-white";
                 } else if (isAnswered) {
@@ -812,10 +940,14 @@ export default function TakeTest() {
                     className={btnClass}
                   >
                     {idx + 1}
+                    {isFlagged && <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-500 border border-white" aria-label="Belgilangan" />}
                   </button>
                 );
               })}
             </div>
+            <p className="hidden md:block mt-3 pt-3 border-t border-zinc-100 text-[10px] leading-relaxed text-zinc-400">
+              Klaviatura: <b>A–D</b> javob, <b>←</b> <b>→</b> savollar, <b>F</b> belgi
+            </p>
           </div>
         </div>
 
@@ -826,6 +958,29 @@ export default function TakeTest() {
               <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">
                 {currentQIndex + 1}-Savol
               </span>
+              <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => toggleFlag(currentQIndex)}
+                className={`px-2.5 py-1 rounded-lg border text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer ${
+                  flagged.has(currentQIndex)
+                    ? 'bg-amber-50 text-amber-800 border-amber-300'
+                    : 'bg-white text-zinc-600 border-zinc-200 hover:bg-zinc-50 hover:text-black'
+                }`}
+                title="Keyin qaytish uchun belgilash (F)"
+              >
+                <Flag size={14} />
+                <span className="hidden sm:inline text-[10px] font-semibold">{flagged.has(currentQIndex) ? 'Belgilangan' : 'Keyin qaytaman'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={cycleFontScale}
+                className="px-2.5 py-1 rounded-lg border text-xs font-medium flex items-center gap-1 transition-all cursor-pointer bg-white text-zinc-600 border-zinc-200 hover:bg-zinc-50 hover:text-black"
+                title="Shrift kattaligi"
+              >
+                <Type size={14} />
+                <span className="text-[10px] font-semibold uppercase">{fontScale === 'sm' ? 'A-' : fontScale === 'lg' ? 'A+' : 'A'}</span>
+              </button>
               <button
                 type="button"
                 onClick={toggleSpeakCurrentQuestion}
@@ -837,10 +992,11 @@ export default function TakeTest() {
                 title="Savolni ovozli o'qish"
               >
                 {isSpeaking ? <VolumeX size={14} /> : <Volume2 size={14} />}
-                <span className="text-[10px] font-semibold">{isSpeaking ? "To'xtatish" : "Ovozli o'qish"}</span>
+                <span className="hidden sm:inline text-[10px] font-semibold">{isSpeaking ? "To'xtatish" : "Ovozli o'qish"}</span>
               </button>
+              </div>
             </div>
-            <h3 className="text-lg font-medium text-zinc-900 leading-relaxed">
+            <h3 className={`${questionTextClass} font-medium text-zinc-900 leading-relaxed`}>
               <FormattedText content={currentQ.questionText} />
             </h3>
           </div>
@@ -852,16 +1008,16 @@ export default function TakeTest() {
                 <button
                   key={i}
                   onClick={() => handleSelectOption(opt)}
-                  className={`w-full text-left px-4 py-3 rounded-md border text-sm transition-all flex items-center gap-3 group cursor-pointer ${
+                  className={`w-full text-left px-4 py-3 rounded-md border ${optionTextClass} transition-all flex items-center gap-3 group cursor-pointer ${
                     isSelected 
                       ? 'border-zinc-900 bg-zinc-50/50' 
                       : 'border-zinc-200 bg-white hover:border-zinc-400'
                   }`}
                 >
-                  <div className={`w-4 h-4 shrink-0 rounded-full border flex items-center justify-center transition-colors ${
-                    isSelected ? 'border-zinc-900 bg-zinc-900 text-white' : 'border-zinc-300 group-hover:border-zinc-400'
+                  <div className={`w-6 h-6 shrink-0 rounded-full border flex items-center justify-center text-[11px] font-bold transition-colors ${
+                    isSelected ? 'border-zinc-900 bg-zinc-900 text-white' : 'border-zinc-300 text-zinc-500 group-hover:border-zinc-400'
                   }`}>
-                    {isSelected && <div className="w-1.5 h-1.5 bg-white rounded-full"></div>}
+                    {String.fromCharCode(65 + i)}
                   </div>
                   <span className={`flex-1 ${isSelected ? 'font-medium text-zinc-900' : 'text-zinc-700'}`}>
                     <FormattedText content={opt} />

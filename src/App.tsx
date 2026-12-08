@@ -38,6 +38,7 @@ const Shashka = lazy(() => import('./pages/Games/Shashka'));
 // OMR Routes
 const OMRGenerator = lazy(() => import('./pages/Admin/OMRGenerator'));
 const OMRScanner = lazy(() => import('./pages/Admin/OMRScanner'));
+const PracticeMistakes = lazy(() => import('./pages/OnlineTests/PracticeMistakes'));
 
 import PwaInstallPrompt from './components/PwaInstallPrompt';
 
@@ -75,6 +76,7 @@ function App() {
             <Route path="/online-tests/details/:testId" element={<TestDetails />} />
             <Route path="/online-tests/take/:testId" element={<TakeTest />} />
             <Route path="/online-tests/results/:resultId" element={<TestResultView />} />
+            <Route path="/online-tests/practice" element={<PracticeMistakes />} />
             <Route path="/online-tests/live/host/:testId" element={<LiveHost />} />
             <Route path="/live" element={<LivePlayer />} />
             <Route path="/duel" element={<DuelPlayer />} />

@@ -1,12 +1,13 @@
 import type { StudentResult } from './db';
+import { getToken } from './auth';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 const SAVED_CHAT_ID_KEY = 'maktab_telegram_saved_chat_id';
-const DEFAULT_CHAT_ID = '1744670071';
 
 export const getSavedChatId = (): string => {
   const envChatId = import.meta.env.VITE_TELEGRAM_CHAT_ID || '';
-  return localStorage.getItem(SAVED_CHAT_ID_KEY) || envChatId || DEFAULT_CHAT_ID;
+  // Standart (birovning) chat ID si ishlatilmaydi — o'quvchi ma'lumotlari faqat o'qituvchi tanlagan chatga ketadi
+  return localStorage.getItem(SAVED_CHAT_ID_KEY) || envChatId || '';
 };
 
 export const saveChatId = (chatId: string): void => {
@@ -24,7 +25,7 @@ export async function sendTelegramNotification(chatId: string, result: StudentRe
   saveChatId(cleanChatId);
 
   try {
-    const token = localStorage.getItem('token');
+    const token = getToken();
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     if (token) headers['Authorization'] = `Bearer ${token}`;
 
@@ -54,7 +55,7 @@ export async function sendTelegramMessage(chatId: string, text: string): Promise
   const cleanChatId = chatId.trim();
 
   try {
-    const token = localStorage.getItem('token');
+    const token = getToken();
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     if (token) headers['Authorization'] = `Bearer ${token}`;
 
@@ -74,4 +75,23 @@ export async function sendTelegramMessage(chatId: string, text: string): Promise
     console.error('Telegram network error:', error);
     return { success: false, message: "Tarmoq xatoligi: " + (error.message || error.toString()) };
   }
+}
+
+/** Telegram HTML rejimi uchun matnni xavfsiz qilish */
+export const escapeTelegramHtml = (value: unknown): string =>
+  String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/** Uzun xabarni Telegram chegarasidan (4096 belgi) oshmaydigan qismlarga qatorlar bo'yicha bo'ladi */
+export function splitTelegramMessage(text: string, limit = 3800): string[] {
+  const parts: string[] = [];
+  let current = '';
+  for (const line of text.split('\n')) {
+    if ((current + line + '\n').length > limit && current) {
+      parts.push(current.trimEnd());
+      current = '';
+    }
+    current += line + '\n';
+  }
+  if (current.trim()) parts.push(current.trimEnd());
+  return parts;
 }

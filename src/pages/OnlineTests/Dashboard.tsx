@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Sparkles, Plus, ChevronRight, FileText, Search, Trash2, ShieldAlert, Crown, Gamepad2, Scan, Printer  } from 'lucide-react';
+import { Sparkles, Plus, ChevronRight, FileText, Search, Trash2, ShieldAlert, Crown, Gamepad2, Scan, Printer, CopyPlus } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
 import { getAuthHeaders, getToken, getTeacher, fetchCurrentTeacher } from '../../lib/auth';
@@ -54,6 +54,23 @@ export default function OnlineTestsDashboard() {
       toast.error('Testlarni yuklashda xatolik yuz berdi');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleDuplicateTest = async (e: React.MouseEvent, id: string) => {
+    e.stopPropagation();
+    const toastId = toast.loading('Test nusxalanmoqda...');
+    try {
+      const res = await fetch(`${API_URL}/online-tests/${id}/duplicate`, {
+        method: 'POST',
+        headers: getAuthHeaders()
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Nusxalashda xatolik');
+      toast.success(`"${data.title}" yaratildi`, { id: toastId });
+      fetchTests();
+    } catch (error: any) {
+      toast.error(error.message || 'Tarmoq xatosi', { id: toastId });
     }
   };
 
@@ -321,6 +338,14 @@ export default function OnlineTestsDashboard() {
                           {test.subject}
                         </span>
                       </div>
+                      <div className="flex items-center gap-0.5">
+                      <button
+                        onClick={(e) => handleDuplicateTest(e, test.id)}
+                        className="p-1.5 text-zinc-400 hover:text-neutral-900 hover:bg-zinc-100 rounded-lg transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100 z-10"
+                        title="Nusxa yaratish"
+                      >
+                        <CopyPlus size={16} strokeWidth={1.5} />
+                      </button>
                       <button 
                         onClick={(e) => handleDeleteTest(e, test.id)}
                         className="p-1.5 text-zinc-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100 z-10"
@@ -328,6 +353,7 @@ export default function OnlineTestsDashboard() {
                       >
                         <Trash2 size={16} strokeWidth={1.5} />
                       </button>
+                      </div>
                     </div>
                     
                     <h3 className={`text-[15px] font-semibold font-sans transition-colors mb-3 line-clamp-2 leading-snug tracking-tight ${
