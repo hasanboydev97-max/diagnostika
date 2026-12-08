@@ -62,14 +62,17 @@ export const adminMiddleware = (req, res, next) => {
 export const checkPlanExpiry = async (req, res, next) => {
   try {
     const { Teacher } = await import('../models/index.js');
-    const teacher = await Teacher.findById(req.teacherId).select('plan planExpiresAt');
-    
-    if (teacher?.planExpiresAt && new Date() > teacher.planExpiresAt) {
-      // Obuna vaqti tugagan
-      await Teacher.findByIdAndUpdate(req.teacherId, { 
-        plan: 'free', 
-        planStatus: 'expired' 
-      });
+    // Bitta atomar so'rov: faqat muddati o'tgan VA hali "expired" qilinmagan obunani yangilaydi.
+    // (Avval har /me chaqiruvida o'qish + qayta-qayta yozish bo'lardi.)
+    const { modifiedCount } = await Teacher.updateOne(
+      {
+        _id: req.teacherId,
+        planExpiresAt: { $lt: new Date() },
+        $or: [{ plan: { $ne: 'free' } }, { planStatus: { $ne: 'expired' } }],
+      },
+      { $set: { plan: 'free', planStatus: 'expired' } },
+    );
+    if (modifiedCount > 0) {
       console.log(`[Plan Expiry] O'qituvchi ${req.teacherId} obunasi tugadi, free rejimga o'tkazildi.`);
     }
     next();

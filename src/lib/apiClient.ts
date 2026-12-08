@@ -15,6 +15,7 @@
  */
 
 import { useAuthStore } from '../store/authStore';
+import { getAllResultTokens, saveResultToken } from './db';
 
 const BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api') as string;
 const DEFAULT_TIMEOUT_MS = 30_000;
@@ -151,7 +152,15 @@ export const resultsApi = {
   getById: (id: string) =>
     apiClient.get<unknown>(`/results/${id}`),
   getStudentHistory: (studentName: string) =>
-    apiClient.get<unknown[]>(`/student-results/${encodeURIComponent(studentName)}`),
+    // O'quvchi o'z natijalari tarixini faqat kamida bitta natijasiga kirish tokeni bo'lsa ko'radi
+    apiClient.get<unknown[]>(`/student-results/${encodeURIComponent(studentName)}`, {
+      headers: { 'X-Result-Tokens': getAllResultTokens().join(',') },
+    }).then(rows => {
+      for (const row of rows as Array<{ id?: string; accessToken?: string }>) {
+        if (row?.id && row.accessToken) saveResultToken(row.id, row.accessToken);
+      }
+      return rows;
+    }),
 };
 
 // Online Tests

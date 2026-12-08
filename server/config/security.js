@@ -41,10 +41,17 @@ export const helmetConfig = helmet({
 });
 
 // ─── CORS ────────────────────────────────────────────────────────────────────
+export const VERCEL_PREVIEW_RE = /^https:\/\/(bm|hb)diagnostika(-[a-z0-9-]+)?\.vercel\.app$/;
+
 export const corsConfig = cors({
   origin: (origin, callback) => {
     if (!origin || ALLOWED_ORIGINS.includes(origin)) return callback(null, true);
-    if (origin?.endsWith('.vercel.app')) return callback(null, true);
+    // Avval istalgan *.vercel.app ruxsat etilardi — har kim o'z Vercel saytidan API'ga so'rov yubora olardi.
+    // Endi faqat shu loyihaning preview deploy'lari (bmdiagnostika-*/hbdiagnostika-*) va FRONTEND_URL.
+    if (origin && process.env.FRONTEND_URL && origin === process.env.FRONTEND_URL.replace(/\/$/, '')) {
+      return callback(null, true);
+    }
+    if (origin && VERCEL_PREVIEW_RE.test(origin)) return callback(null, true);
     console.warn(`[CORS BLOCKED] Origin: ${origin}`);
     return callback(new Error(`CORS: ${origin} ruxsatsiz domen`));
   },

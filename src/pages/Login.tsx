@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Search, Lock, ArrowRight, Activity, ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { db } from '../lib/db';
@@ -14,7 +14,9 @@ export default function Login() {
   }, []);
 
   const { t } = useTranslation();
-  const [id, setId] = useState('');
+  const [searchParams] = useSearchParams();
+  // Summary sahifasi PIN talab qilganda ?id= bilan shu yerga yo'naltiradi
+  const [id, setId] = useState(() => searchParams.get('id') || '');
   const [pin, setPin] = useState('');
   const [showPin, setShowPin] = useState(false);
   const [error, setError] = useState('');
@@ -41,25 +43,20 @@ export default function Login() {
     setIsLoading(true);
     
     try {
-      const result = await db.getResult(id);
-      
-      if (result) {
-        const expectedPin = result.pin || '0000';
-        if (expectedPin !== pin) {
-          setError(t('login.err_wrong_pin'));
-          setIsLoading(false);
-        } else {
-          // Intrigue Loading Sequence
-          setLoadingStep(0);
-          setTimeout(() => mountedRef.current && setLoadingStep(1), 1800);
-          setTimeout(() => mountedRef.current && setLoadingStep(2), 3600);
-          setTimeout(() => {
-            if (mountedRef.current) navigate('/summary/' + id);
-          }, 4500);
-        }
-      } else {
-        setError(t('login.err_not_found'));
+      // PIN serverda tekshiriladi (avval natija PIN bilan birga brauzerga yuborilib, shu yerda solishtirilardi)
+      const result = await db.verifyResultAccess(id.trim(), pin.trim());
+
+      if (!result) {
+        setError(t('login.err_wrong_pin'));
         setIsLoading(false);
+      } else {
+        // Intrigue Loading Sequence
+        setLoadingStep(0);
+        setTimeout(() => mountedRef.current && setLoadingStep(1), 1800);
+        setTimeout(() => mountedRef.current && setLoadingStep(2), 3600);
+        setTimeout(() => {
+          if (mountedRef.current) navigate('/summary/' + encodeURIComponent(id.trim()));
+        }, 4500);
       }
     } catch (err) {
       setError(t('login.err_system'));

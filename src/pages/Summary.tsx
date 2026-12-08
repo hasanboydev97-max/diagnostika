@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { db, type StudentResult } from '../lib/db';
+import { db, type StudentResult, ResultAccessRequiredError, saveResultToken } from '../lib/db';
 import { generateDiagnosticSummary } from '../lib/gemini';
 import { sendTelegramNotification, getSavedChatId } from '../lib/telegram';
 import * as htmlToImage from 'html-to-image';
@@ -22,6 +22,7 @@ import MeshGradient from '../components/ui/MeshGradient';
 export default function Summary() {
   const { resultId } = useParams();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [studentData, setStudentData] = useState<StudentResult | null>(null);
   const [cohortAverage, setCohortAverage] = useState<number | null>(null);
   const [showWelcome, setShowWelcome] = useState(true);
@@ -122,6 +123,14 @@ export default function Summary() {
 
   useEffect(() => {
     if (resultId) {
+      // O'qituvchi Telegram orqali yuborgan havolada kirish tokeni bo'ladi (?t=...).
+      // Uni saqlab, URL dan olib tashlaymiz (tarix/screenshot orqali tarqalmasligi uchun).
+      const linkToken = searchParams.get('t');
+      if (linkToken) {
+        saveResultToken(resultId, linkToken);
+        setSearchParams({}, { replace: true });
+      }
+
       db.getResult(resultId).then(data => {
         if (data) {
           setStudentData(data);
@@ -148,11 +157,18 @@ export default function Summary() {
           alert("Bunday natija topilmadi!");
           navigate('/login');
         }
+      }).catch(err => {
+        if (err instanceof ResultAccessRequiredError) {
+          // PIN talab qilinadi — ID oldindan to'ldirilgan holda kirish sahifasiga
+          navigate(`/login?id=${encodeURIComponent(resultId)}`, { replace: true });
+        } else {
+          console.error('Natijani yuklashda xato:', err);
+        }
       });
     } else {
       navigate('/login');
     }
-  }, [resultId, navigate]);
+  }, [resultId, navigate, searchParams, setSearchParams]);
 
   if (!studentData) {
     return (

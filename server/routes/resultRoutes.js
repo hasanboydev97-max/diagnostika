@@ -97,7 +97,8 @@ router.get('/student-results/:studentName', async (req, res) => {
     if (!decodedName) return res.status(400).json({ error: 'Ism talab qilinadi' });
     const regex = new RegExp(`^${escapeRegex(decodedName)}$`, 'i');
 
-    if (!getOptionalUser(req)) {
+    const isTeacher = !!getOptionalUser(req);
+    if (!isTeacher) {
       const ids = getAccessibleResultIds(req);
       const owns = ids.length > 0 && await Result.exists({ id: { $in: ids }, studentName: regex });
       if (!owns) {
@@ -105,7 +106,10 @@ router.get('/student-results/:studentName', async (req, res) => {
       }
     }
 
-    const diagResults = await Result.find({ studentName: regex }).lean();
+    // O'quvchi ro'yxatdagi natijani ochganda PIN qayta so'ralmasligi uchun har biriga token beriladi
+    // (ro'yxat allaqachon shu ma'lumotlarni ko'rsatadi, ya'ni kirish kengaymaydi).
+    const diagResults = (await Result.find({ studentName: regex }).lean())
+      .map(r => (isTeacher ? r : { ...r, accessToken: signResultToken(r.id) }));
     const onlineResults = await OnlineTestResult.find({ studentName: regex }).lean();
 
     const normalizedOnline = onlineResults.map(r => ({
