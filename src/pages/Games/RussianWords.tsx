@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, Trophy, Clock, X, Check, Flame, Languages, Heart } from 'lucide-react';
 import { toast } from 'sonner';
 import { WORD_BANK, type WordPair } from '../../data/games/russianWords';
+import { useGameContent } from '../../hooks/useGameContent';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 const GAME_ID = 'russian-words';
@@ -33,6 +34,10 @@ function shuffle<T>(arr: T[]): T[] {
 }
 
 const RussianWords = () => {
+  // Kontent serverdan olinadi (o'qituvchi yangi so'z/savol qo'shsa deploy'siz chiqadi); server ishlamasa — o'rnatilgan ro'yxat
+  const { items: contentItems } = useGameContent<WordPair>('russian-words', WORD_BANK, { limit: 200 });
+  const bankRef = useRef(contentItems);
+  bankRef.current = contentItems;
   const navigate = useNavigate();
   const [gameState, setGameState] = useState<'start' | 'playing' | 'gameover'>('start');
   const [playerName, setPlayerName] = useState('');
@@ -56,12 +61,12 @@ const RussianWords = () => {
   const syncLives = (v: number) => { livesRef.current = v; setLives(v); };
 
   const pickNextWord = useCallback(() => {
-    if (usedIndices.current.size >= WORD_BANK.length) usedIndices.current.clear();
+    if (usedIndices.current.size >= bankRef.current.length) usedIndices.current.clear();
     let idx: number;
-    do { idx = Math.floor(Math.random() * WORD_BANK.length); }
+    do { idx = Math.floor(Math.random() * bankRef.current.length); }
     while (usedIndices.current.has(idx));
     usedIndices.current.add(idx);
-    const word = WORD_BANK[idx];
+    const word = bankRef.current[idx];
     setCurrentWord({ ...word, displayOptions: shuffle([word.russian, ...word.options]) });
   }, []);
 

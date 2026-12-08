@@ -7,6 +7,7 @@ import confetti from 'canvas-confetti';
 import { gameSound } from '../../utils/gameSound';
 import FormattedText from '../../components/FormattedText';
 import { FORMULA_DATABASE, type FormulaItem } from '../../data/games/formulaChain';
+import { useGameContent } from '../../hooks/useGameContent';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 const GAME_ID = 'formula-chain';
@@ -22,6 +23,10 @@ interface GameRecord {
 }
 
 const FormulaChain = () => {
+  // Kontent serverdan olinadi (o'qituvchi yangi so'z/savol qo'shsa deploy'siz chiqadi); server ishlamasa — o'rnatilgan ro'yxat
+  const { items: contentItems } = useGameContent<FormulaItem>('formula-chain', FORMULA_DATABASE, { limit: 100 });
+  const bankRef = useRef(contentItems);
+  bankRef.current = contentItems;
   const navigate = useNavigate();
   const [gameState, setGameState] = useState<'start' | 'playing' | 'gameover'>('start');
   const [playerName, setPlayerName] = useState('');
@@ -72,7 +77,7 @@ const FormulaChain = () => {
 
   // Setup Next Round
   const setupRound = useCallback((pool?: FormulaItem[]) => {
-    const list = pool || FORMULA_DATABASE;
+    const list = pool || bankRef.current;
     const formula = list[Math.floor(Math.random() * list.length)];
     setCurrentFormula(formula);
 

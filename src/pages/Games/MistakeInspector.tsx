@@ -7,6 +7,7 @@ import confetti from 'canvas-confetti';
 import { gameSound } from '../../utils/gameSound';
 import FormattedText from '../../components/FormattedText';
 import { INSPECTOR_DATABASE, type InspectorTask } from '../../data/games/mistakeInspector';
+import { useGameContent } from '../../hooks/useGameContent';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 const GAME_ID = 'mistake-inspector';
@@ -22,6 +23,10 @@ interface GameRecord {
 }
 
 const MistakeInspector = () => {
+  // Kontent serverdan olinadi (o'qituvchi yangi so'z/savol qo'shsa deploy'siz chiqadi); server ishlamasa — o'rnatilgan ro'yxat
+  const { items: contentItems } = useGameContent<InspectorTask>('mistake-inspector', INSPECTOR_DATABASE, { limit: 100 });
+  const bankRef = useRef(contentItems);
+  bankRef.current = contentItems;
   const navigate = useNavigate();
   const [gameState, setGameState] = useState<'start' | 'playing' | 'gameover'>('start');
   const [playerName, setPlayerName] = useState('');
@@ -69,7 +74,7 @@ const MistakeInspector = () => {
   };
 
   const setupTask = useCallback(() => {
-    const task = INSPECTOR_DATABASE[Math.floor(Math.random() * INSPECTOR_DATABASE.length)];
+    const task = bankRef.current[Math.floor(Math.random() * bankRef.current.length)];
     setCurrentTask(task);
     setPhase('select_step');
     setSelectedStepIndex(null);

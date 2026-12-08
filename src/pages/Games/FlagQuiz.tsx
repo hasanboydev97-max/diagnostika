@@ -98,7 +98,9 @@ export const FlagQuiz = () => {
     setCurrentStageLevel(stageLvl);
 
     try {
-      const data = await fetchCountriesQuizData(stageConfig.count);
+      // 1–2-bosqich: taniqli davlatlar, 3-bosqich: o'rtacha ham, 4–5: barcha 195 davlat
+      const maxDifficulty = stageLvl <= 2 ? 1 : stageLvl === 3 ? 2 : 3;
+      const data = await fetchCountriesQuizData(stageConfig.count, maxDifficulty);
       setCountries(data);
       setCurrentIdx(0);
       syncScore(0);

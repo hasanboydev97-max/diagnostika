@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import confetti from 'canvas-confetti';
 import { gameSound } from '../../utils/gameSound';
 import { BLAST_ROUNDS, type GameRound } from '../../data/games/wordBlast';
+import { useGameContent } from '../../hooks/useGameContent';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 const GAME_ID = 'word-blast';
@@ -27,6 +28,10 @@ interface GameRecord {
 }
 
 const WordBlast = () => {
+  // Kontent serverdan olinadi (o'qituvchi yangi so'z/savol qo'shsa deploy'siz chiqadi); server ishlamasa — o'rnatilgan ro'yxat
+  const { items: contentItems } = useGameContent<GameRound>('word-blast', BLAST_ROUNDS, { limit: 50 });
+  const bankRef = useRef(contentItems);
+  bankRef.current = contentItems;
   const navigate = useNavigate();
   const [gameState, setGameState] = useState<'start' | 'playing' | 'gameover'>('start');
   const [playerName, setPlayerName] = useState('');
@@ -72,7 +77,7 @@ const WordBlast = () => {
   };
 
   const spawnNextWord = useCallback((round?: GameRound) => {
-    const rnd = round || BLAST_ROUNDS[Math.floor(Math.random() * BLAST_ROUNDS.length)];
+    const rnd = round || bankRef.current[Math.floor(Math.random() * bankRef.current.length)];
     setCurrentRound(rnd);
     const item = rnd.words[Math.floor(Math.random() * rnd.words.length)];
     setActiveWord({

@@ -8,9 +8,21 @@ import confetti from 'canvas-confetti';
 import { gameSound } from '../../utils/gameSound';
 import { fetchAudioSpellingWord, type AudioSpellingItem } from '../../services/dictionaryService';
 import { SPELLING_WORDS_LIST } from '../../data/games/spellingBee';
+import { useGameContent } from '../../hooks/useGameContent';
 
 
 export const SpellingBee = () => {
+  // So'zlar serverdan (bosqich = payload.level); server ishlamasa yoki bosqich bo'sh bo'lsa — o'rnatilgan ro'yxat
+  const { items: serverWords, source: wordsSource } = useGameContent<{ word: string; level: number }>(
+    'spelling-bee', [], { limit: 200 },
+  );
+  const levelWordsRef = useRef<string[][]>(SPELLING_WORDS_LIST);
+  levelWordsRef.current = wordsSource === 'server'
+    ? SPELLING_WORDS_LIST.map((fallback, i) => {
+        const words = serverWords.filter(w => (w.level || 1) === i + 1).map(w => w.word.toUpperCase());
+        return words.length >= 5 ? words : fallback;
+      })
+    : SPELLING_WORDS_LIST;
   const navigate = useNavigate();
   const [gameState, setGameState] = useState<'stage_select' | 'loading' | 'playing' | 'stage_victory' | 'gameover'>('stage_select');
   const [playerName, setPlayerName] = useState('');
@@ -140,7 +152,7 @@ export const SpellingBee = () => {
       toast.error('Ismingizni kiriting!');
       return;
     }
-    const rawWords = SPELLING_WORDS_LIST[stageLvl - 1] || SPELLING_WORDS_LIST[0];
+    const rawWords = levelWordsRef.current[stageLvl - 1] || levelWordsRef.current[0];
     const words = [...rawWords].sort(() => Math.random() - 0.5).slice(0, 5);
     setStageWords(words);
     setCurrentStageLevel(stageLvl);
