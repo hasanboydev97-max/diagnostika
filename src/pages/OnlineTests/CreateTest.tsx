@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { ArrowLeft, Sparkles, Plus, Trash2, Loader2, Save, Settings2, FileText, Upload, Table, Camera, RefreshCw } from 'lucide-react';
+import { ArrowLeft, Sparkles, Plus, Trash2, Loader2, Save, Settings2, FileText, Upload, Table, Camera, RefreshCw, Download } from 'lucide-react';
 import { toast } from 'sonner';
 import FormattedText from '../../components/FormattedText';
 import { getAuthHeaders, getToken, getTeacher } from '../../lib/auth';
@@ -8,6 +8,25 @@ import MeshGradient from '../../components/ui/MeshGradient';
 import MagicButton from '../../components/MagicButton';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+
+/** Har bir savolga barqaror React kaliti (_key) — o'chirish/qayta tartiblashda tahrir holati aralashmasin */
+const newKey = () =>
+  (typeof crypto !== 'undefined' && 'randomUUID' in crypto) ? crypto.randomUUID() : `k_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+const withKey = (q: any) => ({ ...q, _key: q?._key || newKey() });
+
+/** Excel'dagi "to'g'ri javob" katagini variant matniga aylantiradi; tushunilmasa '' qaytaradi */
+function resolveExcelAnswer(raw: unknown, options: string[]): string {
+  const text = String(raw ?? '').trim();
+  if (!text) return '';
+  const exact = options.find(o => o.trim().toLowerCase() === text.toLowerCase());
+  if (exact) return exact;
+  const letter = text.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const idx = ['A', 'B', 'C', 'D'].indexOf(letter);
+  if (idx >= 0) return options[idx] || '';
+  const num = Number(letter);
+  if (Number.isInteger(num) && num >= 1 && num <= options.length) return options[num - 1];
+  return '';
+}
 
 export default function CreateTest() {
   const navigate = useNavigate();
@@ -43,8 +62,69 @@ export default function CreateTest() {
   
   const [questions, setQuestions] = useState<any[]>(() => {
     const st = location.state as any;
-    return st?.importedQuestions || [];
+    return (st?.importedQuestions || []).map(withKey);
   });
+
+  // ── Qoralama: sahifa yangilansa yoki tasodifan chiqib ketilsa ish yo'qolmasin ──
+  const DRAFT_KEY = `create_test_draft_${teacher?.id || teacher?._id || 'anon'}`;
+  const savedRef = useRef(false);
+  const draftLoadedRef = useRef(false);
+
+  useEffect(() => {
+    if (draftLoadedRef.current) return;
+    draftLoadedRef.current = true;
+    if ((location.state as any)?.importedQuestions?.length) return;
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      if (!d || (!d.title && !(d.questions?.length))) return;
+      setTitle(d.title || '');
+      setDurationMinutes(d.durationMinutes || '');
+      setHasTimeLimit(Boolean(d.hasTimeLimit));
+      setStartTime(d.startTime || '');
+      setEndTime(d.endTime || '');
+      setQuestions((d.questions || []).map(withKey));
+      toast.info(`Saqlanmagan qoralama tiklandi (${d.questions?.length || 0} ta savol)`, {
+        duration: 8000,
+        action: {
+          label: 'Tozalash',
+          onClick: () => {
+            localStorage.removeItem(DRAFT_KEY);
+            setTitle(''); setDurationMinutes(''); setHasTimeLimit(false); setStartTime(''); setEndTime(''); setQuestions([]);
+          },
+        },
+      });
+    } catch {
+      localStorage.removeItem(DRAFT_KEY);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (!draftLoadedRef.current || savedRef.current) return;
+    const isEmpty = !title.trim() && questions.length === 0;
+    try {
+      if (isEmpty) localStorage.removeItem(DRAFT_KEY);
+      else localStorage.setItem(DRAFT_KEY, JSON.stringify({ title, durationMinutes, hasTimeLimit, startTime, endTime, questions }));
+    } catch { /* localStorage to'lgan — e'tiborsiz */ }
+  }, [DRAFT_KEY, title, durationMinutes, hasTimeLimit, startTime, endTime, questions]);
+
+  // Saqlanmagan savollar bor bo'lsa, sahifani yopishdan oldin brauzer ogohlantiradi
+  useEffect(() => {
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (savedRef.current || questions.length === 0) return;
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [questions.length]);
+
+  // Savolni o'zgarmas (immutable) tarzda yangilash
+  const updateQuestion = (qIndex: number, patch: (q: any) => any) => {
+    setQuestions(prev => prev.map((q, i) => (i === qIndex ? patch(q) : q)));
+  };
 
   const handleGenerate = async () => {
     if (!subject.trim()) {
@@ -74,8 +154,13 @@ export default function CreateTest() {
       const data = await res.json();
       
       if (data.questions) {
-        setQuestions(data.questions);
-        toast.success('Savollar muvaffaqiyatli yaratildi!', { id: toastId });
+        const fresh = (data.questions as any[]).map(withKey);
+        // Mavjud savollar o'chirilmaydi — yangi savollar ro'yxat oxiriga qo'shiladi
+        setQuestions(prev => [...prev, ...fresh]);
+        toast.success(
+          questions.length > 0 ? `${fresh.length} ta yangi savol qo'shildi` : 'Savollar yaratildi',
+          { id: toastId }
+        );
       } else {
         toast.error(data.error || 'Failed to generate questions.', { id: toastId });
       }
@@ -114,7 +199,7 @@ export default function CreateTest() {
       const data = await res.json();
       const fresh = Array.isArray(data.questions) ? data.questions[0] : null;
       if (!res.ok || !fresh) throw new Error(data.error || "Yangi savol yaratilmadi");
-      setQuestions(prev => prev.map((q, i) => (i === qIndex ? fresh : q)));
+      setQuestions(prev => prev.map((q, i) => (i === qIndex ? { ...fresh, _key: q._key || newKey() } : q)));
       toast.success(`${qIndex + 1}-savol almashtirildi`, { id: toastId });
     } catch (error: any) {
       toast.error(error.message || 'Tarmoq xatosi', { id: toastId });
@@ -161,7 +246,7 @@ export default function CreateTest() {
       });
       const data = await res.json();
       if (data.questions) {
-        setQuestions([...questions, ...data.questions]);
+        setQuestions(prev => [...prev, ...(data.questions as any[]).map(withKey)]);
         toast.success('Hujjatdan test muvaffaqiyatli yaratildi!', { id: toastId });
         setOcrText('');
         setOcrImage(null);
@@ -195,54 +280,59 @@ export default function CreateTest() {
         // Export to array of arrays
         const rows: any[][] = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
         
-        const newQuestions = [];
-        // Skip row 0 if it looks like a header (e.g. contains 'savol' or 'A')
+        const newQuestions: any[] = [];
+        const skippedRows: number[] = [];      // savol yoki variantlari to'liq emas
+        const unresolvedRows: number[] = [];   // to'g'ri javob aniqlanmadi — o'qituvchi belgilashi kerak
+        // 1-qator sarlavha bo'lsa (masalan "Savol", "Variant") — o'tkazib yuboramiz
         const headerText = rows[0] ? rows[0].join('').toLowerCase() : '';
         const startIdx = (headerText.includes('savol') || headerText.includes('variant')) ? 1 : 0;
 
         for (let i = startIdx; i < rows.length; i++) {
           const row = rows[i];
-          if (!row || row.length < 6) continue;
-          
-          const questionText = String(row[0] || '').trim();
-          if (!questionText) continue;
+          const excelRow = i + 1;
+          if (!row || row.every(c => String(c ?? '').trim() === '')) continue; // bo'sh qator
 
-          const options = [
-            String(row[1] || '').trim(),
-            String(row[2] || '').trim(),
-            String(row[3] || '').trim(),
-            String(row[4] || '').trim()
-          ];
-
-          let correctRaw = String(row[5] || '').trim();
-          let correctOption = '';
-
-          const upperCorrect = correctRaw.toUpperCase();
-          if (upperCorrect === 'A') correctOption = options[0];
-          else if (upperCorrect === 'B') correctOption = options[1];
-          else if (upperCorrect === 'C') correctOption = options[2];
-          else if (upperCorrect === 'D') correctOption = options[3];
-          else {
-             if (options.includes(correctRaw)) {
-               correctOption = correctRaw;
-             } else {
-               correctOption = options[0]; // fallback
-             }
+          const questionText = String(row[0] ?? '').trim();
+          const options = [1, 2, 3, 4].map(c => String(row[c] ?? '').trim());
+          if (!questionText || options.some(o => !o)) {
+            skippedRows.push(excelRow);
+            continue;
           }
 
-          newQuestions.push({
+          const correctOption = resolveExcelAnswer(row[5], options);
+          if (!correctOption) unresolvedRows.push(excelRow);
+
+          newQuestions.push(withKey({
             questionText,
             options,
             correctOption,
             type: 'multiple_choice'
-          });
+          }));
         }
 
+        const fmt = (list: number[]) => list.slice(0, 10).join(', ') + (list.length > 10 ? ' ...' : '');
         if (newQuestions.length > 0) {
-           setQuestions([...questions, ...newQuestions]);
-           toast.success(`${newQuestions.length} ta savol muvaffaqiyatli import qilindi!`, { id: toastId });
+          setQuestions(prev => [...prev, ...newQuestions]);
+          toast.success(`${newQuestions.length} ta savol import qilindi`, { id: toastId });
+          if (unresolvedRows.length > 0) {
+            toast.warning(
+              `${unresolvedRows.length} ta savolda to'g'ri javob aniqlanmadi (Excel qatorlari: ${fmt(unresolvedRows)}). Ularni ro'yxatda qo'lda belgilang.`,
+              { duration: 12000 }
+            );
+          }
+          if (skippedRows.length > 0) {
+            toast.warning(
+              `${skippedRows.length} ta qator o'tkazib yuborildi — savol yoki 4 ta variantdan biri bo'sh (qatorlar: ${fmt(skippedRows)}).`,
+              { duration: 12000 }
+            );
+          }
         } else {
-           toast.error('Fayldan hech qanday savol topilmadi. Formatni tekshiring.', { id: toastId });
+          toast.error(
+            skippedRows.length > 0
+              ? `Savol topilmadi: ${skippedRows.length} ta qatorda savol yoki variantlar to'liq emas.`
+              : 'Fayldan hech qanday savol topilmadi. Formatni tekshiring.',
+            { id: toastId }
+          );
         }
       } catch (err) {
         console.error(err);
@@ -257,6 +347,20 @@ export default function CreateTest() {
       setGenerating(false);
     };
     reader.readAsArrayBuffer(file);
+  };
+
+  // Namuna Excel faylini yuklab olish (to'g'ri ustunlar tartibi bilan)
+  const downloadExcelTemplate = async () => {
+    const XLSX = await import('xlsx');
+    const ws = XLSX.utils.aoa_to_sheet([
+      ['Savol', 'A variant', 'B variant', 'C variant', 'D variant', "To'g'ri javob (A/B/C/D)"],
+      ["O'zbekiston poytaxti qaysi shahar?", 'Samarqand', 'Toshkent', 'Buxoro', 'Xiva', 'B'],
+      ['2 + 2 * 2 = ?', '8', '6', '4', '10', 'B'],
+    ]);
+    ws['!cols'] = [{ wch: 45 }, { wch: 18 }, { wch: 18 }, { wch: 18 }, { wch: 18 }, { wch: 22 }];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Savollar');
+    XLSX.writeFile(wb, 'test_namuna.xlsx');
   };
 
   const handleSave = async () => {
@@ -276,6 +380,18 @@ export default function CreateTest() {
       if (!q.questionText?.trim()) return toast.error(`${i + 1}-savol matni bo'sh.`);
       if (!q.correctOption) return toast.error(`${i + 1}-savol uchun to'g'ri javobni belgilang.`);
       if (q.options.some((opt: string) => !opt?.trim())) return toast.error(`${i + 1}-savoldagi ba'zi variantlar bo'sh.`);
+      const normalized = q.options.map((opt: string) => opt.trim().toLowerCase());
+      if (new Set(normalized).size !== normalized.length) {
+        return toast.error(`${i + 1}-savolda bir xil variantlar bor — har bir variant boshqacha bo'lishi kerak.`);
+      }
+      if (!q.options.includes(q.correctOption)) return toast.error(`${i + 1}-savol uchun to'g'ri javobni qayta belgilang.`);
+    }
+
+    if (durationMinutes !== '' && durationMinutes !== null) {
+      const d = Number(durationMinutes);
+      if (!Number.isInteger(d) || d < 1 || d > 600) {
+        return toast.error("Vaqt limiti 1 dan 600 daqiqagacha butun son bo'lishi kerak.");
+      }
     }
 
     if (hasTimeLimit) {
@@ -289,7 +405,7 @@ export default function CreateTest() {
       id,
       title,
       subject,
-      questions,
+      questions: questions.map(({ _key, ...q }) => q),
       durationMinutes: durationMinutes ? Number(durationMinutes) : null,
       startTime: hasTimeLimit ? new Date(startTime).toISOString() : null,
       endTime: hasTimeLimit ? new Date(endTime).toISOString() : null,
@@ -307,7 +423,7 @@ export default function CreateTest() {
         let errMsg = `Saqlashda xatolik (${res.status})`;
         try {
           const errData = await res.json();
-          errMsg = errData.error || errMsg;
+          errMsg = errData.details?.[0]?.message || errData.error || errMsg;
         } catch {
           // JSON parse xatosi - default xabar qoladi
         }
@@ -315,6 +431,9 @@ export default function CreateTest() {
       }
       
       const resData = await res.json();
+      // Test saqlandi — qoralama endi kerak emas
+      savedRef.current = true;
+      localStorage.removeItem(DRAFT_KEY);
       
       try {
         const { downloadDesktopShortcut } = await import('../../lib/shortcut');
@@ -335,12 +454,12 @@ export default function CreateTest() {
   };
 
   const addManualQuestion = () => {
-    setQuestions([...questions, {
+    setQuestions(prev => [...prev, withKey({
       questionText: '',
       options: ['', '', '', ''],
       correctOption: '',
       type: 'multiple_choice'
-    }]);
+    })]);
   };
 
   return (
@@ -404,6 +523,8 @@ export default function CreateTest() {
               <input 
                 type="number"
                 min="1"
+                max="600"
+                step="1"
                 value={durationMinutes}
                 onChange={e => setDurationMinutes(e.target.value)}
                 className="w-full px-4 py-3 bg-white/60 backdrop-blur-md border border-white/50 rounded-xl text-sm placeholder-zinc-400 focus:outline-none focus:border-white focus:bg-white/80 transition-all shadow-sm"
@@ -535,6 +656,15 @@ export default function CreateTest() {
               {generating ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />}
               {generating ? 'Fayl o\'qilmoqda...' : 'Excel faylni tanlash'}
             </button>
+            <div className="mt-3">
+              <button
+                type="button"
+                onClick={downloadExcelTemplate}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-zinc-900 underline underline-offset-4 cursor-pointer"
+              >
+                <Download size={13} /> Namuna faylni yuklab olish
+              </button>
+            </div>
           </div>
         )}
 
@@ -729,7 +859,7 @@ export default function CreateTest() {
             </div>
             
             {questions.map((q, qIndex) => (
-              <div key={qIndex} className="bg-white p-5 rounded-xl border border-zinc-200 shadow-sm relative overflow-hidden group">
+              <div key={q._key || qIndex} className="bg-white p-5 rounded-xl border border-zinc-200 shadow-sm relative overflow-hidden group">
                 {/* Visual marker */}
                 <div className="absolute left-0 top-0 bottom-0 w-1 bg-zinc-200 group-hover:bg-zinc-800 transition-colors"></div>
                 
@@ -737,13 +867,17 @@ export default function CreateTest() {
                   <span className="font-mono text-xs font-bold text-zinc-500 bg-zinc-100 px-2 py-1 rounded-md mt-1 border border-zinc-200">
                     Q{String(qIndex + 1).padStart(2, '0')}
                   </span>
+                  {!q.correctOption && (
+                    <span className="mt-1 shrink-0 px-2 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200">
+                      Javob belgilanmagan
+                    </span>
+                  )}
                   <div className="flex-1 min-w-0 bg-zinc-50 rounded-lg p-1 border border-transparent focus-within:border-zinc-300 transition-colors">
                     <MathInput
                       value={q.questionText}
                       onChange={(e: any) => {
-                        const newQ = [...questions];
-                        newQ[qIndex].questionText = e.target.value;
-                        setQuestions(newQ);
+                        const value = e.target.value;
+                        updateQuestion(qIndex, q => ({ ...q, questionText: value }));
                       }}
                       placeholder="Savol matni..."
                       isTextarea={true}
@@ -758,7 +892,7 @@ export default function CreateTest() {
                     <RefreshCw size={16} className={regeneratingIndex === qIndex ? 'animate-spin' : ''} />
                   </button>
                   <button
-                    onClick={() => setQuestions(questions.filter((_, i) => i !== qIndex))}
+                    onClick={() => setQuestions(prev => prev.filter((_, i) => i !== qIndex))}
                     className="p-2 text-zinc-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors mt-1"
                     title="O'chirish"
                   >
@@ -777,10 +911,8 @@ export default function CreateTest() {
                             name={`correct-${qIndex}`}
                             checked={isCorrect}
                             onChange={() => {
-                              if (!opt.trim()) return toast.warning('Iltimos, avval variantni yozing.');
-                              const newQ = [...questions];
-                              newQ[qIndex].correctOption = opt;
-                              setQuestions(newQ);
+                              if (!opt.trim()) return toast.warning('Avval variantni yozing.');
+                              updateQuestion(qIndex, q => ({ ...q, correctOption: opt }));
                             }}
                             className="w-4 h-4 text-emerald-600 border-zinc-300 focus:ring-emerald-500 cursor-pointer"
                           />
@@ -789,14 +921,14 @@ export default function CreateTest() {
                           <MathInput
                             value={opt}
                             onChange={(e: any) => {
-                              const newQ = [...questions];
-                              const oldVal = newQ[qIndex].options[oIndex];
                               const newVal = e.target.value;
-                              newQ[qIndex].options[oIndex] = newVal;
-                              if (newQ[qIndex].correctOption === oldVal) {
-                                newQ[qIndex].correctOption = newVal;
-                              }
-                              setQuestions(newQ);
+                              updateQuestion(qIndex, q => {
+                                const oldVal = q.options[oIndex];
+                                const options = q.options.map((o: string, i: number) => (i === oIndex ? newVal : o));
+                                // To'g'ri javob shu variant bo'lsa — u ham birga yangilanadi
+                                const correctOption = q.correctOption === oldVal && oldVal !== '' ? newVal : q.correctOption;
+                                return { ...q, options, correctOption };
+                              });
                             }}
                             placeholder={`Variant ${String.fromCharCode(65 + oIndex)}`}
                           />

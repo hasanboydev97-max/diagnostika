@@ -68,21 +68,28 @@ export const serverSchemas = {
     paymentNote: zod.string().max(500).optional().default(''),
   }),
 
+  // Onlayn test yaratish — CreateTest sahifasi va AI diagnostika modali yuboradigan shakl.
+  // Savollardagi qo'shimcha maydonlar (topic, difficulty, blueprintId, ...) saqlanadi.
   createTest: zod.object({
-    title: zod.string().min(1).max(200).trim(),
-    subject: zod.string().max(100).optional(),
-    questions: zod.array(zod.object({
-      text: zod.string().min(1).max(2000),
-      options: zod.array(zod.string()).min(2).max(6),
-      correctAnswer: zod.number().int().min(0),
-      subject: zod.string().optional(),
-      difficulty: zod.enum(['easy', 'medium', 'hard']).optional(),
-      points: zod.number().int().min(1).max(10).default(1),
-    })).min(1).max(200),
-    durationMinutes: zod.number().int().min(1).max(300).optional(),
-    isDiagnostic: zod.boolean().optional().default(false),
-    grade: zod.string().optional(),
-  }),
+    id: zod.string().trim().max(100).optional(),
+    title: zod.string().trim().min(1, 'Test nomi kiritilmagan').max(200),
+    subject: zod.string().trim().max(200).optional(),
+    grade: zod.string().trim().max(50).optional(),
+    isDiagnostic: zod.boolean().optional(),
+    durationMinutes: zod.number().int().min(1).max(600).nullable().optional(),
+    startTime: zod.string().max(64).nullable().optional(),
+    endTime: zod.string().max(64).nullable().optional(),
+    questions: zod.array(
+      zod.looseObject({
+        questionText: zod.string().max(5000),
+        options: zod.array(zod.string().max(2000)).min(2, 'Kamida 2 ta variant kerak').max(8),
+        correctOption: zod.union([zod.string().max(2000), zod.number().int().min(0)]).optional(),
+      })
+    ).min(1, 'Kamida 1 ta savol kerak').max(200, "Bitta testda ko'pi bilan 200 ta savol"),
+  }).refine(
+    d => !d.startTime || !d.endTime || new Date(d.startTime) < new Date(d.endTime),
+    { message: "Tugash vaqti boshlanishidan keyin bo'lishi kerak", path: ['endTime'] }
+  ),
 
   // ─── Diagnostika natijalari ──────────────────────────────────────────────
   saveResult: zod.object({

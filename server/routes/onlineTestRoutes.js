@@ -1,5 +1,6 @@
 import express from 'express';
 import { authMiddleware } from '../middleware/auth.js';
+import { validate, serverSchemas } from '../middleware/validate.js';
 import {
   getTests,
   getTestById,
@@ -23,7 +24,7 @@ const resultsRouter = express.Router();
 
 // --- /api/online-tests ---
 router.get('/', authMiddleware, getTests);
-router.post('/', authMiddleware, createTest);
+router.post('/', authMiddleware, validate(serverSchemas.createTest), createTest);
 router.post('/generate', authMiddleware, generateAITest);
 router.post('/generate-ocr', authMiddleware, generateOcrTest);
 router.post('/:id/duplicate', authMiddleware, duplicateTest);

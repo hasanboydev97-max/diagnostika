@@ -33,3 +33,6 @@ dist-ssr
 # Katta binar fayllar (ishlatilmaydi, repo hajmini oshiradi)
 *.traineddata
 uploads/
+
+# Test coverage hisobotlari
+coverage/

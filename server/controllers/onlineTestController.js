@@ -324,7 +324,21 @@ export const createTest = async (req, res) => {
       }
     }
 
-    const test = new OnlineTest({ ...req.body, teacherId: req.teacherId });
+    // Faqat ruxsat etilgan maydonlar saqlanadi (req.body ni to'g'ridan-to'g'ri yoyish
+    // mijozga istalgan maydonni — masalan createdAt yoki boshqa ichki holatni — yozish imkonini berardi)
+    const { id, title, subject, grade, isDiagnostic, durationMinutes, startTime, endTime, questions } = req.body;
+    const test = new OnlineTest({
+      id: id || `test_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+      teacherId: req.teacherId,
+      title,
+      subject,
+      grade,
+      isDiagnostic,
+      durationMinutes: durationMinutes ?? undefined,
+      startTime: startTime ?? undefined,
+      endTime: endTime ?? undefined,
+      questions,
+    });
     await test.save();
     res.status(201).json({ message: 'Test created successfully', id: test.id });
   } catch (error) {
@@ -605,7 +619,15 @@ export const getTestResultById = async (req, res) => {
 };
 export const generateAITest = async (req, res) => {
   try {
-    const { 
+    // Savollar sonini 1–100 oralig'ida cheklaymiz (aks holda bitta so'rov bilan katta AI xarajati)
+    const rawCount = Number(req.body?.questionCount);
+    req.body.questionCount = Number.isFinite(rawCount) ? Math.min(100, Math.max(1, Math.round(rawCount))) : 10;
+    // Sahifada mavzu ixtiyoriy — bo'sh bo'lsa fan nomi bo'yicha umumiy savollar yaratiladi
+    if (!String(req.body?.topic || '').trim() && req.body?.subject) {
+      req.body.topic = String(req.body.subject);
+    }
+
+    const {
       topic, 
       questionCount, 
       subject, 
@@ -1122,7 +1144,9 @@ Begin generation now.`;
 };
 export const generateOcrTest = async (req, res) => {
   try {
-    const { rawText, imageBase64, imageMimeType, questionCount = 5 } = req.body;
+    const { rawText, imageBase64, imageMimeType } = req.body;
+    const rawCount = Number(req.body.questionCount);
+    const questionCount = Number.isFinite(rawCount) ? Math.min(100, Math.max(1, Math.round(rawCount))) : 5;
 
     if (!rawText && !imageBase64) {
       return res.status(400).json({ error: "Matn yoki rasm kiritilishi shart." });
