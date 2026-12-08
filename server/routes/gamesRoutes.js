@@ -25,11 +25,21 @@ import { authMiddleware } from '../middleware/auth.js';
 
 const router = express.Router();
 
-// Reytingga natija yuborish: bitta IP dan 10 daqiqada ko'pi bilan 30 ta
-// (bitta o'yin 60–90 soniya davom etadi — halol o'yinchi bundan ko'p yubormaydi)
+// Reytingga natija yuborish. Maktabda butun sinf bitta tashqi IP dan chiqadi, shuning uchun:
+//  - bitta o'yinchi (IP + ism) 10 daqiqada ko'pi bilan 30 ta (bitta o'yin 60–90 soniya — halol o'yinchi bundan ko'p yubormaydi);
+//  - bitta IP dan jami 600 ta (40 kishilik sinf uchun yetarli, lekin cheksiz spam emas).
+const playerKey = req => `${ipKeyGenerator(req.ip)}:${String(req.body?.playerName || '').trim().toUpperCase().slice(0, 30)}`;
 export const scoreLimiter = rateLimit({
   windowMs: 10 * 60 * 1000,
   max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: playerKey,
+  message: { message: "Juda ko'p natija yuborildi. Birozdan so'ng qayta urinib ko'ring." },
+});
+export const scoreIpLimiter = rateLimit({
+  windowMs: 10 * 60 * 1000,
+  max: 600,
   standardHeaders: true,
   legacyHeaders: false,
   message: { message: "Juda ko'p natija yuborildi. Birozdan so'ng qayta urinib ko'ring." },
@@ -44,7 +54,7 @@ const aiSuggestLimiter = rateLimit({
   message: { message: "AI so'rovlari limiti. Birozdan so'ng qayta urinib ko'ring." },
 });
 
-router.post('/score', scoreLimiter, submitScore);
+router.post('/score', scoreIpLimiter, scoreLimiter, submitScore);
 router.get('/leaderboard/:gameId', getLeaderboard);
 
 // O'yin kontenti (ochiq — o'quvchilar login'siz o'ynaydi)
@@ -59,11 +69,11 @@ router.put('/content-manage/:id', authMiddleware, updateContent);
 router.delete('/content-manage/:id', authMiddleware, deleteContent);
 
 // ─── Sinf rejimi ───────────────────────────────────────────────────────────
-// Sinfga kirish: kodni taxmin qilishga qarshi — bitta IP dan 10 daqiqada 30 urinish
-// (bitta sinf ko'pincha bitta maktab IP sidan kiradi, shuning uchun juda past emas)
+// Sinfga kirish: kodni taxmin qilishga qarshi (32^6 ≈ 1 mlrd variant) — bitta IP dan 10 daqiqada 150 urinish
+// (butun sinf bitta maktab IP sidan bir vaqtda kiradi, shuning uchun chegara past emas)
 const joinLimiter = rateLimit({
   windowMs: 10 * 60 * 1000,
-  max: 30,
+  max: 150,
   standardHeaders: true,
   legacyHeaders: false,
   message: { message: "Juda ko'p urinish. Birozdan so'ng qayta urinib ko'ring." },

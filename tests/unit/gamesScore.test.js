@@ -21,7 +21,7 @@ vi.mock('../../server/models/GameRecord.js', () => ({
 
 const { validateScoreSubmission, GAME_MAX_SCORES, ALLOWED_GAME_IDS } = await import('../../server/config/games.js');
 const { default: gamesRoutes, scoreLimiter } = await import('../../server/routes/gamesRoutes.js');
-const resetLimiter = () => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].forEach(ip => scoreLimiter.resetKey(ip));
+const resetLimiter = () => ['127.0.0.1', '::1', '::ffff:127.0.0.1', '::ffff:127.0.0.0/120', '::1/56'].forEach(ip => ['', 'ALI', 'VALI', 'HACKER'].forEach(n => scoreLimiter.resetKey(n ? `${ip}:${n}` : ip)));
 
 const makeApp = () => {
   const app = express();
@@ -84,10 +84,12 @@ describe('POST /api/games/score', () => {
     expect(res.status).toBe(400);
   });
 
-  it("bitta IP dan 30 tadan ko'p natija yuborilsa 429 qaytadi", async () => {
+  it("bitta o'yinchi 30 tadan ko'p natija yuborsa 429, lekin shu IP dagi sinfdoshi bloklanmaydi", async () => {
     const app = makeApp();
-    const send = () => request(app).post('/api/games/score').send({ playerName: 'Ali', gameId: 'word-blast', score: 10 });
-    for (let i = 0; i < 30; i++) expect((await send()).status).toBe(200);
-    expect((await send()).status).toBe(429);
+    const send = name => request(app).post('/api/games/score').send({ playerName: name, gameId: 'word-blast', score: 10 });
+    for (let i = 0; i < 30; i++) expect((await send('Ali')).status).toBe(200);
+    expect((await send('Ali')).status).toBe(429);
+    // Maktabda butun sinf bitta tashqi IP dan chiqadi — boshqa o'quvchi yuborishda davom etadi
+    expect((await send('Vali')).status).toBe(200);
   });
 });
