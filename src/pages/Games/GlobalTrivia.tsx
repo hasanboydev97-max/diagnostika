@@ -6,7 +6,7 @@ import MeshGradient from '../../components/ui/MeshGradient';
 import confetti from 'canvas-confetti';
 import { gameSound } from '../../utils/gameSound';
 import { fetchOpenTriviaQuestions, type TriviaQuestion } from '../../services/openTriviaService';
-import { recordGameAnswer, answerMeta } from '../../lib/gameClass';
+import { recordGameAnswer, answerMeta, defaultPlayerName } from '../../lib/gameClass';
 import GameHeader, { HeaderStat } from '../../components/games/ui/GameHeader';
 
 interface TriviaStage {
@@ -27,7 +27,7 @@ const TRIVIA_STAGES: TriviaStage[] = [
 
 export const GlobalTrivia = () => {
   const [gameState, setGameState] = useState<'stage_select' | 'loading' | 'playing' | 'stage_victory' | 'gameover'>('stage_select');
-  const [playerName, setPlayerName] = useState('');
+  const [playerName, setPlayerName] = useState(defaultPlayerName);
   const [currentStageLevel, setCurrentStageLevel] = useState<number>(1);
   const [unlockedStageLevel, setUnlockedStageLevel] = useState<number>(1);
   const [stageStars, setStageStars] = useState<Record<number, number>>({});

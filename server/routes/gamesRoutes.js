@@ -15,6 +15,7 @@ import {
   listClasses,
   updateClass,
   joinClass,
+  classDirectory,
   getStudentSession,
   submitAnswers,
   studentClassLeaderboard,
@@ -89,6 +90,7 @@ const answersLimiter = rateLimit({
 });
 
 router.post('/classes/join', joinLimiter, joinClass);
+router.get('/classes/directory', joinLimiter, classDirectory);
 router.get('/class-session', getStudentSession);
 router.post('/answers', answersLimiter, submitAnswers);
 router.get('/class-leaderboard', studentClassLeaderboard);

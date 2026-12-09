@@ -14,15 +14,21 @@ const CLASS_ID = '64b0000000000000000000c1';
 
 const db = { classes: [], answers: [], lastContentMatch: null };
 const teachers = {
-  [PREMIUM]: { plan: 'premium', role: 'teacher', planExpiresAt: null, schoolName: '' },
-  [FREE]: { plan: 'free', role: 'teacher', planExpiresAt: null, schoolName: '' },
+  [PREMIUM]: { _id: PREMIUM, name: 'Dilnoza Karimova', plan: 'premium', role: 'teacher', planExpiresAt: null, schoolName: '12-maktab' },
+  [FREE]: { _id: FREE, name: 'Bekzod Aliyev', plan: 'free', role: 'teacher', planExpiresAt: null, schoolName: '12-maktab' },
 };
 const lean = v => ({ lean: async () => v, select: () => ({ lean: async () => v }) });
 
 vi.mock('../../server/models/index.js', () => ({
   Teacher: {
     findById: id => ({ select: () => ({ lean: async () => teachers[id] || null }) }),
-    find: () => ({ select: () => ({ lean: async () => [] }) }),
+    find: q => {
+      const all = Object.values(teachers);
+      const list = q?._id ? all.filter(t => t._id === q._id)
+        : q?.$or ? all.filter(t => q.$or.some(cond => Object.entries(cond).some(([k, rx]) => rx.test(t[k] || ''))))
+        : [];
+      return { select: () => ({ lean: async () => list, limit: () => ({ lean: async () => list }) }) };
+    },
   },
 }));
 vi.mock('../../server/models/GameClass.js', () => ({
@@ -32,7 +38,14 @@ vi.mock('../../server/models/GameClass.js', () => ({
     findOne: q => lean(db.classes.find(c => (q.code ? c.code === q.code : String(c._id) === String(q._id))
       && (q.teacherId === undefined || c.teacherId === q.teacherId) && (q.isActive === undefined || c.isActive === q.isActive)) || null),
     findById: id => lean(db.classes.find(c => String(c._id) === String(id)) || null),
-    find: () => ({ sort: () => ({ lean: async () => db.classes }) }),
+    find: q => {
+      const ids = q?.teacherId?.$in;
+      const list = () => db.classes.filter(c => (!ids || ids.includes(c.teacherId)) && (q?.isActive === undefined || c.isActive === q.isActive));
+      return {
+        sort: () => ({ lean: async () => list() }),
+        select: () => ({ sort: () => ({ limit: () => ({ lean: async () => list() }) }) }),
+      };
+    },
   },
 }));
 vi.mock('../../server/models/GameAnswer.js', () => ({
@@ -97,5 +110,30 @@ describe("o'yinlar sinfi", () => {
     const join = await request(app).post('/api/games/classes/join').send({ code: 'ABCDEF', name: 'Ali' });
     await request(app).get('/api/games/content/english-words').set('X-Game-Token', join.body.token).expect(200);
     expect(db.lastContentMatch.$or).toEqual([{ visibility: 'global' }, { visibility: 'teacher', createdBy: PREMIUM }]);
+  });
+
+  it("kodsiz kirish: o'quvchi sinfni tanlaydi (classId) va ism-familiyasini yozadi", async () => {
+    db.classes.push({ _id: CLASS_ID, code: 'ABCDEF', teacherId: PREMIUM, name: '7-A', isActive: true });
+    await request(app).post('/api/games/classes/join').send({ classId: 'not-an-id', name: 'Ali' }).expect(400);
+    await request(app).post('/api/games/classes/join').send({ name: 'Ali' }).expect(400);
+    const res = await request(app).post('/api/games/classes/join').send({ classId: CLASS_ID, name: '  Ali   Valiyev ' }).expect(200);
+    expect(res.body).toMatchObject({ classId: CLASS_ID, className: '7-A', name: 'Ali Valiyev' });
+    const payload = jwt.verify(res.body.token, process.env.JWT_SECRET);
+    // Ism telefonda saqlanadi — token uzoq yashaydi (30 kun)
+    expect(payload.exp - payload.iat).toBe(30 * 24 * 3600);
+  });
+
+  it("sinflar katalogi: o'qituvchi havolasi yoki maktab nomi bo'yicha, faqat premium o'qituvchilar", async () => {
+    db.classes.push(
+      { _id: CLASS_ID, code: 'ABCDEF', teacherId: PREMIUM, name: '7-A', isActive: true },
+      { _id: '64b0000000000000000000c2', code: 'ZZZZZZ', teacherId: PREMIUM, name: '7-B', isActive: false },
+      { _id: '64b0000000000000000000c3', code: 'YYYYYY', teacherId: FREE, name: '5-A', isActive: true },
+    );
+    const byTeacher = await request(app).get(`/api/games/classes/directory?t=${PREMIUM}`).expect(200);
+    expect(byTeacher.body.classes).toEqual([{ id: CLASS_ID, name: '7-A', teacherName: 'Dilnoza Karimova', schoolName: '12-maktab' }]);
+    expect((await request(app).get(`/api/games/classes/directory?t=${FREE}`)).body.classes).toEqual([]);
+    const bySchool = await request(app).get('/api/games/classes/directory?q=12-maktab').expect(200);
+    expect(bySchool.body.classes.map(c => c.name)).toEqual(['7-A']);
+    expect((await request(app).get('/api/games/classes/directory?q=1')).body.classes).toEqual([]);
   });
 });

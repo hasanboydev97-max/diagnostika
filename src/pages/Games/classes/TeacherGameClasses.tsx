@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { ArrowLeft, Users, Plus, Copy, QrCode, BarChart3, Loader2, Trophy, Power } from 'lucide-react';
-import { getAuthHeaders, getToken } from '../../../lib/auth';
+import { ArrowLeft, Users, Plus, Copy, QrCode, BarChart3, Loader2, Trophy, Power, Link2 } from 'lucide-react';
+import { getAuthHeaders, getToken, getTeacher } from '../../../lib/auth';
 import ShareQrModal from '../../../components/ShareQrModal';
 import { GAMES } from '../../../components/games/ui/gameCatalog';
 
@@ -40,7 +40,11 @@ export default function TeacherGameClasses() {
   const [reportFor, setReportFor] = useState<string | null>(null);
   const [school, setSchool] = useState<{ school: string | null; rows: { rank: number; name: string; className: string; correct: number; accuracy: number }[] } | null>(null);
 
-  const joinUrl = (code: string) => `${window.location.origin}/games/join?code=${code}`;
+  // O'quvchi kod kiritmaydi: umumiy havolada o'qituvchining sinflari ro'yxati chiqadi, u o'zinikini tanlaydi
+  const me = getTeacher();
+  const teacherId = String(me?.id || me?._id || '');
+  const joinUrl = (classId?: string) => `${window.location.origin}/games/join?t=${teacherId}${classId ? `&class=${classId}` : ''}`;
+  const [generalQr, setGeneralQr] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -64,7 +68,7 @@ export default function TeacherGameClasses() {
     setCreating(true);
     try {
       const c = await api<GameClassRow>('/games/classes', { method: 'POST', body: JSON.stringify({ name: newName }) });
-      toast.success(`"${c.name}" yaratildi. Kod: ${c.code}`);
+      toast.success(`"${c.name}" sinfi yaratildi`);
       setNewName('');
       load();
     } catch (e: any) { toast.error(e.message); } finally { setCreating(false); }
@@ -99,6 +103,19 @@ export default function TeacherGameClasses() {
           </button>
         </form>
 
+        {classes.length > 0 && teacherId && (
+          <section className="bg-white border border-emerald-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+            <div className="flex-1 min-w-0">
+              <p className="font-semibold flex items-center gap-1.5"><Link2 className="w-4 h-4 text-emerald-600" /> O'quvchilar uchun havola</p>
+              <p className="text-xs text-zinc-500 mt-0.5">Hamma sinflaringiz uchun bitta havola. O'quvchi ochadi, sinfini tanlaydi va ism-familiyasini yozadi — kod kerak emas. Ismi telefonida saqlanadi.</p>
+            </div>
+            <div className="flex gap-2 shrink-0">
+              <button onClick={() => { navigator.clipboard.writeText(joinUrl()); toast.success('Havola nusxalandi'); }} className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold cursor-pointer hover:bg-emerald-700"><Copy className="w-3.5 h-3.5" /> Nusxalash</button>
+              <button onClick={() => setGeneralQr(true)} className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-zinc-200 text-xs font-semibold cursor-pointer"><QrCode className="w-3.5 h-3.5" /> QR</button>
+            </div>
+          </section>
+        )}
+
         {loading ? <Loader2 className="w-6 h-6 animate-spin mx-auto text-zinc-400" /> : classes.length === 0 ? (
           <p className="text-center text-sm text-zinc-500 py-8">Hali sinf yo'q. Birinchi sinfingizni yarating va kodini o'quvchilarga bering.</p>
         ) : (
@@ -110,11 +127,10 @@ export default function TeacherGameClasses() {
                     <p className="font-semibold">{c.name}</p>
                     <p className="text-xs text-zinc-500">{c.students} o'quvchi · {c.answers} javob{!c.isActive && ' · yopilgan'}</p>
                   </div>
-                  <p className="font-mono text-xl tracking-[0.2em] font-bold text-indigo-700">{c.code}</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <button onClick={() => setReportFor(c.id)} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-900 text-white text-xs font-semibold cursor-pointer"><BarChart3 className="w-3.5 h-3.5" /> Hisobot</button>
-                  <button onClick={() => { navigator.clipboard.writeText(joinUrl(c.code)); toast.success('Havola nusxalandi'); }} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-200 text-xs font-semibold cursor-pointer"><Copy className="w-3.5 h-3.5" /> Havola</button>
+                  <button onClick={() => { navigator.clipboard.writeText(joinUrl(c.id)); toast.success('Havola nusxalandi'); }} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-200 text-xs font-semibold cursor-pointer"><Copy className="w-3.5 h-3.5" /> Havola</button>
                   <button onClick={() => setQrFor(c)} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-200 text-xs font-semibold cursor-pointer"><QrCode className="w-3.5 h-3.5" /> QR</button>
                   <button onClick={() => toggle(c)} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-200 text-xs font-semibold cursor-pointer"><Power className="w-3.5 h-3.5" /> {c.isActive ? 'Yopish' : 'Ochish'}</button>
                 </div>
@@ -143,7 +159,8 @@ export default function TeacherGameClasses() {
         )}
       </main>
 
-      {qrFor && <ShareQrModal open onClose={() => setQrFor(null)} url={joinUrl(qrFor.code)} title={`${qrFor.name} — kod: ${qrFor.code}`} />}
+      {qrFor && <ShareQrModal open onClose={() => setQrFor(null)} url={joinUrl(qrFor.id)} title={`${qrFor.name} sinfi`} />}
+      {generalQr && <ShareQrModal open onClose={() => setGeneralQr(false)} url={joinUrl()} title="O'yinlarga kirish — sinfingizni tanlang" />}
     </div>
   );
 }

@@ -7,7 +7,7 @@ import confetti from 'canvas-confetti';
 import { gameSound } from '../../utils/gameSound';
 import { MATCH_DATABASE, type MatchPair } from '../../data/games/matchMaster';
 import { useGameContent } from '../../hooks/useGameContent';
-import { recordGameAnswer, answerMeta } from '../../lib/gameClass';
+import { recordGameAnswer, answerMeta, defaultPlayerName } from '../../lib/gameClass';
 import GameHeader, { HeaderStat } from '../../components/games/ui/GameHeader';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
@@ -39,7 +39,7 @@ const MatchMaster = () => {
   bankRef.current = contentItems;
   const navigate = useNavigate();
   const [gameState, setGameState] = useState<'start' | 'playing' | 'gameover'>('start');
-  const [playerName, setPlayerName] = useState('');
+  const [playerName, setPlayerName] = useState(defaultPlayerName);
   const [score, setScore] = useState(0);
   const [timeLeft, setTimeLeft] = useState(GAME_DURATION);
   const [combo, setCombo] = useState(0);

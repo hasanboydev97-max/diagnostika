@@ -8,7 +8,7 @@ import { gameSound } from '../../utils/gameSound';
 import FormattedText from '../../components/FormattedText';
 import { FORMULA_DATABASE, type FormulaItem } from '../../data/games/formulaChain';
 import { useGameContent } from '../../hooks/useGameContent';
-import { recordGameAnswer, answerMeta } from '../../lib/gameClass';
+import { recordGameAnswer, answerMeta, defaultPlayerName } from '../../lib/gameClass';
 import GameHeader, { HeaderStat } from '../../components/games/ui/GameHeader';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
@@ -31,7 +31,7 @@ const FormulaChain = () => {
   bankRef.current = contentItems;
   const navigate = useNavigate();
   const [gameState, setGameState] = useState<'start' | 'playing' | 'gameover'>('start');
-  const [playerName, setPlayerName] = useState('');
+  const [playerName, setPlayerName] = useState(defaultPlayerName);
   const [score, setScore] = useState(0);
   const [timeLeft, setTimeLeft] = useState(GAME_DURATION);
   const [lives, setLives] = useState(3);

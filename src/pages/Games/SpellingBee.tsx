@@ -9,7 +9,7 @@ import { fetchAudioSpellingWord, type AudioSpellingItem } from '../../services/d
 import { SPELLING_WORDS_LIST } from '../../data/games/spellingBee';
 import { tts } from '../../utils/textToSpeech';
 import { useGameContent } from '../../hooks/useGameContent';
-import { recordGameAnswer, answerMeta } from '../../lib/gameClass';
+import { recordGameAnswer, answerMeta, defaultPlayerName } from '../../lib/gameClass';
 import GameHeader, { HeaderStat } from '../../components/games/ui/GameHeader';
 
 
@@ -26,7 +26,7 @@ export const SpellingBee = () => {
       })
     : SPELLING_WORDS_LIST;
   const [gameState, setGameState] = useState<'stage_select' | 'loading' | 'playing' | 'stage_victory' | 'gameover'>('stage_select');
-  const [playerName, setPlayerName] = useState('');
+  const [playerName, setPlayerName] = useState(defaultPlayerName);
   const [currentStageLevel, setCurrentStageLevel] = useState<number>(1);
   const [unlockedStageLevel, setUnlockedStageLevel] = useState<number>(1);
   const [stageStars, setStageStars] = useState<Record<number, number>>({});

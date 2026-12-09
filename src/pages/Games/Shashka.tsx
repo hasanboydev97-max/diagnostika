@@ -13,6 +13,7 @@ import {
   initialBoard, legalMoves, applyMove, chooseMove, gameResult, countPieces, isQuietKingMove,
   SIZE, type Board, type Move, type Pos, type Side, type Piece,
 } from '../../games/shashka/engine';
+import { defaultPlayerName } from '../../lib/gameClass';
 
 /* ─────────────────────────────────────────────────────────────────────────────
  * Shashka — o'zbek/rus qoidalari (ketma-ket urish, uzoq yuradigan dama, majburiy urish).
@@ -39,7 +40,7 @@ interface InProgress { origin: Pos; candidates: Move[]; step: number }
 
 export default function Shashka() {
   const [phase, setPhase] = useState<Phase>('stage_select');
-  const [playerName, setPlayerName] = useState('');
+  const [playerName, setPlayerName] = useState(defaultPlayerName);
   const [level, setLevel] = useState(1);
   const [progress, setProgress] = useState<{ unlocked: number; stars: Record<number, number> }>(() => {
     try {

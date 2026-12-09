@@ -6,7 +6,7 @@ import MeshGradient from '../../components/ui/MeshGradient';
 import confetti from 'canvas-confetti';
 import { gameSound } from '../../utils/gameSound';
 import { fetchCountriesQuizData, type CountryQuizItem } from '../../services/countriesService';
-import { recordGameAnswer, answerMeta } from '../../lib/gameClass';
+import { recordGameAnswer, answerMeta, defaultPlayerName } from '../../lib/gameClass';
 import GameHeader, { HeaderStat } from '../../components/games/ui/GameHeader';
 
 interface QuizStage {
@@ -25,7 +25,7 @@ const STAGES: QuizStage[] = [
 
 export const FlagQuiz = () => {
   const [gameState, setGameState] = useState<'stage_select' | 'loading' | 'playing' | 'stage_victory' | 'gameover'>('stage_select');
-  const [playerName, setPlayerName] = useState('');
+  const [playerName, setPlayerName] = useState(defaultPlayerName);
   const [currentStageLevel, setCurrentStageLevel] = useState<number>(1);
   const [unlockedStageLevel, setUnlockedStageLevel] = useState<number>(1);
   const [stageStars, setStageStars] = useState<Record<number, number>>({});

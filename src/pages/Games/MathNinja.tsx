@@ -6,6 +6,7 @@ import MeshGradient from '../../components/ui/MeshGradient';
 import confetti from 'canvas-confetti';
 import { gameSound } from '../../utils/gameSound';
 import GameHeader, { HeaderStat } from '../../components/games/ui/GameHeader';
+import { defaultPlayerName } from '../../lib/gameClass';
 
 interface GameStage {
   level: number;
@@ -32,7 +33,7 @@ interface FloatingScore {
 
 export const MathNinja = () => {
   const [gameState, setGameState] = useState<'stage_select' | 'playing' | 'stage_victory' | 'gameover'>('stage_select');
-  const [playerName, setPlayerName] = useState('');
+  const [playerName, setPlayerName] = useState(defaultPlayerName);
   const [currentStageLevel, setCurrentStageLevel] = useState<number>(1);
   const [unlockedStageLevel, setUnlockedStageLevel] = useState<number>(1);
   const [stageStars, setStageStars] = useState<Record<number, number>>({});

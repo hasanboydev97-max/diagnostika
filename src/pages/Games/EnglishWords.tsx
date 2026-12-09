@@ -5,7 +5,7 @@ import { Trophy, Clock, X, Check, Flame, BookOpen, Heart } from 'lucide-react';
 import { toast } from 'sonner';
 import { WORD_BANK, type WordPair } from '../../data/games/englishWords';
 import { useGameContent } from '../../hooks/useGameContent';
-import { recordGameAnswer, answerMeta } from '../../lib/gameClass';
+import { recordGameAnswer, answerMeta, defaultPlayerName } from '../../lib/gameClass';
 import { gameSound } from '../../utils/gameSound';
 import GameHeader, { HeaderStat } from '../../components/games/ui/GameHeader';
 
@@ -43,7 +43,7 @@ const EnglishWords = () => {
   bankRef.current = contentItems;
   const navigate = useNavigate();
   const [gameState, setGameState] = useState<'start' | 'playing' | 'gameover'>('start');
-  const [playerName, setPlayerName] = useState('');
+  const [playerName, setPlayerName] = useState(defaultPlayerName);
   const [score, setScore] = useState(0);
   const [timeLeft, setTimeLeft] = useState(GAME_DURATION);
   const [lives, setLives] = useState(3);

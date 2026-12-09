@@ -1,57 +1,116 @@
 /**
- * O'yinlar sinf rejimi (o'quvchi tomoni): sinf kodi bilan kirish, sessiya va javoblarni yuborish.
- * O'quvchi to'liq hisob ochmaydi — server bergan qisqa muddatli imzolangan token saqlanadi.
+ * O'yinlar sinf rejimi (o'quvchi tomoni): sinfni tanlab, ism-familiya bilan kirish (kod shart emas),
+ * sessiya va javoblarni yuborish. O'quvchi hisob ochmaydi — server bergan imzolangan token saqlanadi.
+ * Sinf va ism alohida "profil" sifatida ham saqlanadi: token muddati tugasa, o'quvchi avtomatik qayta kiradi.
  */
 import { GAME_CLASS_STORAGE_KEY } from '../hooks/useGameContent';
 
 const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api') as string;
+const PROFILE_KEY = 'hb_game_student';
 
 export interface GameClassSession {
+  classId?: string;
   code: string;
   name: string;
   className: string;
   token: string;
 }
 
+/** Telefonda eslab qolinadigan o'quvchi profili (keyingi safar bitta tugma bilan kirish uchun) */
+export interface GameStudentProfile {
+  classId: string;
+  className: string;
+  name: string;
+  teacherName?: string;
+  schoolName?: string;
+}
+
+export interface DirectoryClass { id: string; name: string; teacherName: string; schoolName: string }
+
 export function getGameClassSession(): GameClassSession | null {
   try {
     const s = JSON.parse(localStorage.getItem(GAME_CLASS_STORAGE_KEY) || 'null');
-    return s?.token && s?.code && s?.name ? s : null;
+    return s?.token && s?.name ? s : null;
   } catch {
     return null;
   }
 }
 
-export function clearGameClassSession() {
-  localStorage.removeItem(GAME_CLASS_STORAGE_KEY);
+export function getStudentProfile(): GameStudentProfile | null {
+  try {
+    const p = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null');
+    return p?.classId && p?.name ? p : null;
+  } catch {
+    return null;
+  }
 }
 
-export async function joinGameClass(code: string, name: string): Promise<GameClassSession> {
+/** O'yinlardagi ism maydoni uchun: sinfga kirgan o'quvchining ismi (qayta yozmasligi uchun) */
+export function defaultPlayerName(): string {
+  return getGameClassSession()?.name || getStudentProfile()?.name || '';
+}
+
+/** Sinfdan chiqish: sessiya ham, saqlangan profil ham o'chiriladi (boshqa o'quvchi kirishi uchun) */
+export function clearGameClassSession() {
+  localStorage.removeItem(GAME_CLASS_STORAGE_KEY);
+  localStorage.removeItem(PROFILE_KEY);
+}
+
+/** O'qituvchi sinflari (havola orqali) yoki maktab/o'qituvchi nomi bo'yicha qidiruv */
+export async function fetchClassDirectory(params: { t?: string; q?: string }): Promise<DirectoryClass[]> {
+  const qs = new URLSearchParams();
+  if (params.t) qs.set('t', params.t);
+  if (params.q) qs.set('q', params.q);
+  const res = await fetch(`${API_URL}/games/classes/directory?${qs}`);
+  if (!res.ok) throw new Error("Sinflarni yuklab bo'lmadi");
+  return (await res.json()).classes || [];
+}
+
+/** Sinfga kirish: sinf tanlangan bo'lsa classId, eski havola/QR bo'lsa — kod */
+export async function joinGameClass(
+  target: { classId?: string; code?: string },
+  name: string,
+  meta: { teacherName?: string; schoolName?: string } = {},
+): Promise<GameClassSession> {
   const res = await fetch(`${API_URL}/games/classes/join`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ code: code.trim().toUpperCase(), name: name.trim() }),
+    body: JSON.stringify({ classId: target.classId, code: target.code?.trim().toUpperCase(), name: name.trim() }),
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.message || "Sinfga kirib bo'lmadi");
-  const session: GameClassSession = { code: data.code, name: data.name, className: data.className, token: data.token };
+  const session: GameClassSession = { classId: data.classId, code: data.code, name: data.name, className: data.className, token: data.token };
   localStorage.setItem(GAME_CLASS_STORAGE_KEY, JSON.stringify(session));
+  const profile: GameStudentProfile = { classId: data.classId, className: data.className, name: data.name, ...meta };
+  localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
   return session;
 }
 
-/** Sessiya hali yaroqlimi (sinf faol, token muddati tugamagan) — yaroqsiz bo'lsa tozalanadi */
+/**
+ * Sessiya yaroqlimi? Token muddati tugagan bo'lsa — saqlangan profil bilan jimgina qayta kiradi.
+ * Sinf yopilgan bo'lsa sessiya tozalanadi.
+ */
 export async function verifyGameClassSession(): Promise<GameClassSession | null> {
   const s = getGameClassSession();
-  if (!s) return null;
+  const profile = getStudentProfile();
+  if (!s && !profile) return null;
   try {
-    const res = await fetch(`${API_URL}/games/class-session`, { headers: { 'X-Game-Token': s.token } });
-    if (res.status === 401 || res.status === 403) {
-      clearGameClassSession();
-      return null;
+    if (s) {
+      const res = await fetch(`${API_URL}/games/class-session`, { headers: { 'X-Game-Token': s.token } });
+      if (res.ok) return s;
+      if (res.status !== 401 && res.status !== 403) return s; // server xatosi — sessiyani saqlab qolamiz
+      localStorage.removeItem(GAME_CLASS_STORAGE_KEY);
     }
-    return s; // tarmoq xatosida sessiyani saqlab qolamiz
+    if (profile) {
+      try {
+        return await joinGameClass({ classId: profile.classId }, profile.name, { teacherName: profile.teacherName, schoolName: profile.schoolName });
+      } catch {
+        return null; // sinf yopilgan yoki tarif tugagan — o'quvchi sinfni qayta tanlaydi
+      }
+    }
+    return null;
   } catch {
-    return s;
+    return s; // tarmoq xatosi
   }
 }
 
