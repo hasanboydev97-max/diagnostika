@@ -1,13 +1,13 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, Trophy, Clock, Heart, RefreshCw, Star, Lock, Play, Volume2, VolumeX } from 'lucide-react';
+import { Trophy, Clock, Heart, RefreshCw, Star, Lock, Play } from 'lucide-react';
 import { toast } from 'sonner';
 import MeshGradient from '../../components/ui/MeshGradient';
 import confetti from 'canvas-confetti';
 import { gameSound } from '../../utils/gameSound';
 import { fetchCountriesQuizData, type CountryQuizItem } from '../../services/countriesService';
 import { recordGameAnswer, answerMeta } from '../../lib/gameClass';
+import GameHeader, { HeaderStat } from '../../components/games/ui/GameHeader';
 
 interface QuizStage {
   level: number;
@@ -24,7 +24,6 @@ const STAGES: QuizStage[] = [
 ];
 
 export const FlagQuiz = () => {
-  const navigate = useNavigate();
   const [gameState, setGameState] = useState<'stage_select' | 'loading' | 'playing' | 'stage_victory' | 'gameover'>('stage_select');
   const [playerName, setPlayerName] = useState('');
   const [currentStageLevel, setCurrentStageLevel] = useState<number>(1);
@@ -198,30 +197,11 @@ export const FlagQuiz = () => {
       <MeshGradient />
 
       {/* Header */}
-      <header className="relative z-20 flex justify-between items-center px-4 md:px-8 py-3.5 border-b border-slate-200/80 bg-white/80 backdrop-blur-xl shadow-xs">
-        <button
-          onClick={() => navigate('/games')}
-          className="h-10 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200/90 rounded-2xl flex items-center gap-2 transition-all font-bold text-xs uppercase tracking-wider shadow-xs cursor-pointer active:scale-95"
-        >
-          <ArrowLeft className="w-4 h-4 text-slate-600" />
-          <span>PORTAL</span>
-        </button>
-
-        <div className="flex items-center gap-3">
-          <button
-            onClick={toggleSound}
-            className="w-10 h-10 bg-slate-100 hover:bg-slate-200 border border-slate-200/90 rounded-2xl flex items-center justify-center transition-all cursor-pointer shadow-xs active:scale-95"
-          >
-            {isMuted ? <VolumeX className="w-4.5 h-4.5 text-rose-500" /> : <Volume2 className="w-4.5 h-4.5 text-emerald-600" />}
-          </button>
-          {gameState === 'playing' && (
-            <div className="bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 px-4 py-2 rounded-2xl font-black text-xs uppercase tracking-wider flex items-center gap-2 shadow-sm border border-amber-300">
-              <Trophy className="w-4 h-4 fill-slate-950" />
-              <span>{score} BALL</span>
-            </div>
-          )}
-        </div>
-      </header>
+      <GameHeader gameId="flag-quiz" muted={isMuted} onToggleMute={toggleSound}>
+        {gameState === 'playing' && (
+          <HeaderStat icon={<Trophy className="h-4 w-4 fill-amber-400 text-amber-500" />}>{score} ball</HeaderStat>
+        )}
+      </GameHeader>
 
       {/* Main Area */}
       <div className="flex flex-col items-center justify-center flex-1 w-full max-w-4xl mx-auto p-4 md:p-6 relative z-10">

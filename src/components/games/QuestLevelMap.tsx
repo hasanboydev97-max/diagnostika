@@ -2,6 +2,8 @@ import { useState, useEffect, useRef, useLayoutEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Lock, Star, Play, Trophy, Sparkles, MapPin, Crown } from 'lucide-react';
+import GameIcon from './ui/GameIcon';
+import { gameMeta } from './ui/gameCatalog';
 
 interface LevelStage {
   id: number;
@@ -185,8 +187,11 @@ export const QuestLevelMap = () => {
               >
                 {isUnlocked ? (
                   <>
-                    <span className="text-xl font-black">{stage.id}</span>
-                    <span className="text-xs">{stage.iconName}</span>
+                    <span className="text-xl font-black leading-none">{stage.id}</span>
+                    {(() => {
+                      const StageIcon = gameMeta(stage.gameId)?.icon;
+                      return StageIcon ? <StageIcon className="mt-1 h-3.5 w-3.5 opacity-90" strokeWidth={2.25} aria-hidden="true" /> : null;
+                    })()}
                   </>
                 ) : (
                   <Lock className="w-6 h-6 text-slate-400" />
@@ -230,9 +235,7 @@ export const QuestLevelMap = () => {
             className="sticky bottom-4 z-30 max-w-xl mx-auto bg-white/95 backdrop-blur-2xl border-2 border-indigo-200 rounded-3xl p-5 shadow-2xl shadow-indigo-100/70 flex flex-col sm:flex-row items-center justify-between gap-4 mt-8"
           >
             <div className="flex items-center gap-4">
-              <div className="w-13 h-13 bg-gradient-to-tr from-amber-400 to-yellow-500 rounded-2xl flex items-center justify-center text-slate-950 font-black text-2xl shadow-md shadow-amber-400/20 border-2 border-white">
-                {selectedStage.iconName}
-              </div>
+              <GameIcon gameId={selectedStage.gameId} size="md" />
               <div>
                 <div className="flex items-center gap-2">
                   <span className="bg-amber-400 text-slate-950 text-[10px] font-black uppercase px-2 py-0.5 rounded-md">

@@ -1,13 +1,12 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowLeft, ExternalLink, Volume2, VolumeX, Sparkles } from 'lucide-react';
+import { ExternalLink, Sparkles } from 'lucide-react';
 import MeshGradient from '../../components/ui/MeshGradient';
 import { gameSound } from '../../utils/gameSound';
 import { fetchDailyChessPuzzle, type ChessPuzzleData } from '../../services/chessPuzzleService';
+import GameHeader from '../../components/games/ui/GameHeader';
 
 export const ChessPuzzle = () => {
-  const navigate = useNavigate();
   const [puzzleData, setPuzzleData] = useState<ChessPuzzleData | null>(null);
   const [loading, setLoading] = useState(true);
   const [isMuted, setIsMuted] = useState(gameSound.getMuted());
@@ -29,24 +28,7 @@ export const ChessPuzzle = () => {
       <MeshGradient />
 
       {/* Header */}
-      <header className="relative z-20 flex justify-between items-center px-4 md:px-8 py-3.5 border-b border-slate-200/80 bg-white/80 backdrop-blur-xl shadow-xs">
-        <button
-          onClick={() => navigate('/games')}
-          className="h-10 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200/90 rounded-2xl flex items-center gap-2 transition-all font-bold text-xs uppercase tracking-wider shadow-xs cursor-pointer active:scale-95"
-        >
-          <ArrowLeft className="w-4 h-4 text-slate-600" />
-          <span>PORTAL</span>
-        </button>
-
-        <div className="flex items-center gap-3">
-          <button
-            onClick={toggleSound}
-            className="w-10 h-10 bg-slate-100 hover:bg-slate-200 border border-slate-200/90 rounded-2xl flex items-center justify-center transition-all cursor-pointer shadow-xs active:scale-95"
-          >
-            {isMuted ? <VolumeX className="w-4.5 h-4.5 text-rose-500" /> : <Volume2 className="w-4.5 h-4.5 text-amber-600" />}
-          </button>
-        </div>
-      </header>
+      <GameHeader gameId="chess-puzzle" muted={isMuted} onToggleMute={toggleSound}></GameHeader>
 
       {/* Main Container */}
       <div className="flex flex-col items-center justify-center flex-1 w-full max-w-4xl mx-auto p-4 md:p-6 relative z-10">

@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, Trophy, Clock, Heart, Flame, Volume2, VolumeX, Search, ShieldAlert, CheckCircle2, AlertTriangle, ChevronRight } from 'lucide-react';
+import { Trophy, Clock, Heart, Flame, Search, ShieldAlert, CheckCircle2, AlertTriangle, ChevronRight } from 'lucide-react';
 import { toast } from 'sonner';
 import confetti from 'canvas-confetti';
 import { gameSound } from '../../utils/gameSound';
@@ -9,6 +9,7 @@ import FormattedText from '../../components/FormattedText';
 import { INSPECTOR_DATABASE, type InspectorTask } from '../../data/games/mistakeInspector';
 import { useGameContent } from '../../hooks/useGameContent';
 import { recordGameAnswer, answerMeta } from '../../lib/gameClass';
+import GameHeader, { HeaderStat } from '../../components/games/ui/GameHeader';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 const GAME_ID = 'mistake-inspector';
@@ -196,27 +197,11 @@ const MistakeInspector = () => {
     <div className="min-h-screen bg-slate-50/50 font-sans flex flex-col text-zinc-900 selection:bg-indigo-600 selection:text-white">
 
       {/* Header */}
-      <header className="relative z-20 flex justify-between items-center p-4 border-b border-zinc-200/80 bg-white/90 backdrop-blur-md shadow-xs">
-        <button
-          onClick={() => navigate('/games')}
-          className="w-10 h-10 bg-zinc-100 border border-zinc-200/80 text-zinc-700 rounded-xl flex items-center justify-center hover:bg-indigo-50 hover:text-indigo-600 transition-colors"
-          title="O'yinlarga qaytish"
-        >
-          <ArrowLeft className="w-5 h-5" />
-        </button>
-
+      <GameHeader gameId="mistake-inspector" muted={muted} onToggleMute={toggleSound}>
         {gameState === 'playing' && (
-          <div className="flex gap-3 items-center">
-            <button onClick={toggleSound} className="w-10 h-10 bg-white border border-zinc-200/80 text-zinc-700 rounded-xl flex items-center justify-center hover:bg-zinc-50 transition-colors shadow-xs">
-              {muted ? <VolumeX className="w-5 h-5 text-rose-500" /> : <Volume2 className="w-5 h-5 text-indigo-600" />}
-            </button>
-            <div className="bg-white border border-zinc-200/80 px-4 py-2 rounded-xl font-bold text-xs uppercase tracking-wider text-zinc-900 flex items-center gap-2 shadow-xs">
-              <Trophy className="w-4 h-4 text-amber-500 fill-amber-500" />
-              <span>{score} ball</span>
-            </div>
-          </div>
+          <HeaderStat icon={<Trophy className="h-4 w-4 fill-amber-400 text-amber-500" />}>{score} ball</HeaderStat>
         )}
-      </header>
+      </GameHeader>
 
       {/* Main Container */}
       <main className="flex flex-col items-center justify-center flex-1 w-full max-w-4xl mx-auto p-4 md:p-6 relative z-10">

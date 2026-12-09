@@ -5,6 +5,7 @@ import {
   ArrowLeft, Plus, Pencil, Trash2, Upload, Download, Sparkles, Search, Loader2, X, Check, Database,
 } from 'lucide-react';
 import { getAuthHeaders, getToken } from '../../../lib/auth';
+import GameIcon from '../../../components/games/ui/GameIcon';
 import {
   GAME_CONTENT_DEFS, findGameDef, META_IMPORT_COLUMNS, rowToItem,
   type GameContentDef, type FieldDef,
@@ -157,7 +158,7 @@ export default function ContentEditor() {
               onClick={() => { setGameId(g.id); setPanel('none'); }}
               className={`shrink-0 px-3 py-2 rounded-xl text-xs font-semibold border cursor-pointer ${g.id === gameId ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-white border-zinc-200 hover:border-zinc-400'}`}
             >
-              {g.emoji} {g.title}
+              <span className="inline-flex items-center gap-2"><GameIcon gameId={g.id} size="xs" />{g.title}</span>
             </button>
           ))}
         </div>
@@ -185,7 +186,7 @@ export default function ContentEditor() {
         {/* Ro'yxat */}
         <div className="bg-white border border-zinc-200 rounded-2xl overflow-hidden">
           <div className="px-4 py-3 border-b border-zinc-100 flex items-center justify-between text-xs text-zinc-500">
-            <span>{def.emoji} {def.title}: <b className="text-zinc-900">{total}</b> ta element</span>
+            <span className="inline-flex items-center gap-2"><GameIcon gameId={def.id} size="xs" />{def.title}: <b className="text-zinc-900">{total}</b> ta element</span>
             {loading && <Loader2 className="w-4 h-4 animate-spin" />}
           </div>
           {rows.length === 0 && !loading ? (
@@ -273,7 +274,7 @@ function ItemForm({ def, draft, onClose, onSaved }: { def: GameContentDef; draft
     <div className="fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={onClose}>
       <div className="bg-white w-full sm:max-w-lg max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl p-5 sm:p-6" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-base font-semibold">{def.emoji} {draft.id ? 'Tahrirlash' : "Yangi qo'shish"} — {def.title}</h2>
+          <h2 className="text-base font-semibold flex items-center gap-2"><GameIcon gameId={def.id} size="sm" />{draft.id ? 'Tahrirlash' : "Yangi qo'shish"} — {def.title}</h2>
           <button onClick={onClose} className="p-2 rounded-full hover:bg-zinc-100 cursor-pointer" aria-label="Yopish"><X className="w-4 h-4" /></button>
         </div>
 

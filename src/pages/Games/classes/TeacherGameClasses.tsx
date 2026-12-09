@@ -4,12 +4,11 @@ import { toast } from 'sonner';
 import { ArrowLeft, Users, Plus, Copy, QrCode, BarChart3, Loader2, Trophy, Power } from 'lucide-react';
 import { getAuthHeaders, getToken } from '../../../lib/auth';
 import ShareQrModal from '../../../components/ShareQrModal';
-import { GAME_CONTENT_DEFS } from '../content/gameContentConfig';
+import { GAMES } from '../../../components/games/ui/gameCatalog';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 const GAME_TITLE: Record<string, string> = {
-  ...Object.fromEntries(GAME_CONTENT_DEFS.map(g => [g.id, `${g.emoji} ${g.title}`])),
-  'math-ninja': '🥷 Math Ninja',
+  ...Object.fromEntries(GAMES.map(g => [g.id, g.title])),
 };
 
 interface GameClassRow { id: string; code: string; name: string; isActive: boolean; students: number; answers: number; lastAt: string | null }
