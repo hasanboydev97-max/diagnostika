@@ -1,589 +1,467 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Trophy, RefreshCw, Star, Lock, Play, Crown } from 'lucide-react';
+import {
+  Trophy, Star, Lock, Play, Crown, HeartCrack, Handshake, Lightbulb, Swords, RotateCcw, Bot, User,
+} from 'lucide-react';
+import confetti from 'canvas-confetti';
 import { toast } from 'sonner';
 import MeshGradient from '../../components/ui/MeshGradient';
-import confetti from 'canvas-confetti';
-import { gameSound } from '../../utils/gameSound';
 import GameHeader, { HeaderStat } from '../../components/games/ui/GameHeader';
+import GameIcon from '../../components/games/ui/GameIcon';
+import { gameSound } from '../../utils/gameSound';
+import {
+  initialBoard, legalMoves, applyMove, chooseMove, gameResult, countPieces, isQuietKingMove,
+  SIZE, type Board, type Move, type Pos, type Side, type Piece,
+} from '../../games/shashka/engine';
 
-const BOARD_SIZE = 8;
+/* ─────────────────────────────────────────────────────────────────────────────
+ * Shashka — o'zbek/rus qoidalari (ketma-ket urish, uzoq yuradigan dama, majburiy urish).
+ * Qoidalar va sun'iy intellekt: src/games/shashka/engine.ts
+ * ──────────────────────────────────────────────────────────────────────────── */
 
-export type PieceType = 'empty' | 'player' | 'player_king' | 'ai' | 'ai_king';
-
-export interface Position {
-  r: number;
-  c: number;
-}
-
-export interface Move {
-  from: Position;
-  to: Position;
-  captured?: Position;
-}
-
-interface ShashkaStage {
-  level: number;
-  name: string;
-  description: string;
-}
-
-const SHASHKA_STAGES: ShashkaStage[] = [
-  { level: 1, name: "1-Bosqich: Boshlang'ich Shashkachi", description: "Shashka asoslari va oson raqib" },
-  { level: 2, name: "2-Bosqich: Epchil Raqib", description: "Taktik hujumlarni qaytaring" },
-  { level: 3, name: "3-Bosqich: Taktik Master", description: "Dama chiqarish va pozitsiyani egallash" },
-  { level: 4, name: "4-Bosqich: Professional Shashkachi", description: "Qiyin vaziyatlardan chiqish san'ati" },
-  { level: 5, name: "5-Bosqich: SHASHKA GRANDMASTER 👑", description: "Mukammal sun'iy intellektga qarshi jang" }
+const STAGES = [
+  { level: 1, name: "Boshlang'ich", description: "Raqib ba'zan xato qiladi — qoidalarni o'rganing" },
+  { level: 2, name: 'Havaskor', description: "Bir yurish oldinni ko'radi" },
+  { level: 3, name: 'Taktik', description: "To'rt yurish oldinni hisoblaydi" },
+  { level: 4, name: 'Usta', description: 'Chuqur hisob, xato qilmaydi' },
+  { level: 5, name: 'Grossmeyster', description: "Eng kuchli raqib — har bir yurishni puxta o'ylaydi" },
 ];
+const STORAGE = 'hb_shashka_stages';
+const HOP_MS = 240;
+const FILES = 'abcdefgh';
+const sq = (p: Pos) => `${FILES[p.c]}${SIZE - p.r}`;
+const same = (a: Pos | null | undefined, b: Pos | null | undefined) => !!a && !!b && a.r === b.r && a.c === b.c;
 
-export const Shashka = () => {
-  const [gameState, setGameState] = useState<'stage_select' | 'playing' | 'stage_victory' | 'gameover'>('stage_select');
+type Phase = 'stage_select' | 'playing' | 'victory' | 'defeat' | 'draw';
+
+/** Yurish jarayoni (o'yinchi zanjirni bosqichma-bosqich bosadi yoki AI sakrashlari animatsiyasi) */
+interface InProgress { origin: Pos; candidates: Move[]; step: number }
+
+export default function Shashka() {
+  const [phase, setPhase] = useState<Phase>('stage_select');
   const [playerName, setPlayerName] = useState('');
-  const [currentStageLevel, setCurrentStageLevel] = useState<number>(1);
-  const [unlockedStageLevel, setUnlockedStageLevel] = useState<number>(1);
-  const [stageStars, setStageStars] = useState<Record<number, number>>({});
-
-  // 8x8 Board matrix
-  const [board, setBoard] = useState<PieceType[][]>([]);
-  const [selectedPos, setSelectedPos] = useState<Position | null>(null);
-  const [validMoves, setValidMoves] = useState<Move[]>([]);
-  const [lastMove, setLastMove] = useState<Move | null>(null);
-  const [turn, setTurn] = useState<'player' | 'ai'>('player');
-  const [playerCapturedCount, setPlayerCapturedCount] = useState(0);
-  const [aiCapturedCount, setAiCapturedCount] = useState(0);
-  const [mascotQuote, setMascotQuote] = useState("Oq donalar sizniki! Birinchi yurishni boshlang! ♟️");
+  const [level, setLevel] = useState(1);
+  const [progress, setProgress] = useState<{ unlocked: number; stars: Record<number, number> }>(() => {
+    try {
+      const s = JSON.parse(localStorage.getItem(STORAGE) || 'null');
+      return { unlocked: s?.unlockedStageLevel || 1, stars: s?.stageStars || {} };
+    } catch {
+      return { unlocked: 1, stars: {} };
+    }
+  });
   const [isMuted, setIsMuted] = useState(gameSound.getMuted());
 
-  const isAiThinkingRef = useRef(false);
+  const [board, setBoard] = useState<Board>(initialBoard);
+  const [turn, setTurn] = useState<Side>('w');
+  const [quietPlies, setQuietPlies] = useState(0);
+  const [selection, setSelection] = useState<InProgress | null>(null);
+  const [aiHop, setAiHop] = useState<InProgress | null>(null);
+  const [lastMove, setLastMove] = useState<Move | null>(null);
+  const [hint, setHint] = useState<Move | null>(null);
+  const [hintsLeft, setHintsLeft] = useState(3);
+  const [message, setMessage] = useState("Oq donalar sizniki. Birinchi yurish — sizdan.");
+  const [earnedStars, setEarnedStars] = useState(0);
+  const thinking = turn === 'b' && phase === 'playing';
+  const gameIdRef = useRef(0);
 
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem('hb_shashka_stages');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        setUnlockedStageLevel(parsed.unlockedStageLevel || 1);
-        setStageStars(parsed.stageStars || {});
-      }
-    } catch (_) {}
-  }, []);
+  const playerMoves = useMemo(() => (turn === 'w' && phase === 'playing' ? legalMoves(board, 'w') : []), [board, turn, phase]);
+  const mustCapture = playerMoves.length > 0 && playerMoves[0].captured.length > 0;
+  const movablePieces = useMemo(() => new Set(playerMoves.map(m => `${m.from.r},${m.from.c}`)), [playerMoves]);
+  const counts = useMemo(() => countPieces(board), [board]);
 
-  const toggleSound = () => setIsMuted(gameSound.toggleMute());
+  // ─── Ko'rinadigan taxta: yurish jarayonida dona joriy katakda, urilganlar "arvoh" ───
+  const active = selection || aiHop;
+  const { display, ghosts } = useMemo(() => {
+    if (!active || active.step === 0) return { display: board, ghosts: new Set<string>() };
+    const m = active.candidates[0];
+    const d = board.map(row => row.slice());
+    const piece = d[active.origin.r][active.origin.c];
+    const at = m.path[active.step - 1];
+    d[active.origin.r][active.origin.c] = null;
+    d[at.r][at.c] = piece;
+    return { display: d, ghosts: new Set(m.captured.slice(0, active.step).map(p => `${p.r},${p.c}`)) };
+  }, [board, active]);
 
-  // Initialize standard checkers board
-  const initBoard = useCallback(() => {
-    const newBoard: PieceType[][] = Array(BOARD_SIZE).fill(null).map(() => Array(BOARD_SIZE).fill('empty'));
-    
-    // AI pieces on top 3 rows (dark squares only)
-    for (let r = 0; r < 3; r++) {
-      for (let c = 0; c < BOARD_SIZE; c++) {
-        if ((r + c) % 2 === 1) {
-          newBoard[r][c] = 'ai';
-        }
-      }
-    }
+  const pieces = useMemo(() => {
+    const list: { piece: Piece; r: number; c: number }[] = [];
+    display.forEach((row, r) => row.forEach((p, c) => { if (p) list.push({ piece: p, r, c }); }));
+    return list;
+  }, [display]);
 
-    // Player pieces on bottom 3 rows (dark squares only)
-    for (let r = 5; r < 8; r++) {
-      for (let c = 0; c < BOARD_SIZE; c++) {
-        if ((r + c) % 2 === 1) {
-          newBoard[r][c] = 'player';
-        }
-      }
-    }
-
-    setBoard(newBoard);
-    setSelectedPos(null);
-    setValidMoves([]);
-    setLastMove(null);
-    setTurn('player');
-    setPlayerCapturedCount(0);
-    setAiCapturedCount(0);
-    isAiThinkingRef.current = false;
-  }, []);
-
-  // Calculate available moves for a given position
-  const getMovesForPiece = useCallback((b: PieceType[][], r: number, c: number): Move[] => {
-    const piece = b[r][c];
-    if (piece === 'empty') return [];
-
-    const isPlayer = piece === 'player' || piece === 'player_king';
-    const isKing = piece === 'player_king' || piece === 'ai_king';
-    const moves: Move[] = [];
-    const captures: Move[] = [];
-
-    // Direction vectors: forward for player is (-1), forward for AI is (+1)
-    const dirs: [number, number][] = [];
-    if (isKing) {
-      dirs.push([-1, -1], [-1, 1], [1, -1], [1, 1]);
-    } else if (isPlayer) {
-      dirs.push([-1, -1], [-1, 1]);
-    } else {
-      dirs.push([1, -1], [1, 1]);
-    }
-
-    const captureDirs: [number, number][] = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
-
-    // 1. Check Captures
-    for (const [dr, dc] of captureDirs) {
-      const midR = r + dr;
-      const midC = c + dc;
-      const destR = r + dr * 2;
-      const destC = c + dc * 2;
-
-      if (destR >= 0 && destR < BOARD_SIZE && destC >= 0 && destC < BOARD_SIZE) {
-        const midPiece = b[midR][midC];
-        const destPiece = b[destR][destC];
-
-        if (destPiece === 'empty') {
-          const isEnemy = isPlayer
-            ? (midPiece === 'ai' || midPiece === 'ai_king')
-            : (midPiece === 'player' || midPiece === 'player_king');
-
-          if (isEnemy) {
-            captures.push({
-              from: { r, c },
-              to: { r: destR, c: destC },
-              captured: { r: midR, c: midC }
-            });
-          }
-        }
-      }
-    }
-
-    if (captures.length > 0) {
-      return captures;
-    }
-
-    // 2. Regular step moves
-    for (const [dr, dc] of dirs) {
-      const destR = r + dr;
-      const destC = c + dc;
-
-      if (destR >= 0 && destR < BOARD_SIZE && destC >= 0 && destC < BOARD_SIZE) {
-        if (b[destR][destC] === 'empty') {
-          moves.push({
-            from: { r, c },
-            to: { r: destR, c: destC }
-          });
-        }
-      }
-    }
-
-    return moves;
-  }, []);
-
-  // Get all valid moves for current side
-  const getAllMoves = useCallback((b: PieceType[][], side: 'player' | 'ai'): Move[] => {
-    let allMoves: Move[] = [];
-    let captureMoves: Move[] = [];
-
-    for (let r = 0; r < BOARD_SIZE; r++) {
-      for (let c = 0; c < BOARD_SIZE; c++) {
-        const piece = b[r][c];
-        const matchSide = side === 'player' ? (piece === 'player' || piece === 'player_king') : (piece === 'ai' || piece === 'ai_king');
-        if (matchSide) {
-          const moves = getMovesForPiece(b, r, c);
-          for (const m of moves) {
-            if (m.captured) {
-              captureMoves.push(m);
-            } else {
-              allMoves.push(m);
-            }
-          }
-        }
-      }
-    }
-
-    return captureMoves.length > 0 ? captureMoves : allMoves;
-  }, [getMovesForPiece]);
-
-  // Execute a move on the board
-  const executeMove = useCallback((b: PieceType[][], move: Move) => {
-    const newBoard = b.map(row => [...row]);
-    const { from, to, captured } = move;
-    let piece = newBoard[from.r][from.c];
-
-    newBoard[from.r][from.c] = 'empty';
-
-    // Check promotion to King (Dama)
-    if (piece === 'player' && to.r === 0) {
-      piece = 'player_king';
+  // ─── Yurishni yakunlash va natijani tekshirish ───
+  const finishGame = useCallback((result: 'w' | 'b' | 'draw', finalBoard: Board) => {
+    if (result === 'w') {
+      const left = countPieces(finalBoard).w;
+      const stars = left >= 8 ? 3 : left >= 5 ? 2 : 1;
+      setEarnedStars(stars);
+      setProgress(prev => {
+        const next = {
+          unlocked: Math.max(prev.unlocked, Math.min(STAGES.length, level + 1)),
+          stars: { ...prev.stars, [level]: Math.max(prev.stars[level] || 0, stars) },
+        };
+        try { localStorage.setItem(STORAGE, JSON.stringify({ unlockedStageLevel: next.unlocked, stageStars: next.stars })); } catch { /* yopiq */ }
+        return next;
+      });
       gameSound.playVictory();
-      setMascotQuote("OFARIN! DAMA CHIQARILDINGIZ! 👑");
-    } else if (piece === 'ai' && to.r === BOARD_SIZE - 1) {
-      piece = 'ai_king';
-    }
-
-    newBoard[to.r][to.c] = piece;
-
-    if (captured) {
-      newBoard[captured.r][captured.c] = 'empty';
-      gameSound.playCorrect();
+      confetti({ particleCount: 140, spread: 90, origin: { y: 0.55 } });
+      setPhase('victory');
+    } else if (result === 'b') {
+      gameSound.playGameOver();
+      setPhase('defeat');
     } else {
-      gameSound.playMove();
+      gameSound.playStart();
+      setPhase('draw');
     }
+  }, [level]);
 
-    setLastMove(move);
-    return newBoard;
-  }, []);
+  const commitMove = useCallback((m: Move, side: Side) => {
+    const before = board;
+    const after = applyMove(before, m);
+    const quiet = isQuietKingMove(before, m) ? quietPlies + 1 : 0;
+    setBoard(after);
+    setLastMove(m);
+    setSelection(null);
+    setAiHop(null);
+    setHint(null);
+    setQuietPlies(quiet);
 
-  const handleStageVictory = useCallback(() => {
-    gameSound.playVictory();
-    confetti({ particleCount: 140, spread: 90, origin: { y: 0.5 } });
+    const promoted = m.promotes && !before[m.from.r][m.from.c]?.king;
+    if (promoted) gameSound.playCombo(4);
 
-    const earnedStars = 3;
-    const nextUnlocked = Math.max(unlockedStageLevel, Math.min(5, currentStageLevel + 1));
-    const newStageStars = { ...stageStars, [currentStageLevel]: Math.max(stageStars[currentStageLevel] || 0, earnedStars) };
+    const next: Side = side === 'w' ? 'b' : 'w';
+    const result = gameResult(after, next, quiet);
+    if (result) { finishGame(result, after); return; }
 
-    setUnlockedStageLevel(nextUnlocked);
-    setStageStars(newStageStars);
+    if (side === 'w') {
+      setMessage(promoted ? "Dama! Endi u diagonal bo'ylab uzoqqa yuradi." : m.captured.length > 1
+        ? `Ajoyib! Bir yurishda ${m.captured.length} ta dona urildi.` : 'Raqib o\'ylamoqda…');
+    } else {
+      const playerNext = legalMoves(after, 'w');
+      setMessage(m.captured.length
+        ? `Raqib ${m.captured.length} ta donangizni urdi. Diqqatli bo'ling!`
+        : playerNext[0]?.captured.length ? 'Urish majburiy — belgilangan donalardan biri bilan uring.' : 'Sizning navbatingiz.');
+    }
+    setTurn(next);
+  }, [board, quietPlies, finishGame]);
 
-    try {
-      localStorage.setItem('hb_shashka_stages', JSON.stringify({
-        unlockedStageLevel: nextUnlocked,
-        stageStars: newStageStars
-      }));
-    } catch (_) {}
+  // ─── Raqib (AI) yurishi: hisoblash, keyin sakrashlarni birma-bir ko'rsatish ───
+  useEffect(() => {
+    if (turn !== 'b' || phase !== 'playing') return;
+    const gid = gameIdRef.current;
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      const m = chooseMove(board, 'b', level);
+      if (cancelled || gid !== gameIdRef.current) return;
+      if (!m) { finishGame('w', board); return; }
+      for (let i = 1; i <= m.path.length; i++) {
+        if (cancelled || gid !== gameIdRef.current) return;
+        setAiHop({ origin: m.from, candidates: [m], step: i });
+        if (m.captured.length) gameSound.playCorrect(); else gameSound.playMove();
+        await new Promise(r => setTimeout(r, HOP_MS));
+      }
+      if (!cancelled && gid === gameIdRef.current) commitMove(m, 'b');
+    }, 380);
+    return () => { cancelled = true; clearTimeout(timer); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [turn, phase]);
 
-    setGameState('stage_victory');
-  }, [currentStageLevel, unlockedStageLevel, stageStars]);
+  // ─── O'yinchi bosishi ───
+  const onSquare = (r: number, c: number) => {
+    if (phase !== 'playing' || turn !== 'w' || aiHop) return;
+    const pos = { r, c };
 
-  const handleGameover = useCallback(() => {
-    gameSound.playGameOver();
-    setGameState('gameover');
-  }, []);
-
-  // Snappy AI Move engine (280ms response time)
-  const performAiMove = useCallback((currentB: PieceType[][]) => {
-    if (isAiThinkingRef.current) return;
-    isAiThinkingRef.current = true;
-
-    setTimeout(() => {
-      const aiMoves = getAllMoves(currentB, 'ai');
-
-      if (aiMoves.length === 0) {
-        isAiThinkingRef.current = false;
-        handleStageVictory();
+    // Zanjir davomida: keyingi tushish katagi
+    if (selection) {
+      const next = selection.candidates.filter(m => same(m.path[selection.step], pos));
+      if (next.length) {
+        const step = selection.step + 1;
+        if (next[0].captured.length) gameSound.playCorrect(); else gameSound.playMove();
+        const done = next.find(m => m.path.length === step);
+        if (done && next.every(m => m.path.length === step)) { commitMove(done, 'w'); return; }
+        setSelection({ origin: selection.origin, candidates: next, step });
+        setMessage('Urishni davom ettiring — keyingi katakni tanlang.');
         return;
       }
-
-      let chosenMove = aiMoves[0];
-      const captureMoves = aiMoves.filter(m => m.captured);
-
-      if (captureMoves.length > 0) {
-        chosenMove = captureMoves[Math.floor(Math.random() * captureMoves.length)];
-      } else {
-        const scoredMoves = aiMoves.map(m => {
-          let score = 0;
-          if (m.to.r === BOARD_SIZE - 1) score += 50;
-          if (m.to.c >= 2 && m.to.c <= 5) score += 10;
-          return { move: m, score };
-        });
-
-        scoredMoves.sort((a, b) => b.score - a.score);
-        chosenMove = scoredMoves[0].move;
-      }
-
-      const nextBoard = executeMove(currentB, chosenMove);
-      if (chosenMove.captured) {
-        setAiCapturedCount(prev => prev + 1);
-      }
-
-      setBoard(nextBoard);
-      setTurn('player');
-      setSelectedPos(null);
-      setValidMoves([]);
-      isAiThinkingRef.current = false;
-
-      // Update mascot quote after AI move
-      if (chosenMove.captured) {
-        setMascotQuote("Raqib donangizni urib oldi! Diqqatli bo'ling!");
-      } else {
-        setMascotQuote("Sizning navbatingiz! Oq donalardan birini tanlang ♟️");
-      }
-
-      // Check if Player has any moves left
-      const playerMoves = getAllMoves(nextBoard, 'player');
-      if (playerMoves.length === 0) {
-        handleGameover();
-      }
-    }, 280);
-  }, [getAllMoves, executeMove, handleStageVictory, handleGameover]);
-
-  const startStage = (lvl: number) => {
-    if (!playerName.trim()) {
-      toast.error('Ismingizni kiriting!');
-      return;
+      // Zanjir boshlangan bo'lsa — boshqa donani tanlab bo'lmaydi
+      if (selection.step > 0) { setMessage('Urish zanjiri tugamagan — davom ettiring.'); return; }
     }
-    setCurrentStageLevel(lvl);
-    initBoard();
-    setGameState('playing');
-    setMascotQuote("Oq donalar sizniki! Qani, g'alabali yurishni boshlang! ♟️");
-  };
-
-  // Player clicks a square on the board
-  const handleSquareClick = (r: number, c: number) => {
-    if (turn !== 'player' || isAiThinkingRef.current || gameState !== 'playing') return;
 
     const piece = board[r][c];
-    const isPlayerPiece = piece === 'player' || piece === 'player_king';
-
-    // If clicking on one of the highlighted target move squares
-    const matchedMove = validMoves.find(m => m.to.r === r && m.to.c === c);
-    if (matchedMove) {
-      const nextBoard = executeMove(board, matchedMove);
-      if (matchedMove.captured) {
-        setPlayerCapturedCount(prev => prev + 1);
-      }
-
-      setBoard(nextBoard);
-      setSelectedPos(null);
-      setValidMoves([]);
-      setTurn('ai');
-      setMascotQuote("Ajoyib yurish! Raqib javob qaytarmoqda... ⏳");
-
-      // Check if AI has any pieces left
-      const aiPiecesCount = nextBoard.flat().filter(p => p === 'ai' || p === 'ai_king').length;
-      if (aiPiecesCount === 0) {
-        handleStageVictory();
+    if (piece?.side === 'w') {
+      const own = playerMoves.filter(m => same(m.from, pos));
+      if (!own.length) {
+        setSelection(null);
+        setMessage(mustCapture ? 'Urish majburiy — urish mumkin bo\'lgan donalar belgilangan.' : "Bu donaning yo'li to'silgan.");
+        gameSound.playKey();
         return;
       }
-
-      performAiMove(nextBoard);
+      gameSound.playKey();
+      setSelection({ origin: pos, candidates: own, step: 0 });
+      setHint(null);
+      setMessage(own[0].captured.length ? 'Urish uchun yashil halqali katakni tanlang.' : 'Qayerga yurasiz? Nuqtali katakni tanlang.');
       return;
     }
-
-    // If clicking own player piece, highlight its valid moves
-    if (isPlayerPiece) {
-      const moves = getMovesForPiece(board, r, c);
-      setSelectedPos({ r, c });
-      setValidMoves(moves);
-      if (moves.length > 0) {
-        setMascotQuote("Yashil nuqtaga bosib, donani suring! ✨");
-      } else {
-        setMascotQuote("Bu donaning yurish yo'li to'silgan. Boshqasini tanlang!");
-      }
-    } else {
-      setSelectedPos(null);
-      setValidMoves([]);
-    }
+    setSelection(null);
   };
 
-  return (
-    <div className="min-h-screen text-slate-800 flex flex-col font-sans selection:bg-amber-500 selection:text-white relative overflow-hidden bg-gradient-to-br from-[#FFFDF9] via-[#F8FAFC] to-[#EFF6FF]">
-      <MeshGradient />
+  const startStage = (lvl: number) => {
+    if (!playerName.trim()) { toast.error('Ismingizni kiriting'); return; }
+    gameIdRef.current++;
+    setLevel(lvl);
+    setBoard(initialBoard());
+    setTurn('w');
+    setQuietPlies(0);
+    setSelection(null);
+    setAiHop(null);
+    setLastMove(null);
+    setHint(null);
+    setHintsLeft(3);
+    setMessage("Oq donalar sizniki. Birinchi yurish — sizdan.");
+    gameSound.playStart();
+    setPhase('playing');
+  };
 
-      {/* Header */}
-      <GameHeader gameId="shashka" muted={isMuted} onToggleMute={toggleSound}>
-        {gameState === 'playing' && (
-          <HeaderStat icon={<Trophy className="h-4 w-4 fill-amber-400 text-amber-500" />}>{playerCapturedCount * 20} ball</HeaderStat>
+  const askHint = () => {
+    if (!hintsLeft || turn !== 'w' || selection?.step) return;
+    const m = chooseMove(board, 'w', 4, () => 0.5);
+    if (!m) return;
+    setHint(m);
+    setHintsLeft(h => h - 1);
+    setSelection(null);
+    setMessage(`Maslahat: ${sq(m.from)} → ${m.path.map(sq).join(' → ')}`);
+  };
+
+  // Tanlangan dona uchun keyingi katak(lar)
+  const targets = useMemo(() => {
+    if (!selection) return new Map<string, boolean>();
+    const map = new Map<string, boolean>();
+    for (const m of selection.candidates) {
+      const p = m.path[selection.step];
+      if (p) map.set(`${p.r},${p.c}`, m.captured.length > 0);
+    }
+    return map;
+  }, [selection]);
+
+  const pct = (n: number) => `${(n / SIZE) * 100}%`;
+
+  return (
+    <div className="relative flex min-h-screen flex-col overflow-hidden bg-gradient-to-br from-[#FFFDF9] via-[#F8FAFC] to-[#EFF6FF] font-sans text-slate-800">
+      <MeshGradient />
+      <GameHeader gameId="shashka" muted={isMuted} onToggleMute={() => setIsMuted(gameSound.toggleMute())}>
+        {phase === 'playing' && (
+          <HeaderStat icon={<Trophy className="h-4 w-4 fill-amber-400 text-amber-500" />}>{(12 - counts.b) * 20} ball</HeaderStat>
         )}
       </GameHeader>
 
-      {/* Main Area */}
-      <div className="flex flex-col items-center justify-center flex-1 w-full max-w-4xl mx-auto p-4 md:p-6 relative z-10">
+      <main className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center p-4 md:p-6">
         <AnimatePresence mode="wait">
-          {/* Stage Select Screen */}
-          {gameState === 'stage_select' && (
-            <motion.div key="stage_select"
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 1.04 }}
-              className="w-full max-w-2xl bg-white/95 backdrop-blur-2xl border-2 border-amber-100/90 rounded-3xl p-6 md:p-10 shadow-2xl shadow-amber-100/60 font-sans"
-            >
-              <div className="text-center mb-8">
-                <div className="w-20 h-20 bg-gradient-to-tr from-amber-400 to-yellow-500 rounded-3xl flex items-center justify-center mx-auto mb-3.5 shadow-lg shadow-amber-400/25 text-4xl border-2 border-white">
-                  ♟️
-                </div>
-                <h1 className="text-2xl md:text-3xl font-black tracking-tight text-slate-900 mb-1.5">Shashka</h1>
-                <p className="text-xs text-slate-500 font-medium max-w-md mx-auto">Sun'iy intellektga qarshi jonli shashka o'ynang, damalar chiqaring va g'alaba qozoning!</p>
+          {/* ─── Bosqich tanlash ─── */}
+          {phase === 'stage_select' && (
+            <motion.section key="select" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}
+              className="w-full max-w-2xl rounded-3xl border border-slate-200/80 bg-white/90 p-6 shadow-[0_24px_60px_-30px_rgba(15,23,42,0.35)] backdrop-blur-xl md:p-10">
+              <div className="mb-8 text-center">
+                <GameIcon gameId="shashka" size="xl" className="mx-auto mb-4" />
+                <h1 className="text-2xl font-semibold tracking-tight text-slate-900 md:text-3xl">Shashka</h1>
+                <p className="mx-auto mt-1.5 max-w-md text-sm text-slate-500">
+                  O'zbek shashkasi qoidalari: urish majburiy, ketma-ket urish, dama diagonal bo'ylab uzoqqa yuradi.
+                </p>
               </div>
 
-              <div className="mb-8 max-w-md mx-auto">
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">O'quvchi Ismi:</label>
-                <input
-                  type="text"
-                  value={playerName}
-                  onChange={e => setPlayerName(e.target.value)}
-                  placeholder="Ismingizni kiriting..."
-                  className="w-full bg-slate-50 border-2 border-slate-200 rounded-2xl px-5 py-3.5 text-sm font-bold text-slate-900 outline-none placeholder:text-slate-400 focus:border-amber-500 focus:bg-white focus:ring-4 focus:ring-amber-100 transition-all shadow-inner"
-                />
-              </div>
+              <label className="mx-auto mb-8 block max-w-md">
+                <span className="mb-1.5 block text-xs font-semibold text-slate-600">Ismingiz</span>
+                <input value={playerName} onChange={e => setPlayerName(e.target.value)} maxLength={30} placeholder="Ism va familiya"
+                  className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium outline-none transition focus:border-orange-400 focus:bg-white focus:ring-4 focus:ring-orange-100" />
+              </label>
 
-              <div className="space-y-3.5 mb-6">
-                {SHASHKA_STAGES.map((stage) => {
-                  const isUnlocked = stage.level <= unlockedStageLevel;
-                  const stars = stageStars[stage.level] || 0;
-
+              <ol className="space-y-2.5">
+                {STAGES.map(st => {
+                  const open = st.level <= progress.unlocked;
+                  const stars = progress.stars[st.level] || 0;
                   return (
-                    <div key={stage.level} className={`p-4.5 rounded-2xl border-2 transition-all flex items-center justify-between gap-4 ${isUnlocked ? 'bg-gradient-to-r from-amber-50/60 to-orange-50/60 border-amber-200/90 shadow-sm hover:shadow-md hover:border-amber-300' : 'bg-slate-50/80 border-slate-200/80 opacity-60'}`}>
-                      <div className="flex items-center gap-3.5">
-                        <div className={`w-12 h-12 rounded-2xl flex items-center justify-center font-black text-lg ${isUnlocked ? 'bg-gradient-to-tr from-amber-400 to-yellow-500 text-slate-950 shadow-md shadow-amber-400/25' : 'bg-slate-200 text-slate-400'}`}>
-                          {isUnlocked ? stage.level : <Lock className="w-5 h-5" />}
-                        </div>
-                        <div>
-                          <h3 className="font-extrabold text-sm text-slate-900">{stage.name}</h3>
-                          <p className="text-xs text-slate-500 mt-0.5">{stage.description}</p>
-                        </div>
+                    <li key={st.level} className={`flex items-center gap-4 rounded-2xl border p-3.5 transition ${open ? 'border-slate-200 bg-white hover:border-orange-200 hover:shadow-sm' : 'border-slate-100 bg-slate-50/70 opacity-60'}`}>
+                      <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-sm font-semibold ${open ? 'bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-sm' : 'bg-slate-200 text-slate-400'}`}>
+                        {open ? st.level : <Lock className="h-4 w-4" />}
                       </div>
-
-                      <div className="flex items-center gap-3">
-                        {isUnlocked && (
-                          <div className="flex gap-1 bg-white px-3 py-1.5 rounded-xl border border-slate-200 shadow-xs">
-                            {[1, 2, 3].map(starIdx => (
-                              <Star key={starIdx} className={`w-4 h-4 ${starIdx <= stars ? 'text-amber-400 fill-amber-400' : 'text-slate-200 fill-slate-200'}`} />
-                            ))}
-                          </div>
-                        )}
-                        <button
-                          disabled={!isUnlocked}
-                          onClick={() => startStage(stage.level)}
-                          className={`px-5 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all flex items-center gap-2 border-b-4 ${isUnlocked ? 'bg-emerald-500 hover:bg-emerald-600 text-white border-emerald-700 active:border-b-0 active:translate-y-1 cursor-pointer shadow-md shadow-emerald-500/20' : 'bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed'}`}
-                        >
-                          <Play className="w-3.5 h-3.5 fill-white" /> O'ynash
-                        </button>
+                      <div className="min-w-0 flex-1">
+                        <p className="font-semibold text-slate-900">{st.name}</p>
+                        <p className="truncate text-xs text-slate-500">{st.description}</p>
                       </div>
-                    </div>
+                      {open && (
+                        <div className="hidden gap-0.5 sm:flex" aria-label={`${stars} yulduz`}>
+                          {[1, 2, 3].map(i => <Star key={i} className={`h-4 w-4 ${i <= stars ? 'fill-amber-400 text-amber-400' : 'fill-slate-200 text-slate-200'}`} />)}
+                        </div>
+                      )}
+                      <button disabled={!open} onClick={() => startStage(st.level)}
+                        className="flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-black disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 cursor-pointer">
+                        <Play className="h-3.5 w-3.5 fill-current" /> O'ynash
+                      </button>
+                    </li>
                   );
                 })}
-              </div>
-            </motion.div>
+              </ol>
+            </motion.section>
           )}
 
-          {/* Interactive Checkers Playing Arena */}
-          {gameState === 'playing' && (
-            <motion.div key="playing" className="w-full flex flex-col items-center justify-between max-w-xl">
-              {/* Mascot Bubble */}
-              <div className="w-full flex items-center gap-3 mb-4 bg-white/95 backdrop-blur-xl border border-amber-100 p-3 rounded-2xl shadow-sm">
-                <motion.div animate={{ y: [0, -4, 0] }} transition={{ repeat: Infinity, duration: 1.5 }} className="w-11 h-11 bg-gradient-to-tr from-amber-400 to-yellow-500 rounded-2xl flex items-center justify-center text-xl shadow-md border-2 border-white">
-                  ♟️
-                </motion.div>
-                <div className="bg-amber-50/80 border border-amber-200/70 px-4 py-2 rounded-xl text-xs font-bold text-amber-900 flex-1">
-                  {mascotQuote}
-                </div>
-              </div>
+          {/* ─── O'yin ─── */}
+          {phase === 'playing' && (
+            <motion.section key="play" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+              className="flex w-full flex-col items-center gap-4 lg:flex-row lg:items-start lg:justify-center lg:gap-8">
 
-              {/* Status Header */}
-              <div className="w-full bg-white/95 backdrop-blur-xl border-2 border-amber-100 rounded-2xl p-3.5 flex justify-between items-center shadow-md mb-4">
-                <div className="flex items-center gap-2">
-                  <div className="w-4 h-4 rounded-full bg-slate-900 border-2 border-white shadow-xs" />
-                  <span className="text-xs font-bold text-slate-700">Raqib (AI): {12 - playerCapturedCount} dona</span>
-                </div>
-
-                {/* Animated Turn Badge */}
-                <div>
-                  {turn === 'player' ? (
-                    <span className="text-xs font-black uppercase text-emerald-800 bg-emerald-50 px-3.5 py-1.5 rounded-xl border-2 border-emerald-300 shadow-xs flex items-center gap-1.5">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" /> SIZNING NAVBATINGIZ
-                    </span>
-                  ) : (
-                    <span className="text-xs font-black uppercase text-amber-900 bg-amber-50 px-3.5 py-1.5 rounded-xl border-2 border-amber-300 shadow-xs flex items-center gap-1.5 animate-pulse">
-                      <span className="w-2 h-2 rounded-full bg-amber-500" /> RAQIB YURMOQDA...
-                    </span>
-                  )}
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <div className="w-4 h-4 rounded-full bg-white border-2 border-amber-400 shadow-xs" />
-                  <span className="text-xs font-bold text-slate-700">Siz (Oq): {12 - aiCapturedCount} dona</span>
-                </div>
-              </div>
-
-              {/* 8x8 Wooden Checkers Board */}
-              <div className="w-full aspect-square max-w-md bg-amber-950 border-6 border-amber-950 rounded-3xl p-2.5 shadow-2xl grid grid-cols-8 grid-rows-8 gap-0.5">
-                {board.map((row, r) =>
-                  row.map((piece, c) => {
-                    const isDark = (r + c) % 2 === 1;
-                    const isSelected = selectedPos?.r === r && selectedPos?.c === c;
-                    const isValidTarget = validMoves.some(m => m.to.r === r && m.to.c === c);
-                    const isLastMovedSquare = lastMove && (lastMove.to.r === r && lastMove.to.c === c);
-
-                    return (
-                      <div
-                        key={`${r}-${c}`}
-                        onClick={() => handleSquareClick(r, c)}
-                        className={`relative flex items-center justify-center rounded-md cursor-pointer transition-colors ${
-                          isDark ? 'bg-[#78350f]' : 'bg-[#fef3c7]'
-                        } ${isSelected ? 'ring-3 ring-amber-400' : isLastMovedSquare ? 'ring-2 ring-amber-300/80' : ''}`}
-                      >
-                        {/* Highlight dot for valid moves */}
-                        {isValidTarget && (
-                          <div className="w-4 h-4 bg-emerald-400 rounded-full animate-ping z-20 shadow-lg border-2 border-white" />
-                        )}
-
-                        {/* Pieces */}
-                        {piece !== 'empty' && (
-                          <motion.div
-                            whileHover={{ scale: 1.08 }}
-                            whileTap={{ scale: 0.95 }}
-                            className={`w-9/12 h-9/12 rounded-full flex items-center justify-center font-black text-sm relative shadow-md border-3 transition-transform ${
-                              piece === 'player' || piece === 'player_king'
-                                ? 'bg-gradient-to-tr from-slate-50 to-white text-slate-900 border-amber-300 shadow-amber-300/30'
-                                : 'bg-gradient-to-tr from-slate-900 to-slate-800 text-white border-slate-700 shadow-slate-950/50'
-                            }`}
+              {/* Taxta */}
+              <div className="w-full max-w-[min(92vw,560px)]">
+                <div className="rounded-[22px] bg-gradient-to-br from-[#5b3a21] via-[#3f2715] to-[#2a190d] p-[3.2%] shadow-[0_30px_60px_-25px_rgba(42,25,13,0.7),inset_0_1px_0_rgba(255,255,255,0.12)]">
+                  <div className="relative aspect-square overflow-hidden rounded-[10px] shadow-[inset_0_2px_6px_rgba(0,0,0,0.45)]">
+                    {/* Kataklar */}
+                    <div className="absolute inset-0 grid grid-cols-8 grid-rows-8">
+                      {Array.from({ length: SIZE * SIZE }, (_, i) => {
+                        const r = Math.floor(i / SIZE);
+                        const c = i % SIZE;
+                        const dark = (r + c) % 2 === 1;
+                        const k = `${r},${c}`;
+                        const isLast = lastMove && (same(lastMove.from, { r, c }) || same(lastMove.path[lastMove.path.length - 1], { r, c }));
+                        const isHint = hint && (same(hint.from, { r, c }) || hint.path.some(p => same(p, { r, c })));
+                        const target = targets.get(k);
+                        return (
+                          <button
+                            key={k}
+                            type="button"
+                            onClick={() => onSquare(r, c)}
+                            aria-label={`${sq({ r, c })}${display[r][c] ? (display[r][c]!.side === 'w' ? ', oq dona' : ', qora dona') : ''}`}
+                            className={`relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-400 ${dark
+                              ? 'bg-[linear-gradient(135deg,#a8744b,#8c5a35)] cursor-pointer'
+                              : 'bg-[linear-gradient(135deg,#f3e2c2,#e8d1a8)] cursor-default'}`}
                           >
-                            {/* King Crown */}
-                            {(piece === 'player_king' || piece === 'ai_king') && (
-                              <Crown className={`w-4 h-4 ${piece === 'player_king' ? 'text-amber-500 fill-amber-400' : 'text-yellow-300 fill-yellow-300'}`} />
-                            )}
-                          </motion.div>
-                        )}
-                      </div>
-                    );
-                  })
-                )}
+                            {isLast && <span className="absolute inset-0 bg-amber-300/35" />}
+                            {isHint && <span className="absolute inset-[6%] rounded-md ring-2 ring-sky-400/90" />}
+                            {target === false && <span className="absolute left-1/2 top-1/2 h-[26%] w-[26%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#2a190d]/35" />}
+                            {target === true && <span className="absolute inset-[10%] rounded-full ring-[3px] ring-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.6)]" />}
+                            {/* Koordinatalar */}
+                            {c === 0 && <span className={`absolute left-[4%] top-[3%] text-[9px] font-semibold sm:text-[10px] ${dark ? 'text-[#f3e2c2]/80' : 'text-[#8c5a35]/80'}`}>{SIZE - r}</span>}
+                            {r === SIZE - 1 && <span className={`absolute bottom-[2%] right-[6%] text-[9px] font-semibold sm:text-[10px] ${dark ? 'text-[#f3e2c2]/80' : 'text-[#8c5a35]/80'}`}>{FILES[c]}</span>}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Donalar — alohida qatlam: joy almashganda silliq siljiydi */}
+                    <div className="pointer-events-none absolute inset-0">
+                      <AnimatePresence>
+                        {pieces.map(({ piece, r, c }) => {
+                          const k = `${r},${c}`;
+                          const isSelected = selection && same(selection.step ? selection.candidates[0].path[selection.step - 1] : selection.origin, { r, c });
+                          const canMove = turn === 'w' && !selection?.step && movablePieces.has(k);
+                          const ghost = ghosts.has(k);
+                          return (
+                            <motion.div
+                              key={piece.id}
+                              initial={false}
+                              animate={{ left: pct(c), top: pct(r), opacity: ghost ? 0.35 : 1, scale: isSelected ? 1.06 : 1 }}
+                              exit={{ opacity: 0, scale: 0.4, transition: { duration: 0.25 } }}
+                              transition={{ type: 'spring', stiffness: 420, damping: 34, mass: 0.7 }}
+                              className="absolute flex h-[12.5%] w-[12.5%] items-center justify-center"
+                            >
+                              <div className={`relative h-[78%] w-[78%] rounded-full ${piece.side === 'w'
+                                ? 'bg-[radial-gradient(circle_at_35%_28%,#ffffff,#f4ecdc_55%,#d8c6a0)] shadow-[0_3px_0_#b59a6b,0_6px_10px_rgba(0,0,0,0.35)]'
+                                : 'bg-[radial-gradient(circle_at_35%_28%,#62626b,#2a2a30_55%,#111114)] shadow-[0_3px_0_#050506,0_6px_10px_rgba(0,0,0,0.45)]'}
+                                ${isSelected ? 'ring-[3px] ring-sky-400' : mustCapture && canMove ? 'ring-[3px] ring-emerald-400 animate-pulse' : ''}`}
+                              >
+                                {/* Ariq (concentric groove) */}
+                                <span className={`absolute inset-[18%] rounded-full ${piece.side === 'w' ? 'border border-[#c9b48a]/70' : 'border border-white/10'}`} />
+                                {piece.king && (
+                                  <span className="absolute inset-0 flex items-center justify-center">
+                                    <Crown className={`h-[48%] w-[48%] ${piece.side === 'w' ? 'fill-amber-400 text-amber-600' : 'fill-amber-300 text-amber-200'} drop-shadow`} strokeWidth={1.75} />
+                                  </span>
+                                )}
+                              </div>
+                            </motion.div>
+                          );
+                        })}
+                      </AnimatePresence>
+                    </div>
+                  </div>
+                </div>
               </div>
-            </motion.div>
+
+              {/* Yon panel */}
+              <aside className="w-full max-w-[min(92vw,560px)] space-y-3 lg:w-72">
+                <div className="rounded-2xl border border-slate-200/80 bg-white/90 p-4 shadow-sm backdrop-blur">
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="flex items-center gap-2 font-medium text-slate-700"><Bot className="h-4 w-4 text-slate-500" /> Raqib</span>
+                    <span className="tabular-nums font-semibold">{counts.b} dona{counts.bKings ? ` · ${counts.bKings} dama` : ''}</span>
+                  </div>
+                  <div className="my-3 h-px bg-slate-100" />
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="flex items-center gap-2 font-medium text-slate-700"><User className="h-4 w-4 text-slate-500" /> {playerName.trim() || 'Siz'}</span>
+                    <span className="tabular-nums font-semibold">{counts.w} dona{counts.wKings ? ` · ${counts.wKings} dama` : ''}</span>
+                  </div>
+                </div>
+
+                <div className={`flex items-center gap-2.5 rounded-2xl border p-4 text-sm font-medium shadow-sm ${thinking ? 'border-amber-200 bg-amber-50 text-amber-900' : 'border-emerald-200 bg-emerald-50 text-emerald-900'}`} role="status" aria-live="polite">
+                  <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${thinking ? 'animate-pulse bg-amber-500' : 'bg-emerald-500'}`} />
+                  {thinking ? "Raqib o'ylamoqda…" : message}
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <button onClick={askHint} disabled={!hintsLeft || thinking}
+                    className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-40 cursor-pointer">
+                    <Lightbulb className="h-4 w-4 text-sky-500" /> Maslahat ({hintsLeft})
+                  </button>
+                  <button onClick={() => startStage(level)}
+                    className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 cursor-pointer">
+                    <RotateCcw className="h-4 w-4" /> Qaytadan
+                  </button>
+                </div>
+                <p className="px-1 text-xs text-slate-500">{STAGES[level - 1]?.name} bosqichi · {STAGES[level - 1]?.description}</p>
+              </aside>
+            </motion.section>
           )}
 
-          {/* Victory Modal */}
-          {gameState === 'stage_victory' && (
-            <motion.div key="stage_victory" className="w-full max-w-md bg-white/98 backdrop-blur-2xl border-4 border-amber-400 rounded-3xl p-8 shadow-2xl flex flex-col items-center text-center font-sans">
-              <div className="w-22 h-22 bg-gradient-to-tr from-amber-400 to-yellow-500 rounded-3xl flex items-center justify-center text-5xl mb-3 shadow-lg shadow-amber-400/30 border-2 border-white">
-                🏆
-              </div>
-              <h2 className="text-2xl md:text-3xl font-black text-slate-900 mb-1">Shashka g'alabasi!</h2>
-              <p className="text-xs text-slate-500 mb-5 font-bold">Raqib donalari to'liq zabt etildi!</p>
-
-              <div className="flex gap-2 mb-5 bg-amber-50/80 px-6 py-3 rounded-2xl border border-amber-200">
-                {[1, 2, 3].map(starIdx => (
-                  <Star key={starIdx} className="w-8 h-8 text-amber-400 fill-amber-400 animate-bounce" />
-                ))}
-              </div>
-
-              <div className="flex flex-col gap-2.5 w-full">
-                {currentStageLevel < 5 && (
-                  <button onClick={() => startStage(currentStageLevel + 1)} className="w-full bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-black text-xs uppercase py-3.5 rounded-2xl shadow-md border-b-4 border-emerald-700 cursor-pointer active:translate-y-1">
-                    KEYINGI BOSQICH ➔
+          {/* ─── Natija ─── */}
+          {(phase === 'victory' || phase === 'defeat' || phase === 'draw') && (
+            <motion.section key="result" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}
+              className="w-full max-w-md rounded-3xl border border-slate-200/80 bg-white/95 p-8 text-center shadow-[0_24px_60px_-30px_rgba(15,23,42,0.4)] backdrop-blur-xl">
+              <GameIcon
+                icon={phase === 'victory' ? Trophy : phase === 'defeat' ? HeartCrack : Handshake}
+                gradient={phase === 'victory' ? 'from-amber-400 via-orange-500 to-rose-500' : phase === 'defeat' ? 'from-slate-400 to-slate-600' : 'from-sky-400 to-indigo-500'}
+                size="xl" className="mx-auto mb-4"
+              />
+              <h2 className="text-2xl font-semibold tracking-tight text-slate-900">
+                {phase === 'victory' ? "G'alaba!" : phase === 'defeat' ? 'Bu safar raqib yutdi' : 'Durang'}
+              </h2>
+              <p className="mt-1.5 text-sm text-slate-500">
+                {phase === 'victory' ? `${STAGES[level - 1]?.name} bosqichi zabt etildi. ${counts.w} ta donangiz saqlandi.`
+                  : phase === 'defeat' ? "Yurishlarni oldindan o'ylang va maslahatdan foydalaning."
+                  : "Uzoq vaqt urishsiz faqat damalar yurdi — durang."}
+              </p>
+              {phase === 'victory' && (
+                <div className="my-5 flex justify-center gap-1.5" aria-label={`${earnedStars} yulduz`}>
+                  {[1, 2, 3].map(i => (
+                    <motion.span key={i} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.15 * i, type: 'spring' }}>
+                      <Star className={`h-9 w-9 ${i <= earnedStars ? 'fill-amber-400 text-amber-400' : 'fill-slate-200 text-slate-200'}`} />
+                    </motion.span>
+                  ))}
+                </div>
+              )}
+              <div className="mt-6 flex flex-col gap-2">
+                {phase === 'victory' && level < STAGES.length ? (
+                  <button onClick={() => startStage(level + 1)} className="flex items-center justify-center gap-2 rounded-2xl bg-slate-900 py-3.5 text-sm font-semibold text-white hover:bg-black cursor-pointer">
+                    <Swords className="h-4 w-4" /> Keyingi bosqich
+                  </button>
+                ) : (
+                  <button onClick={() => startStage(level)} className="flex items-center justify-center gap-2 rounded-2xl bg-slate-900 py-3.5 text-sm font-semibold text-white hover:bg-black cursor-pointer">
+                    <RotateCcw className="h-4 w-4" /> Yana o'ynash
                   </button>
                 )}
-                <button onClick={() => setGameState('stage_select')} className="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs uppercase py-3.5 rounded-2xl border border-slate-200 cursor-pointer">
-                  Bosqichlar Xaritasi
+                <button onClick={() => setPhase('stage_select')} className="rounded-2xl border border-slate-200 bg-white py-3.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">
+                  Bosqichlar
                 </button>
               </div>
-            </motion.div>
-          )}
-
-          {/* Gameover Modal */}
-          {gameState === 'gameover' && (
-            <motion.div key="gameover" className="w-full max-w-md bg-white/98 backdrop-blur-2xl border-4 border-rose-400 rounded-3xl p-8 shadow-2xl flex flex-col items-center text-center font-sans">
-              <div className="w-20 h-20 bg-rose-50 border-2 border-rose-300 text-rose-500 rounded-3xl flex items-center justify-center text-4xl mb-3">💔</div>
-              <h2 className="text-2xl font-black text-slate-900 mb-1">Bu safar raqib yutdi</h2>
-              <p className="text-xs text-slate-500 mb-6">Yana bir bor yangi taktika bilan sinab ko'ring!</p>
-              <div className="flex flex-col gap-2.5 w-full">
-                <button onClick={() => startStage(currentStageLevel)} className="w-full bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs uppercase py-3.5 rounded-2xl border-b-4 border-amber-600 cursor-pointer flex items-center justify-center gap-2 active:translate-y-1">
-                  <RefreshCw className="w-4 h-4" /> Qayta Urinish
-                </button>
-                <button onClick={() => setGameState('stage_select')} className="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs uppercase py-3.5 rounded-2xl border border-slate-200 cursor-pointer">
-                  Bosqichlar Xaritasi
-                </button>
-              </div>
-            </motion.div>
+            </motion.section>
           )}
         </AnimatePresence>
-      </div>
+      </main>
     </div>
   );
-};
+}
 
-export default Shashka;
+export { Shashka };
