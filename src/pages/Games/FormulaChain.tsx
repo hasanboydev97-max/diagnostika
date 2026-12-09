@@ -235,7 +235,7 @@ const FormulaChain = () => {
                 <Brain className="w-10 h-10 text-white" strokeWidth={1.75} />
               </div>
 
-              <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-zinc-900 mb-2">Formula Zanjiri</h1>
+              <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-zinc-900 mb-2">Formula zanjiri</h1>
               <p className="text-zinc-500 text-xs leading-relaxed mb-6">
                 Formulalar va mantiqiy bloklarni to'g'ri ketma-ketlikda yig'ing. Ilmiy va mantiqiy bilimlaringizni namoyish eting!
               </p>

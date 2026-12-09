@@ -40,6 +40,36 @@ const NOTE = {
 /** Combo uchun pentatonik gamma — har qanday ketma-ketlikda yoqimli eshitiladi */
 const PENTATONIC = [NOTE.C5, NOTE.D5, NOTE.E5, NOTE.G5, NOTE.A5, NOTE.C6, NOTE.D6, NOTE.E6, NOTE.G6];
 
+/**
+ * Haqiqiy yozib olingan ovozlar (Kenney "Interface Sounds", CC0 — public/sounds/LICENSE-kenney-interface-sounds.txt).
+ * Har hodisa uchun bir nechta variant — tasodifiy almashadi, ovoz "mashina"dek takrorlanmaydi.
+ * target — faol qismning maqsadli RMS darajasi: fayllar yuklanganda o'lchanib, shu darajaga keltiriladi
+ * (manba fayllar ~0.9 gacha normallashtirilgan, aks holda sintez qilingan ovozlardan ancha baland chiqardi).
+ */
+const SAMPLE_BANK = {
+  correct: { files: ['correct-1', 'correct-2'], target: 0.09 },
+  wrong: { files: ['wrong-1', 'wrong-2'], target: 0.032 },
+  combo: { files: ['combo-1', 'combo-2'], target: 0.07 },
+  tick: { files: ['tick-1', 'tick-2'], target: 0.06 },
+  key: { files: ['key-1', 'key-2'], target: 0.04 },
+  flip: { files: ['flip-1', 'flip-2', 'flip-3'], target: 0.035 },
+  move: { files: ['move-1', 'move-2'], target: 0.07 },
+  start: { files: ['start-1'], target: 0.04 },
+} as const;
+type SampleEvent = keyof typeof SAMPLE_BANK;
+const SAMPLE_BASE = '/sounds/ui/';
+
+/** Faqat eshitiladigan qismning RMS i (jimlik hisobga olinmaydi) — idrok etiladigan balandlikka yaqin */
+function activeRms(buffer: AudioBuffer): number {
+  const d = buffer.getChannelData(0);
+  let sum = 0;
+  let n = 0;
+  for (let i = 0; i < d.length; i++) {
+    if (Math.abs(d[i]) > 1e-3) { sum += d[i] * d[i]; n++; }
+  }
+  return n ? Math.sqrt(sum / n) : 0;
+}
+
 class GameSoundEngine {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
@@ -47,6 +77,9 @@ class GameSoundEngine {
   private muted = false;
   private volume = 0.8;
   private lastPlayed: Record<string, number> = {};
+  /** Yuklangan yozuvlar: hodisa → [{ buffer, gain }] */
+  private samples: Partial<Record<SampleEvent, { buffer: AudioBuffer; gain: number }[]>> = {};
+  private samplesRequested = false;
 
   constructor() {
     if (typeof window === 'undefined') return;
@@ -103,9 +136,57 @@ class GameSoundEngine {
       this.ctx = ctx;
       this.master = master;
       this.reverbSend = send;
+      void this.loadSamples(ctx);
     }
     if (this.ctx.state === 'suspended' && !document.hidden) void this.ctx.resume().catch(() => {});
     return this.ctx;
+  }
+
+  /**
+   * Yozuvlarni fonda yuklaydi (jami ~180 KB). Yuklanguncha yoki brauzer formatni ochmasa
+   * (masalan eski Safari OGG ni qo'llamasligi mumkin) — o'sha hodisa uchun sintez ishlatiladi.
+   */
+  private async loadSamples(ctx: AudioContext) {
+    if (this.samplesRequested) return;
+    this.samplesRequested = true;
+    await Promise.all((Object.keys(SAMPLE_BANK) as SampleEvent[]).map(async event => {
+      const { files, target } = SAMPLE_BANK[event];
+      const loaded = await Promise.all(files.map(async name => {
+        try {
+          const res = await fetch(`${SAMPLE_BASE}${name}.ogg`);
+          if (!res.ok) return null;
+          const buffer = await ctx.decodeAudioData(await res.arrayBuffer());
+          return { buffer, gain: target / Math.max(activeRms(buffer), 1e-3) };
+        } catch {
+          return null;
+        }
+      }));
+      const ok = loaded.filter((x): x is { buffer: AudioBuffer; gain: number } => x !== null);
+      if (ok.length) this.samples[event] = ok;
+    }));
+  }
+
+  /** Yozuvni chaladi (bo'lsa): tasodifiy variant, ±3% tezlik/balandlik farqi — tabiiyroq eshitiladi */
+  private sample(ctx: AudioContext, event: SampleEvent, o: { rate?: number; gain?: number; at?: number; reverb?: number } = {}): boolean {
+    const list = this.samples[event];
+    if (!list?.length || !this.master) return false;
+    const pick = list[Math.floor(Math.random() * list.length)];
+    const t0 = ctx.currentTime + 0.003 + (o.at ?? 0);
+    const src = ctx.createBufferSource();
+    src.buffer = pick.buffer;
+    src.playbackRate.value = (o.rate ?? 1) * (0.97 + Math.random() * 0.06);
+    const amp = ctx.createGain();
+    amp.gain.value = pick.gain * (o.gain ?? 1) * (0.94 + Math.random() * 0.12);
+    src.connect(amp);
+    amp.connect(this.master);
+    if (o.reverb && this.reverbSend) {
+      const send = ctx.createGain();
+      send.gain.value = o.reverb;
+      amp.connect(send);
+      send.connect(this.reverbSend);
+    }
+    src.start(t0);
+    return true;
   }
 
   private makeImpulse(ctx: AudioContext, seconds: number, decay: number): AudioBuffer {
@@ -244,6 +325,8 @@ class GameSoundEngine {
   public playCorrect() {
     const ctx = this.ready('correct');
     if (!ctx) return;
+    // Yozib olingan ovoz bo'lsa — o'sha; bo'lmasa quyidagi sintez
+    if (this.sample(ctx, 'correct', { reverb: 0.25 })) return;
     this.bell(ctx, NOTE.A5, 0, 0.2, 0.3);
     this.bell(ctx, NOTE.E6, 0.085, 0.2, 0.45);
   }
@@ -252,6 +335,8 @@ class GameSoundEngine {
   public playWrong() {
     const ctx = this.ready('wrong');
     if (!ctx) return;
+    // Yozib olingan ovoz bo'lsa — o'sha; bo'lmasa quyidagi sintez
+    if (this.sample(ctx, 'wrong')) return;
     this.tone(ctx, { freq: 196, toFreq: 138, dur: 0.16, release: 0.12, gain: 0.072, type: 'square', lowpass: 700 });
     this.tone(ctx, { freq: 196, toFreq: 138, dur: 0.16, release: 0.12, gain: 0.06, type: 'triangle', detune: -14 });
     this.tone(ctx, { freq: 98, toFreq: 70, dur: 0.12, release: 0.1, gain: 0.068, type: 'sine' });
@@ -261,6 +346,8 @@ class GameSoundEngine {
   public playCombo(comboLevel: number) {
     const ctx = this.ready('combo');
     if (!ctx) return;
+    // Yozib olingan ovoz bo'lsa — o'sha; bo'lmasa quyidagi sintez
+    if (this.sample(ctx, 'combo', { rate: 1 + Math.min(Math.max(comboLevel - 2, 0), 8) * 0.035, reverb: 0.3 })) return;
     const start = Math.min(Math.max(comboLevel - 2, 0), PENTATONIC.length - 3);
     for (let i = 0; i < 3; i++) this.bell(ctx, PENTATONIC[start + i], i * 0.055, 0.16, 0.22);
     this.noise(ctx, { at: 0.12, dur: 0.18, gain: 0.03, from: 7000, to: 11000, q: 0.8 }); // uchqun
@@ -270,6 +357,8 @@ class GameSoundEngine {
   public playTick(urgent = false) {
     const ctx = this.ready('tick', 80);
     if (!ctx) return;
+    // Yozib olingan ovoz bo'lsa — o'sha; bo'lmasa quyidagi sintez
+    if (this.sample(ctx, 'tick', { rate: urgent ? 1.25 : 1, gain: urgent ? 1.6 : 1 })) return;
     this.tone(ctx, { freq: urgent ? 1400 : 1100, dur: 0.008, release: 0.045, gain: urgent ? 0.24 : 0.16, type: 'sine' });
     this.noise(ctx, { dur: 0.02, gain: urgent ? 0.1 : 0.07, from: 3000, q: 2 });
   }
@@ -278,6 +367,8 @@ class GameSoundEngine {
   public playKey() {
     const ctx = this.ready('key', 25);
     if (!ctx) return;
+    // Yozib olingan ovoz bo'lsa — o'sha; bo'lmasa quyidagi sintez
+    if (this.sample(ctx, 'key')) return;
     this.tone(ctx, { freq: 640, toFreq: 560, dur: 0.012, release: 0.04, gain: 0.12, type: 'triangle' });
     this.noise(ctx, { dur: 0.018, gain: 0.03, from: 2500, q: 1.5 });
   }
@@ -286,6 +377,8 @@ class GameSoundEngine {
   public playFlip() {
     const ctx = this.ready('flip', 40);
     if (!ctx) return;
+    // Yozib olingan ovoz bo'lsa — o'sha; bo'lmasa quyidagi sintez
+    if (this.sample(ctx, 'flip')) return;
     this.noise(ctx, { dur: 0.09, gain: 0.25, from: 1200, to: 4200, q: 0.9 });
     this.tone(ctx, { freq: 420, toFreq: 520, dur: 0.03, release: 0.04, gain: 0.07, type: 'sine' });
   }
@@ -294,6 +387,8 @@ class GameSoundEngine {
   public playMove() {
     const ctx = this.ready('move', 40);
     if (!ctx) return;
+    // Yozib olingan ovoz bo'lsa — o'sha; bo'lmasa quyidagi sintez
+    if (this.sample(ctx, 'move')) return;
     this.tone(ctx, { freq: 220, toFreq: 180, dur: 0.02, release: 0.08, gain: 0.18, type: 'sine' });
     this.noise(ctx, { dur: 0.05, gain: 0.07, from: 1800, q: 3 });
   }
@@ -324,6 +419,8 @@ class GameSoundEngine {
   public playStart() {
     const ctx = this.ready('start', 200);
     if (!ctx) return;
+    // Yozib olingan ovoz bo'lsa — o'sha; bo'lmasa quyidagi sintez
+    if (this.sample(ctx, 'start', { reverb: 0.2 })) return;
     this.bell(ctx, NOTE.G5, 0, 0.14, 0.2);
     this.bell(ctx, NOTE.C6, 0.07, 0.16, 0.35);
   }

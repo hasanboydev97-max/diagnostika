@@ -218,7 +218,7 @@ const RussianWords = () => {
                 <Languages className="w-10 h-10 text-white" strokeWidth={1.75} />
               </div>
 
-              <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-zinc-900 mb-2">Rus So'zlari</h1>
+              <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-zinc-900 mb-2">Rus so'zlari</h1>
               <p className="text-zinc-500 text-xs leading-relaxed mb-6">
                 O'zbekcha so'zni ko'rib, uning ruscha to'g'ri tarjimasini toping. 1 daqiqa vaqt!
               </p>

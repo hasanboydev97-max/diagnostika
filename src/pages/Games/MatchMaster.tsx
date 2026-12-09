@@ -227,7 +227,7 @@ const MatchMaster = () => {
                 <Grid className="w-10 h-10 text-white" strokeWidth={1.75} />
               </div>
 
-              <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-zinc-900 mb-2">Juftliklar Ustasi</h1>
+              <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-zinc-900 mb-2">Juftliklar ustasi</h1>
               <p className="text-zinc-500 text-xs leading-relaxed mb-6">
                 Kartalarni ag'darib, bir-biriga mos keladigan fan atamalari, formulalar va tarjimalar juftligini toping!
               </p>
@@ -338,7 +338,7 @@ const MatchMaster = () => {
               className="w-full max-w-md flex flex-col items-center font-sans"
             >
               <div className="bg-white p-8 md:p-10 w-full border border-zinc-200/80 rounded-3xl shadow-xl shadow-zinc-900/5 flex flex-col items-center text-center relative overflow-hidden">
-                <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-zinc-900 mb-1">Vaqt Tugadi!</h2>
+                <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-zinc-900 mb-1">Vaqt tugadi</h2>
                 <p className="text-xs text-zinc-500 mb-6">Ajoyib natija, {playerName}!</p>
                 
                 <div className="w-full bg-indigo-50/50 py-6 mb-6 relative border border-indigo-100 rounded-2xl flex flex-col items-center">

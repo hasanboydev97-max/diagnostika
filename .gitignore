@@ -36,3 +36,7 @@ uploads/
 
 # Test coverage hisobotlari
 coverage/
+
+# Yuklab olingan manba ovoz to'plamlari (kerakli fayllar public/sounds da)
+/kenney_*/
+/kenney_*.zip

@@ -218,7 +218,7 @@ export const FlagQuiz = () => {
                 <div className="w-20 h-20 bg-gradient-to-tr from-emerald-400 to-teal-600 rounded-3xl flex items-center justify-center mx-auto mb-3.5 shadow-lg shadow-emerald-400/25 text-4xl border-2 border-white">
                   🗺️
                 </div>
-                <h1 className="text-2xl md:text-3xl font-black tracking-tight text-slate-900 mb-1.5">Bayroqlar va Poytaxtlar Quiz</h1>
+                <h1 className="text-2xl md:text-3xl font-black tracking-tight text-slate-900 mb-1.5">Bayroqlar va poytaxtlar</h1>
                 <p className="text-xs text-slate-500 font-medium max-w-md mx-auto">Dunyo davlatlari bayroqlari va poytaxtlarini qanchalik bilishingizni sinang!</p>
               </div>
 
@@ -366,7 +366,7 @@ export const FlagQuiz = () => {
               <div className="w-22 h-22 bg-gradient-to-tr from-amber-400 to-yellow-500 rounded-3xl flex items-center justify-center text-5xl mb-3 shadow-lg shadow-amber-400/30 border-2 border-white">
                 🏆
               </div>
-              <h2 className="text-2xl md:text-3xl font-black text-slate-900 mb-1">GEOGRAFIYA ZUKKOSI!</h2>
+              <h2 className="text-2xl md:text-3xl font-black text-slate-900 mb-1">Geografiya zukkosi!</h2>
               <p className="text-xs text-slate-500 mb-5 font-bold">Bayroqlar va poytaxtlar bosqichi fath etildi!</p>
 
               <div className="flex gap-2 mb-5 bg-amber-50/80 px-6 py-3 rounded-2xl border border-amber-200">
@@ -396,7 +396,7 @@ export const FlagQuiz = () => {
           {gameState === 'gameover' && (
             <motion.div key="gameover" className="w-full max-w-md bg-white/98 backdrop-blur-2xl border-4 border-rose-400 rounded-3xl p-8 shadow-2xl flex flex-col items-center text-center font-sans">
               <div className="w-20 h-20 bg-rose-50 border-2 border-rose-300 text-rose-500 rounded-3xl flex items-center justify-center text-4xl mb-3">💔</div>
-              <h2 className="text-2xl font-black text-slate-900 mb-1">Vaqt yoki Jon Tugadi!</h2>
+              <h2 className="text-2xl font-black text-slate-900 mb-1">Vaqt yoki jon tugadi</h2>
               <p className="text-xs text-slate-500 mb-6">Yana bir bor geografiya bilimingizni sinang!</p>
               <div className="flex flex-col gap-2.5 w-full">
                 <button onClick={() => startStage(currentStageLevel)} className="w-full bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs uppercase py-3.5 rounded-2xl border-b-4 border-amber-600 cursor-pointer flex items-center justify-center gap-2 active:translate-y-1">

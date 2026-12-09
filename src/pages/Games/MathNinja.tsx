@@ -277,7 +277,7 @@ export const MathNinja = () => {
                 <div className="w-20 h-20 bg-gradient-to-tr from-amber-400 to-yellow-500 rounded-3xl flex items-center justify-center mx-auto mb-3.5 shadow-lg shadow-amber-400/25 text-4xl border-2 border-white">
                   🥷
                 </div>
-                <h1 className="text-2xl md:text-3xl font-black tracking-tight text-slate-900 mb-1.5">Math Ninja Bosqichlari</h1>
+                <h1 className="text-2xl md:text-3xl font-black tracking-tight text-slate-900 mb-1.5">Math Ninja</h1>
                 <p className="text-xs text-slate-500 font-medium max-w-md mx-auto">Tezkor hisoblash bosqichlarini 3 yulduz bilan zabt eting!</p>
               </div>
 
@@ -484,7 +484,7 @@ export const MathNinja = () => {
                 🏆
               </div>
 
-              <h2 className="text-2xl md:text-3xl font-black text-slate-900 mb-1">G'ALABA! BOSQICH ZABT ETILDI!</h2>
+              <h2 className="text-2xl md:text-3xl font-black text-slate-900 mb-1">G'alaba! Bosqich zabt etildi</h2>
               <p className="text-xs text-slate-500 mb-5 font-bold">Ajoyib natija! Siz haqiqiy Math Ninjasiz!</p>
 
               <div className="flex gap-2 mb-5 bg-amber-50/80 px-6 py-3 rounded-2xl border border-amber-200">
@@ -530,7 +530,7 @@ export const MathNinja = () => {
                 💔
               </div>
 
-              <h2 className="text-2xl font-black text-slate-900 mb-1">Vaqt yoki Jon Tugadi!</h2>
+              <h2 className="text-2xl font-black text-slate-900 mb-1">Vaqt yoki jon tugadi</h2>
               <p className="text-xs text-slate-500 mb-6 font-medium">Xafa bo'lmang, mashq qiling va qayta urinib ko'ring!</p>
 
               <div className="flex flex-col gap-2.5 w-full">

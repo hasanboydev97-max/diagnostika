@@ -196,7 +196,7 @@ const WordBlast = () => {
               </div>
 
               <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-zinc-900 mb-2">
-                Tezkor Atamalar Shot
+                Tezkor atamalar
               </h1>
               <p className="text-zinc-500 text-xs leading-relaxed mb-6">
                 Ekranda paydo bo'lgan atamani imkon qadar tezroq tegishli kategoriyaga yo'naltiring!

@@ -219,7 +219,7 @@ const MistakeInspector = () => {
               </div>
 
               <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-zinc-900 mb-2">
-                Detektiv: Xatoni Top
+                Xato detektivi
               </h1>
               <p className="text-zinc-500 text-xs leading-relaxed mb-6">
                 Berilgan mantiqiy va ilmiy bosqichlardagi yashirin xatolarni aniqlang hamda ularni to'g'ri mezon bilan almashtiring.

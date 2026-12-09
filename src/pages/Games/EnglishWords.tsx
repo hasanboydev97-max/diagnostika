@@ -224,7 +224,7 @@ const EnglishWords = () => {
                 <BookOpen className="w-10 h-10 text-white" strokeWidth={1.75} />
               </div>
 
-              <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-zinc-900 mb-2">Ingliz Tili Lug'ati</h1>
+              <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-zinc-900 mb-2">English Words</h1>
               <p className="text-zinc-500 text-xs leading-relaxed mb-6">
                 O'zbekcha so'zni ko'rib, uning inglizcha to'g'ri tarjimasini toping. 1 daqiqa vaqt!
               </p>
