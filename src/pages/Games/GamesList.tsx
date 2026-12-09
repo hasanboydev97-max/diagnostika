@@ -6,7 +6,7 @@ import QuestLevelMap from '../../components/games/QuestLevelMap';
 import GameIcon from '../../components/games/ui/GameIcon';
 import { GAMES, CATEGORY_STYLE } from '../../components/games/ui/gameCatalog';
 import {
-  verifyGameClassSession, clearGameClassSession, fetchClassLeaderboard, type GameClassSession,
+  verifyGameClassSession, clearGameClassSession, fetchClassLeaderboard, getGuestName, type GameClassSession,
 } from '../../lib/gameClass';
 
 
@@ -18,6 +18,8 @@ const GamesList = () => {
   const [viewMode, setViewMode] = useState<'map' | 'grid'>('map');
   // Sinf kodi bilan kirgan o'quvchi (o'qituvchi hisobisiz)
   const [student, setStudent] = useState<GameClassSession | null>(null);
+  // Sinfsiz o'ynayotgan o'quvchi (faqat ism-familiya)
+  const [guest, setGuest] = useState('');
   const [classBoard, setClassBoard] = useState<Awaited<ReturnType<typeof fetchClassLeaderboard>> | null>(null);
 
   useEffect(() => {
@@ -27,7 +29,13 @@ const GamesList = () => {
     }
     // O'qituvchi emas: sinf sessiyasi bo'lsa — o'quvchi rejimi, aks holda sinf kodi bilan kirish sahifasi
     verifyGameClassSession().then(s => {
-      if (!s) { navigate('/games/join'); return; }
+      if (!s) {
+        const g = getGuestName();
+        if (!g) { navigate('/games/join'); return; }
+        setGuest(g);
+        setLoading(false);
+        return;
+      }
       setStudent(s);
       setLoading(false);
     });
@@ -47,7 +55,9 @@ const GamesList = () => {
   }
 
   // O'quvchi sinfga kira olgan bo'lsa, server o'qituvchisining premium tarifini allaqachon tekshirgan
-  const isPremium = teacher?.plan === 'premium' || Boolean(student);
+  // Sinfsiz o'quvchi ham o'ynay oladi (natijalari o'qituvchi hisobotiga tushmaydi)
+  const isPremium = teacher?.plan === 'premium' || Boolean(student) || Boolean(guest);
+  const isLearner = Boolean(student || guest);
 
   const filteredGames = GAMES.filter(g => activeCategory === 'all' || g.category === activeCategory);
 
@@ -59,9 +69,9 @@ const GamesList = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 lg:py-0 lg:h-16 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
           <div className="flex items-center gap-4 min-w-0">
             <button
-              onClick={() => (student ? leaveClass() : navigate('/online-tests'))}
+              onClick={() => (isLearner ? leaveClass() : navigate('/online-tests'))}
               className="w-10 h-10 flex items-center justify-center rounded-xl bg-zinc-100 hover:bg-indigo-50 text-zinc-700 hover:text-indigo-600 transition-colors border border-zinc-200/60 hover:border-indigo-200"
-              title={student ? 'Sinfdan chiqish' : 'Ortga qaytish'}
+              title={isLearner ? 'Chiqish' : 'Ortga qaytish'}
             >
               <ArrowLeft className="w-5 h-5" />
             </button>
@@ -153,6 +163,24 @@ const GamesList = () => {
                 ))}
               </ol>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Sinfsiz o'quvchi uchun panel */}
+      {guest && !student && (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+          <div className="bg-white border border-indigo-100 rounded-2xl p-3 sm:p-4 flex flex-wrap items-center gap-3">
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-semibold truncate">{guest}</p>
+              <p className="text-xs text-zinc-500">Sinfsiz o'yinchi · natijalaringiz faqat shu telefonda</p>
+            </div>
+            <button onClick={() => navigate('/games/join')} className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs font-semibold cursor-pointer">
+              <Users className="w-4 h-4" /> Sinfga qo'shilish
+            </button>
+            <button onClick={leaveClass} className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-zinc-200 text-xs font-semibold cursor-pointer">
+              <LogOut className="w-4 h-4" /> Chiqish
+            </button>
           </div>
         </div>
       )}

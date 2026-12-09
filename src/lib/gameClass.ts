@@ -7,6 +7,8 @@ import { GAME_CLASS_STORAGE_KEY } from '../hooks/useGameContent';
 
 const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api') as string;
 const PROFILE_KEY = 'hb_game_student';
+/** Sinfsiz o'ynayotgan o'quvchining ismi (faqat ism, telefonda) */
+const GUEST_NAME_KEY = 'hb_game_player';
 
 export interface GameClassSession {
   classId?: string;
@@ -47,13 +49,25 @@ export function getStudentProfile(): GameStudentProfile | null {
 
 /** O'yinlardagi ism maydoni uchun: sinfga kirgan o'quvchining ismi (qayta yozmasligi uchun) */
 export function defaultPlayerName(): string {
-  return getGameClassSession()?.name || getStudentProfile()?.name || '';
+  return getGameClassSession()?.name || getStudentProfile()?.name || getGuestName();
+}
+
+/** Sinfsiz o'quvchi: faqat ism-familiya telefonda saqlanadi */
+export function getGuestName(): string {
+  try { return (localStorage.getItem(GUEST_NAME_KEY) || '').trim(); } catch { return ''; }
+}
+
+export function saveGuestName(name: string): string {
+  const clean = name.replace(/\s+/g, ' ').trim().slice(0, 30);
+  if (clean) localStorage.setItem(GUEST_NAME_KEY, clean);
+  return clean;
 }
 
 /** Sinfdan chiqish: sessiya ham, saqlangan profil ham o'chiriladi (boshqa o'quvchi kirishi uchun) */
 export function clearGameClassSession() {
   localStorage.removeItem(GAME_CLASS_STORAGE_KEY);
   localStorage.removeItem(PROFILE_KEY);
+  localStorage.removeItem(GUEST_NAME_KEY);
 }
 
 /** O'qituvchi sinflari (havola orqali) yoki maktab/o'qituvchi nomi bo'yicha qidiruv */
@@ -83,6 +97,7 @@ export async function joinGameClass(
   localStorage.setItem(GAME_CLASS_STORAGE_KEY, JSON.stringify(session));
   const profile: GameStudentProfile = { classId: data.classId, className: data.className, name: data.name, ...meta };
   localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+  saveGuestName(data.name);
   return session;
 }
 
