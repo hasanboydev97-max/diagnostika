@@ -63,7 +63,7 @@ export const GAMES: GameMeta[] = [
   g({ id: 'shashka', route: '/games/shashka', title: 'Shashka', tag: 'Mantiqiy o\'yin', category: 'logic', icon: Grid3x3,
     tagline: "Sun'iy intellektga qarshi shashka o'ynang" }),
   g({ id: 'chess-puzzle', route: '/games/chess-puzzle', title: 'Kunlik shaxmat masalasi', tag: 'Shaxmat', category: 'logic', icon: Puzzle,
-    tagline: 'Har kuni yangi taktik masala' }),
+    tagline: 'Kunlik masala va 35 ta mat masalasi' }),
 ];
 
 export const GAME_BY_ID: Record<string, GameMeta> = Object.fromEntries(GAMES.map(x => [x.id, x]));

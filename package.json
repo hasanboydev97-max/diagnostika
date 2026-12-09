@@ -24,6 +24,7 @@
     "autoprefixer": "^10.5.4",
     "bcryptjs": "^3.0.3",
     "canvas-confetti": "^1.9.4",
+    "chess.js": "^1.4.0",
     "cloudinary": "^2.10.0",
     "clsx": "^2.1.1",
     "concurrently": "^10.0.4",

@@ -23,7 +23,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /** Javob yuborishi mumkin bo'lgan o'yinlar */
 export const ANSWER_GAME_IDS = [
   'english-words', 'russian-words', 'spelling-bee', 'global-trivia', 'flag-quiz',
-  'match-master', 'formula-chain', 'word-blast', 'mistake-inspector', 'math-ninja',
+  'match-master', 'formula-chain', 'word-blast', 'mistake-inspector', 'math-ninja', 'chess-puzzle',
 ];
 
 const secret = () => {
