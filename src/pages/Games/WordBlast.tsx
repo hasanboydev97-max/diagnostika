@@ -261,7 +261,7 @@ const WordBlast = () => {
                 <AnimatePresence>
                   {combo >= 2 && (
                     <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }}
-                      className="px-3 py-1 bg-amber-50 text-amber-700 rounded-full text-[10px] uppercase tracking-wider font-bold border border-amber-200 flex items-center gap-1"
+                      className="px-3 py-1 bg-amber-50 text-amber-700 rounded-full text-xs uppercase tracking-wider font-bold border border-amber-200 flex items-center gap-1"
                     >
                       <Flame className="w-3.5 h-3.5 fill-amber-500 text-amber-500" /> x{combo} Combo
                     </motion.div>
@@ -279,7 +279,7 @@ const WordBlast = () => {
                     transition={{ duration: 1, ease: 'linear' }}
                   />
                 </div>
-                <span className="text-[10px] uppercase font-bold tracking-wider text-indigo-700 bg-indigo-50 px-3.5 py-1 rounded-full border border-indigo-100 mb-6 inline-block">
+                <span className="text-xs uppercase font-bold tracking-wider text-indigo-700 bg-indigo-50 px-3.5 py-1 rounded-full border border-indigo-100 mb-6 inline-block">
                   {currentRound.title}
                 </span>
                 <motion.div
@@ -328,7 +328,7 @@ const WordBlast = () => {
                     {score} <span className="text-sm text-zinc-500 font-semibold ml-2">ball</span>
                   </div>
                   {combo > 0 && (
-                    <div className="mt-3 px-3 py-0.5 bg-amber-100 text-amber-800 rounded-full text-[10px] font-bold uppercase tracking-wider border border-amber-200">
+                    <div className="mt-3 px-3 py-0.5 bg-amber-100 text-amber-800 rounded-full text-xs font-bold uppercase tracking-wider border border-amber-200">
                       Max Combo: {combo}x
                     </div>
                   )}

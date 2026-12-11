@@ -346,7 +346,7 @@ export default function DuelPlayer() {
                 onClick={copyLink}
                 className="mb-16 group cursor-pointer border border-black/10 px-12 py-8 bg-white hover:border-black transition-colors flex flex-col items-center gap-4"
               >
-                <p className="text-[10px] uppercase tracking-[0.3em] text-gray-500 font-bold">Taklif havolasini nusxalash</p>
+                <p className="text-xs uppercase tracking-[0.3em] text-gray-500 font-bold">Taklif havolasini nusxalash</p>
                 <div className="text-6xl tracking-widest font-light">{pin}</div>
                 <div className="flex items-center gap-2 mt-4 text-xs font-bold uppercase tracking-[0.2em] text-black">
                   <Copy size={16} /> Linkni nusxalash

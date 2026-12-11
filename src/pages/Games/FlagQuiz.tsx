@@ -355,7 +355,7 @@ export const FlagQuiz = () => {
                 <h2 className="font-sans font-black text-2xl text-slate-900 uppercase tracking-wider">
                   {currentCountry.name}
                 </h2>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 bg-slate-100 px-3 py-0.5 rounded-full mt-1">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-500 bg-slate-100 px-3 py-0.5 rounded-full mt-1">
                   Qit'a: {currentCountry.region}
                 </span>
               </motion.div>

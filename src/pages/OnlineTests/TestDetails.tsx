@@ -658,7 +658,7 @@ export default function TestDetails() {
             <div className="bg-white/80 backdrop-blur-md rounded-3xl border border-black/10 shadow-[0_8px_30px_rgb(0,0,0,0.03)] p-4 md:p-8 flex flex-col gap-6">
               <div>
                 <div className="flex items-center justify-between mb-4">
-                  <span className="text-[10px] font-bold uppercase tracking-[0.2em] px-3 py-1 rounded-full bg-white border border-black/10 text-neutral-800 shadow-xs">
+                  <span className="text-xs font-bold uppercase tracking-[0.2em] px-3 py-1 rounded-full bg-white border border-black/10 text-neutral-800 shadow-xs">
                     {test.subject || 'FAN'}
                   </span>
                   <span className="text-xs text-neutral-500 font-medium flex items-center gap-1.5">
@@ -789,13 +789,13 @@ export default function TestDetails() {
             {/* Quick Metrics */}
             <div className="bg-white/80 backdrop-blur-md p-4 md:p-6 rounded-3xl border border-black/10 shadow-[0_8px_30px_rgb(0,0,0,0.03)] grid grid-cols-2 gap-4 divide-x divide-black/10">
                <div className="pr-4">
-                 <p className="text-[10px] font-bold uppercase tracking-widest text-neutral-500 mb-1 flex items-center gap-1.5">
+                 <p className="text-xs font-bold uppercase tracking-widest text-neutral-500 mb-1 flex items-center gap-1.5">
                    <Users size={13} className="text-neutral-500"/> Qatnashuvchilar
                  </p>
                  <p className="text-3xl font-medium tracking-tight text-neutral-900">{results.length}</p>
                </div>
                <div className="pl-6">
-                 <p className="text-[10px] font-bold uppercase tracking-widest text-neutral-500 mb-1 flex items-center gap-1.5">
+                 <p className="text-xs font-bold uppercase tracking-widest text-neutral-500 mb-1 flex items-center gap-1.5">
                    <BrainCircuit size={13} className="text-neutral-500"/> O'rtacha foiz
                  </p>
                  <p className="text-3xl font-medium tracking-tight text-neutral-900">{averagePercentage}%</p>
@@ -809,13 +809,13 @@ export default function TestDetails() {
               <div className="px-8 py-5 border-b border-black/10 bg-white/40 flex items-center justify-between">
                 <h3 className="text-xs font-bold uppercase tracking-widest text-neutral-900 flex items-center gap-2">
                   <span>O'quvchilar Natijalari</span>
-                  <span className="px-2.5 py-0.5 rounded-full bg-black text-white text-[10px] font-mono font-bold">
+                  <span className="px-2.5 py-0.5 rounded-full bg-black text-white text-xs font-mono font-bold">
                     {results.length}
                   </span>
                 </h3>
                 <button
                   onClick={() => setIsLive(v => !v)}
-                  className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[10px] font-bold uppercase tracking-wider cursor-pointer transition-colors ${
+                  className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors ${
                     isLive ? 'border-emerald-300 bg-emerald-50 text-emerald-700' : 'border-black/10 bg-white text-neutral-500'
                   }`}
                   title={isLive ? "Jonli yangilanish yoqilgan (har 10 soniyada)" : "Jonli yangilanishni yoqish"}
@@ -838,7 +838,7 @@ export default function TestDetails() {
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-sm whitespace-nowrap">
-                    <thead className="bg-neutral-50/70 border-b border-black/5 text-[10px] uppercase font-bold text-neutral-500 tracking-widest">
+                    <thead className="bg-neutral-50/70 border-b border-black/5 text-xs uppercase font-bold text-neutral-500 tracking-widest">
                       <tr>
                         <th className="px-8 py-4">O'quvchi</th>
                         <th className="px-6 py-4">Natija</th>
@@ -860,7 +860,7 @@ export default function TestDetails() {
                             <td className="px-6 py-4">
                               <div className="flex items-center gap-2">
                                 <span className="font-bold text-neutral-800">{r.score} / {r.totalScore}</span>
-                                <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${
+                                <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full border ${
                                   pct >= 70 
                                     ? 'bg-emerald-50 text-emerald-800 border-emerald-200' 
                                     : pct >= 50 
@@ -920,9 +920,9 @@ export default function TestDetails() {
                   </div>
                   <div>
                     <h3 className="text-sm sm:text-base font-semibold tracking-tight text-neutral-900 leading-tight line-clamp-1">
-                      Qog'ozdagi Testlarni Tekshirish <span className="text-emerald-600 text-[10px] ml-1 bg-emerald-100 px-2 py-0.5 rounded-full relative -top-0.5">v2.1</span>
+                      Qog'ozdagi Testlarni Tekshirish <span className="text-emerald-600 text-xs ml-1 bg-emerald-100 px-2 py-0.5 rounded-full relative -top-0.5">v2.1</span>
                     </h3>
-                    <p className="text-[10px] sm:text-xs text-neutral-500 font-medium mt-0.5 line-clamp-1">
+                    <p className="text-xs sm:text-xs text-neutral-500 font-medium mt-0.5 line-clamp-1">
                       Test: <span className="font-bold text-neutral-800">"{test.title}"</span> ({test.questions?.length} ta savol kaliti)
                     </p>
                   </div>
@@ -939,7 +939,7 @@ export default function TestDetails() {
               <div className="px-4 sm:px-8 pt-4 pb-2 border-b border-black/5 bg-white flex gap-2 overflow-x-auto scrollbar-hide">
                 <button
                   onClick={() => setOmrTab('bubble-omr')}
-                  className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-xl text-[10px] sm:text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap shrink-0 ${
+                  className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap shrink-0 ${
                     omrTab === 'bubble-omr' 
                       ? 'bg-black text-white shadow-sm' 
                       : 'text-neutral-500 hover:text-black hover:bg-neutral-100'
@@ -949,7 +949,7 @@ export default function TestDetails() {
                 </button>
                 <button
                   onClick={() => setOmrTab('zipgrade')}
-                  className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-xl text-[10px] sm:text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap shrink-0 ${
+                  className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap shrink-0 ${
                     omrTab === 'zipgrade' 
                       ? 'bg-black text-white shadow-sm' 
                       : 'text-neutral-500 hover:text-black hover:bg-neutral-100'
@@ -959,7 +959,7 @@ export default function TestDetails() {
                 </button>
                 <button
                   onClick={() => setOmrTab('multi-page')}
-                  className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-xl text-[10px] sm:text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap shrink-0 ${
+                  className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap shrink-0 ${
                     omrTab === 'multi-page' 
                       ? 'bg-black text-white shadow-sm' 
                       : 'text-neutral-500 hover:text-black hover:bg-neutral-100'
@@ -979,7 +979,7 @@ export default function TestDetails() {
                     {/* Viewfinder Area */}
                     <div className="lg:col-span-7 space-y-3">
                       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
-                        <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-neutral-500 line-clamp-1">
+                        <span className="text-xs sm:text-xs font-bold uppercase tracking-widest text-neutral-500 line-clamp-1">
                           Javoblar varaqasini ramkaga to'g'rilang:
                         </span>
                         <button
@@ -1008,7 +1008,7 @@ export default function TestDetails() {
                                 <div className="w-8 h-8 border-t-4 border-r-4 border-emerald-400 rounded-tr-md shadow-[0_0_12px_rgba(52,211,153,0.6)]" />
                               </div>
                               <div className="flex justify-center">
-                                <span className="bg-black/70 backdrop-blur-md px-3.5 py-1.5 rounded-full text-white text-[11px] font-semibold border border-white/10">
+                                <span className="bg-black/70 backdrop-blur-md px-3.5 py-1.5 rounded-full text-white text-xs font-semibold border border-white/10">
                                   4 ta burchakni nishonga to'g'rilang
                                 </span>
                               </div>
@@ -1086,13 +1086,13 @@ export default function TestDetails() {
                               </div>
                               <div>
                                 <h4 className="font-bold text-sm text-neutral-900 leading-tight">To'g'ri: {omrResult.correctCount} / {test.questions.length}</h4>
-                                <span className="text-[10px] text-neutral-500 uppercase font-semibold">Gemini Vision AI</span>
+                                <span className="text-xs text-neutral-500 uppercase font-semibold">Gemini Vision AI</span>
                               </div>
                             </div>
                           </div>
 
                           <div>
-                            <label htmlFor="testdetails-field-1" className="text-[10px] font-bold uppercase tracking-widest text-neutral-500 mb-1 block">O'quvchi F.I.Sh</label>
+                            <label htmlFor="testdetails-field-1" className="text-xs font-bold uppercase tracking-widest text-neutral-500 mb-1 block">O'quvchi F.I.Sh</label>
                             <input id="testdetails-field-1"
                               type="text"
                               value={omrStudentName}
@@ -1110,10 +1110,10 @@ export default function TestDetails() {
 
                           {/* Question Pills */}
                           <div>
-                            <span className="text-[10px] font-bold uppercase tracking-widest text-neutral-500 mb-2 block">Savollar tahlili:</span>
+                            <span className="text-xs font-bold uppercase tracking-widest text-neutral-500 mb-2 block">Savollar tahlili:</span>
                             <div className="grid grid-cols-5 gap-1.5 max-h-36 overflow-y-auto pr-1">
                               {omrResult.answers.map(a => (
-                                <div key={a.q} className={`p-1.5 rounded-xl text-center text-[10px] font-bold border ${
+                                <div key={a.q} className={`p-1.5 rounded-xl text-center text-xs font-bold border ${
                                   a.isCorrect ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-rose-50 text-rose-800 border-rose-200'
                                 }`}>
                                   #{a.q}: {a.ans} {a.correctAns && !a.isCorrect && `(${a.correctAns})`}
@@ -1137,7 +1137,7 @@ export default function TestDetails() {
                             <Scan size={24} className="text-neutral-500" />
                           </div>
                           <p className="text-xs font-bold text-neutral-700">Varaqani Skaner Qiling</p>
-                          <p className="text-[11px] text-neutral-500 max-w-xs mt-1.5 leading-relaxed">
+                          <p className="text-xs text-neutral-500 max-w-xs mt-1.5 leading-relaxed">
                             Kamerani to'g'rilab oq tugmani bosing. Natijalar avtomatik o'qilib, shu test jadvaliga qo'shiladi.
                           </p>
                         </div>
@@ -1152,7 +1152,7 @@ export default function TestDetails() {
                   <div className="space-y-6">
                     <div className="bg-neutral-900 text-white p-8 rounded-3xl flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xl">
                       <div>
-                        <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-400 mb-2 flex items-center gap-1.5">
+                        <div className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-400 mb-2 flex items-center gap-1.5">
                           <FileSpreadsheet size={13} /> ZipGrade CSV Sinxronizatsiya
                         </div>
                         <h4 className="text-xl font-medium tracking-tight">ZipGrade ilovasidan olingan faylni yuklang</h4>
@@ -1189,7 +1189,7 @@ export default function TestDetails() {
 
                         <div className="max-h-60 overflow-y-auto rounded-2xl border border-black/5 bg-neutral-50/50">
                           <table className="w-full text-left text-xs whitespace-nowrap">
-                            <thead className="bg-neutral-100/70 font-bold text-neutral-500 uppercase text-[10px] tracking-wider">
+                            <thead className="bg-neutral-100/70 font-bold text-neutral-500 uppercase text-xs tracking-wider">
                               <tr>
                                 <th className="p-3.5">#</th>
                                 <th className="p-3.5">F.I.Sh</th>
@@ -1204,7 +1204,7 @@ export default function TestDetails() {
                                   <td className="p-3.5 font-bold text-neutral-900">{st.studentName}</td>
                                   <td className="p-3.5 font-semibold">{st.earnedPts} / {test.questions.length}</td>
                                   <td className="p-3.5">
-                                    <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-neutral-200 text-neutral-800">
+                                    <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-neutral-200 text-neutral-800">
                                       {st.percent}%
                                     </span>
                                   </td>
@@ -1224,7 +1224,7 @@ export default function TestDetails() {
                     {!paperGradingResult ? (
                       <>
                         <div>
-                          <label className="block text-[10px] font-bold uppercase tracking-widest text-neutral-500 mb-1.5">
+                          <label className="block text-xs font-bold uppercase tracking-widest text-neutral-500 mb-1.5">
                             O'quvchi Ismi va Familiyasi <span className="text-rose-500">*</span>
                           </label>
                           <input
@@ -1248,7 +1248,7 @@ export default function TestDetails() {
                                 >
                                   <X size={12} />
                                 </button>
-                                <span className="absolute bottom-2 left-2 bg-black/70 text-white text-[9px] font-bold px-2 py-0.5 rounded-full">
+                                <span className="absolute bottom-2 left-2 bg-black/70 text-white text-xs font-bold px-2 py-0.5 rounded-full">
                                   {idx + 1}-bet
                                 </span>
                               </div>
@@ -1338,7 +1338,7 @@ export default function TestDetails() {
                   </div>
                   <div>
                     <h3 className="text-sm sm:text-base font-bold text-neutral-900 tracking-tight leading-tight">AI Sinf Tahlili va Xulosa</h3>
-                    <p className="text-[10px] sm:text-xs text-neutral-500 font-medium mt-0.5">{test?.title} • {results.length} nafar o'quvchi</p>
+                    <p className="text-xs sm:text-xs text-neutral-500 font-medium mt-0.5">{test?.title} • {results.length} nafar o'quvchi</p>
                   </div>
                 </div>
                 <button
@@ -1387,7 +1387,7 @@ export default function TestDetails() {
                       <button
                         key={tab.key}
                         onClick={() => { setActiveAnalysisTab(tab.key as any); setSelectedStudent(null); }}
-                        className={`flex items-center gap-1.5 px-4 py-2.5 rounded-t-xl text-[10px] sm:text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap shrink-0 border-b-2 ${
+                        className={`flex items-center gap-1.5 px-4 py-2.5 rounded-t-xl text-xs sm:text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap shrink-0 border-b-2 ${
                           activeAnalysisTab === tab.key
                             ? 'border-b-black text-neutral-900 bg-neutral-50 shadow-xs'
                             : 'border-b-transparent text-neutral-500 hover:text-neutral-700 hover:bg-neutral-50/50'
@@ -1410,10 +1410,10 @@ export default function TestDetails() {
                               <span className="text-base">🛡️</span>
                               <div>
                                 <span className="font-bold">Aqlli Tozalash Muvaffaqiyatli:</span> {analysisResult.classOverview.rawSubmissionsCount} ta topshiriqdan <strong>{analysisResult.classOverview.duplicatesRemovedCount} ta</strong> takrorlangan urinish va soxta test ismlari tozalandi.
-                                <div className="text-[11px] text-blue-700/80 mt-0.5">Har bir o'quvchining faqat eng yaxshi (maksimal) balli qoldirildi.</div>
+                                <div className="text-xs text-blue-700/80 mt-0.5">Har bir o'quvchining faqat eng yaxshi (maksimal) balli qoldirildi.</div>
                               </div>
                             </div>
-                            <span className="px-2.5 py-1 rounded-full bg-blue-600 text-white text-[10px] font-bold uppercase tracking-wider shrink-0">
+                            <span className="px-2.5 py-1 rounded-full bg-blue-600 text-white text-xs font-bold uppercase tracking-wider shrink-0">
                               {analysisResult.classOverview.totalStudents} yagona o'quvchi
                             </span>
                           </div>
@@ -1429,7 +1429,7 @@ export default function TestDetails() {
                           ].map((stat, i) => (
                             <div key={i} className={`border rounded-2xl p-4 text-center ${stat.color}`}>
                               <div className="text-2xl sm:text-3xl font-black mb-1">{stat.value}</div>
-                              <div className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider opacity-80">{stat.label}</div>
+                              <div className="text-xs sm:text-xs font-bold uppercase tracking-wider opacity-80">{stat.label}</div>
                             </div>
                           ))}
                         </div>
@@ -1440,17 +1440,17 @@ export default function TestDetails() {
                             <div className="bg-gradient-to-br from-emerald-50 to-white border border-emerald-100 rounded-2xl p-4 flex items-center gap-3">
                               <div className="w-10 h-10 rounded-xl bg-emerald-700 text-white flex items-center justify-center text-lg font-black shadow-md shadow-emerald-500/20 shrink-0">🏆</div>
                               <div>
-                                <div className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider mb-0.5">Eng yuqori natija</div>
+                                <div className="text-xs font-bold text-emerald-600 uppercase tracking-wider mb-0.5">Eng yuqori natija</div>
                                 <div className="font-bold text-neutral-900 text-sm">{analysisResult.classOverview.topPerformer}</div>
                               </div>
                             </div>
                           )}
                           {analysisResult.classOverview.needsAttention?.length > 0 && (
                             <div className="bg-gradient-to-br from-rose-50 to-white border border-rose-100 rounded-2xl p-4">
-                              <div className="text-[10px] font-bold text-rose-600 uppercase tracking-wider mb-2 flex items-center gap-1.5">⚠️ Alohida e'tibor talab qiluvchilar</div>
+                              <div className="text-xs font-bold text-rose-600 uppercase tracking-wider mb-2 flex items-center gap-1.5">⚠️ Alohida e'tibor talab qiluvchilar</div>
                               <div className="flex flex-wrap gap-1.5">
                                 {analysisResult.classOverview.needsAttention.map((name: string, i: number) => (
-                                  <span key={i} className="px-2.5 py-1 bg-white border border-rose-200 text-rose-700 text-[10px] font-bold rounded-lg">{name}</span>
+                                  <span key={i} className="px-2.5 py-1 bg-white border border-rose-200 text-rose-700 text-xs font-bold rounded-lg">{name}</span>
                                 ))}
                               </div>
                             </div>
@@ -1460,22 +1460,22 @@ export default function TestDetails() {
                         {/* Strengths & Weaknesses */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                           <div className="bg-emerald-50 border border-emerald-100 rounded-2xl p-5">
-                            <h4 className="text-[10px] font-bold text-emerald-700 uppercase tracking-widest mb-3 flex items-center gap-1.5">✅ Sinf Kuchli Tomonlari</h4>
+                            <h4 className="text-xs font-bold text-emerald-700 uppercase tracking-widest mb-3 flex items-center gap-1.5">✅ Sinf Kuchli Tomonlari</h4>
                             <ul className="space-y-2">
                               {(analysisResult.classOverview.classStrengths || []).map((s: string, i: number) => (
                                 <li key={i} className="flex items-start gap-2 text-xs text-emerald-800 font-medium leading-relaxed">
-                                  <span className="mt-0.5 w-4 h-4 rounded-full bg-emerald-700 text-white flex items-center justify-center text-[9px] font-black shrink-0">{i + 1}</span>
+                                  <span className="mt-0.5 w-4 h-4 rounded-full bg-emerald-700 text-white flex items-center justify-center text-xs font-black shrink-0">{i + 1}</span>
                                   {s}
                                 </li>
                               ))}
                             </ul>
                           </div>
                           <div className="bg-rose-50 border border-rose-100 rounded-2xl p-5">
-                            <h4 className="text-[10px] font-bold text-rose-700 uppercase tracking-widest mb-3 flex items-center gap-1.5">⚡ Sinf Zaif Tomonlari</h4>
+                            <h4 className="text-xs font-bold text-rose-700 uppercase tracking-widest mb-3 flex items-center gap-1.5">⚡ Sinf Zaif Tomonlari</h4>
                             <ul className="space-y-2">
                               {(analysisResult.classOverview.classWeaknesses || []).map((w: string, i: number) => (
                                 <li key={i} className="flex items-start gap-2 text-xs text-rose-800 font-medium leading-relaxed">
-                                  <span className="mt-0.5 w-4 h-4 rounded-full bg-rose-500 text-white flex items-center justify-center text-[9px] font-black shrink-0">{i + 1}</span>
+                                  <span className="mt-0.5 w-4 h-4 rounded-full bg-rose-500 text-white flex items-center justify-center text-xs font-black shrink-0">{i + 1}</span>
                                   {w}
                                 </li>
                               ))}
@@ -1485,11 +1485,11 @@ export default function TestDetails() {
 
                         {/* Teacher Recommendations */}
                         <div className="bg-indigo-50 border border-indigo-100 rounded-2xl p-5">
-                          <h4 className="text-[10px] font-bold text-indigo-700 uppercase tracking-widest mb-3 flex items-center gap-2">🎓 O'qituvchiga Metodik Tavsiyalar</h4>
+                          <h4 className="text-xs font-bold text-indigo-700 uppercase tracking-widest mb-3 flex items-center gap-2">🎓 O'qituvchiga Metodik Tavsiyalar</h4>
                           <ol className="space-y-3">
                             {(analysisResult.classOverview.teacherRecommendations || []).map((rec: string, i: number) => (
                               <li key={i} className="flex items-start gap-3">
-                                <span className="w-6 h-6 rounded-lg bg-indigo-600 text-white text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">{i + 1}</span>
+                                <span className="w-6 h-6 rounded-lg bg-indigo-600 text-white text-xs font-black flex items-center justify-center shrink-0 mt-0.5">{i + 1}</span>
                                 <p className="text-xs sm:text-sm text-indigo-900 leading-relaxed font-medium">{rec}</p>
                               </li>
                             ))}
@@ -1500,7 +1500,7 @@ export default function TestDetails() {
                         <div className="bg-neutral-900 text-white rounded-2xl p-6">
                           <div className="flex items-center gap-2 mb-3">
                             <BrainCircuit size={18} className="text-amber-400" />
-                            <h4 className="text-[10px] font-bold uppercase tracking-widest text-neutral-300">Umumiy Sinf Xulosasi</h4>
+                            <h4 className="text-xs font-bold uppercase tracking-widest text-neutral-300">Umumiy Sinf Xulosasi</h4>
                           </div>
                           <p className="text-sm leading-relaxed font-medium text-neutral-100">{analysisResult.generalIssues}</p>
                         </div>
@@ -1532,7 +1532,7 @@ export default function TestDetails() {
                                     <h5 className="font-bold text-base text-neutral-900">{t.topic}</h5>
                                   </div>
                                   {t.category && (
-                                    <span className="px-3 py-1 rounded-full bg-neutral-100 text-neutral-700 text-[10px] font-bold uppercase tracking-wider border border-black/5">
+                                    <span className="px-3 py-1 rounded-full bg-neutral-100 text-neutral-700 text-xs font-bold uppercase tracking-wider border border-black/5">
                                       {t.category}
                                     </span>
                                   )}
@@ -1541,7 +1541,7 @@ export default function TestDetails() {
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                   {/* Why it matters */}
                                   <div className="bg-neutral-50 rounded-xl p-4 border border-black/5 space-y-1.5">
-                                    <div className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider flex items-center gap-1.5">
+                                    <div className="text-xs font-bold text-neutral-500 uppercase tracking-wider flex items-center gap-1.5">
                                       <span>🧠</span> Nima uchun bolaga kerak?
                                     </div>
                                     <p className="text-xs text-neutral-800 leading-relaxed font-medium">
@@ -1551,7 +1551,7 @@ export default function TestDetails() {
 
                                   {/* Real world & careers */}
                                   <div className="bg-blue-50/70 rounded-xl p-4 border border-blue-100 space-y-1.5">
-                                    <div className="text-[10px] font-bold text-blue-700 uppercase tracking-wider flex items-center gap-1.5">
+                                    <div className="text-xs font-bold text-blue-700 uppercase tracking-wider flex items-center gap-1.5">
                                       <span>💼</span> Real hayot va zamonaviy kasblarda (Faktlar)
                                     </div>
                                     <p className="text-xs text-blue-950 leading-relaxed font-medium">
@@ -1561,7 +1561,7 @@ export default function TestDetails() {
 
                                   {/* Cognitive benefits */}
                                   <div className="bg-purple-50/70 rounded-xl p-4 border border-purple-100 space-y-1.5">
-                                    <div className="text-[10px] font-bold text-purple-700 uppercase tracking-wider flex items-center gap-1.5">
+                                    <div className="text-xs font-bold text-purple-700 uppercase tracking-wider flex items-center gap-1.5">
                                       <span>⚡</span> Kognitiv & Neyropsixologik Foydasi
                                     </div>
                                     <p className="text-xs text-purple-950 leading-relaxed font-medium">
@@ -1571,7 +1571,7 @@ export default function TestDetails() {
 
                                   {/* Success metric */}
                                   <div className="bg-emerald-50/70 rounded-xl p-4 border border-emerald-100 space-y-1.5">
-                                    <div className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider flex items-center gap-1.5">
+                                    <div className="text-xs font-bold text-emerald-700 uppercase tracking-wider flex items-center gap-1.5">
                                       <span>🎯</span> O'zlashtirish Mezoni
                                     </div>
                                     <p className="text-xs text-emerald-950 leading-relaxed font-medium">
@@ -1613,21 +1613,21 @@ export default function TestDetails() {
                                     </div>
                                     <div>
                                       <div className="font-bold text-neutral-900 text-sm leading-tight">{st.name}</div>
-                                      <div className="text-[10px] text-neutral-500 font-medium">{st.scoreRaw}</div>
+                                      <div className="text-xs text-neutral-500 font-medium">{st.scoreRaw}</div>
                                     </div>
                                   </div>
-                                  <div className={`px-2.5 py-1 rounded-full text-[10px] font-bold border ${lc.bg} ${lc.text} ${lc.border} whitespace-nowrap`}>
+                                  <div className={`px-2.5 py-1 rounded-full text-xs font-bold border ${lc.bg} ${lc.text} ${lc.border} whitespace-nowrap`}>
                                     {st.scorePercent}%
                                   </div>
                                 </div>
                                 <div className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg ${lc.bg} ${lc.border} border`}>
                                   <div className={`w-1.5 h-1.5 rounded-full ${lc.dot}`} />
-                                  <span className={`text-[10px] font-bold uppercase tracking-wider ${lc.text}`}>{st.level}</span>
+                                  <span className={`text-xs font-bold uppercase tracking-wider ${lc.text}`}>{st.level}</span>
                                 </div>
                                 {st.weaknesses?.[0] && (
-                                  <p className="text-[10px] text-neutral-500 mt-2 leading-relaxed line-clamp-2">⚡ {st.weaknesses[0]}</p>
+                                  <p className="text-xs text-neutral-500 mt-2 leading-relaxed line-clamp-2">⚡ {st.weaknesses[0]}</p>
                                 )}
-                                <div className="mt-3 text-[10px] font-bold text-neutral-500 group-hover:text-neutral-600 flex items-center gap-1 transition-colors">
+                                <div className="mt-3 text-xs font-bold text-neutral-500 group-hover:text-neutral-600 flex items-center gap-1 transition-colors">
                                   To'liq tahlilni ko'rish →
                                 </div>
                               </button>
@@ -1677,7 +1677,7 @@ export default function TestDetails() {
                           {/* Strengths & Weaknesses */}
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div className="bg-emerald-50 border border-emerald-100 rounded-2xl p-4">
-                              <h5 className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider mb-3">✅ Kuchli Tomonlari</h5>
+                              <h5 className="text-xs font-bold text-emerald-700 uppercase tracking-wider mb-3">✅ Kuchli Tomonlari</h5>
                               <ul className="space-y-2">
                                 {(st.strengths || []).map((s, i) => (
                                   <li key={i} className="flex items-start gap-2 text-xs text-emerald-900 font-medium leading-relaxed">
@@ -1687,7 +1687,7 @@ export default function TestDetails() {
                               </ul>
                             </div>
                             <div className="bg-rose-50 border border-rose-100 rounded-2xl p-4">
-                              <h5 className="text-[10px] font-bold text-rose-700 uppercase tracking-wider mb-3">⚡ Zaif Tomonlari</h5>
+                              <h5 className="text-xs font-bold text-rose-700 uppercase tracking-wider mb-3">⚡ Zaif Tomonlari</h5>
                               <ul className="space-y-2">
                                 {(st.weaknesses || []).map((w, i) => (
                                   <li key={i} className="flex items-start gap-2 text-xs text-rose-900 font-medium leading-relaxed">
@@ -1701,11 +1701,11 @@ export default function TestDetails() {
                           {/* Immediate Actions */}
                           {st.immediateActions?.length > 0 && (
                             <div className="bg-indigo-50 border border-indigo-100 rounded-2xl p-4">
-                              <h5 className="text-[10px] font-bold text-indigo-700 uppercase tracking-wider mb-3">⚡ Darhol Bajarilishi Kerak</h5>
+                              <h5 className="text-xs font-bold text-indigo-700 uppercase tracking-wider mb-3">⚡ Darhol Bajarilishi Kerak</h5>
                               <ul className="space-y-2">
                                 {st.immediateActions.map((a, i) => (
                                   <li key={i} className="flex items-start gap-2 text-xs text-indigo-900 font-medium leading-relaxed">
-                                    <span className="mt-0.5 w-5 h-5 rounded-lg bg-indigo-600 text-white text-[9px] font-black flex items-center justify-center shrink-0">{i + 1}</span> {a}
+                                    <span className="mt-0.5 w-5 h-5 rounded-lg bg-indigo-600 text-white text-xs font-black flex items-center justify-center shrink-0">{i + 1}</span> {a}
                                   </li>
                                 ))}
                               </ul>
@@ -1714,7 +1714,7 @@ export default function TestDetails() {
 
                           {/* Parent Report */}
                           <div className="bg-neutral-900 text-white rounded-2xl p-5">
-                            <h5 className="text-[10px] font-bold text-amber-400 uppercase tracking-wider mb-3 flex items-center gap-2">
+                            <h5 className="text-xs font-bold text-amber-400 uppercase tracking-wider mb-3 flex items-center gap-2">
                               <span>✉️</span> Ota-Onalarga Hisobot
                             </h5>
                             <p className="text-sm text-neutral-100 leading-relaxed font-medium">{st.parentReport}</p>
@@ -1723,7 +1723,7 @@ export default function TestDetails() {
                           {/* 3-Phase Roadmap */}
                           {st.roadmap?.length > 0 && (
                             <div>
-                              <h5 className="text-[10px] font-bold text-neutral-600 uppercase tracking-widest mb-4 flex items-center gap-2">🗺️ Rivojlanish Yo'l Xaritasi (3 Bosqich)</h5>
+                              <h5 className="text-xs font-bold text-neutral-600 uppercase tracking-widest mb-4 flex items-center gap-2">🗺️ Rivojlanish Yo'l Xaritasi (3 Bosqich)</h5>
                               <div className="space-y-4">
                                 {st.roadmap.map((step, i) => (
                                   <div key={i} className="relative bg-white border border-black/10 rounded-2xl p-5 overflow-hidden">
@@ -1734,17 +1734,17 @@ export default function TestDetails() {
                                     }`} />
                                     <div className="pl-3">
                                       <div className="flex items-center gap-2 mb-2">
-                                        <span className={`text-[10px] font-black px-2.5 py-1 rounded-full ${
+                                        <span className={`text-xs font-black px-2.5 py-1 rounded-full ${
                                           i === 0 ? 'bg-blue-100 text-blue-700' :
                                           i === 1 ? 'bg-amber-100 text-amber-700' :
                                           'bg-emerald-100 text-emerald-700'
                                         }`}>{step.phase}</span>
-                                        <span className="text-[10px] text-neutral-500 font-semibold">{step.duration}</span>
+                                        <span className="text-xs text-neutral-500 font-semibold">{step.duration}</span>
                                       </div>
                                       <h6 className="font-bold text-neutral-900 text-sm mb-3">{step.focus}</h6>
                                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                         <div>
-                                          <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider mb-1.5">Amaliyotlar:</p>
+                                          <p className="text-xs font-bold text-neutral-400 uppercase tracking-wider mb-1.5">Amaliyotlar:</p>
                                           <ul className="space-y-1.5">
                                             {step.actions.map((a, j) => (
                                               <li key={j} className="text-xs text-neutral-700 font-medium flex items-start gap-1.5">
@@ -1755,12 +1755,12 @@ export default function TestDetails() {
                                         </div>
                                         <div className="space-y-2.5">
                                           <div className="bg-amber-50 border border-amber-100 rounded-xl p-2.5">
-                                            <p className="text-[9px] font-bold text-amber-600 uppercase tracking-wider mb-1">👨‍👩‍👧 Ota-onaga:</p>
-                                            <p className="text-[10px] text-amber-900 font-medium leading-relaxed">{step.parentTip}</p>
+                                            <p className="text-xs font-bold text-amber-600 uppercase tracking-wider mb-1">👨‍👩‍👧 Ota-onaga:</p>
+                                            <p className="text-xs text-amber-900 font-medium leading-relaxed">{step.parentTip}</p>
                                           </div>
                                           <div className="bg-emerald-50 border border-emerald-100 rounded-xl p-2.5">
-                                            <p className="text-[9px] font-bold text-emerald-600 uppercase tracking-wider mb-1">🎯 Kutilayotgan natija:</p>
-                                            <p className="text-[10px] text-emerald-900 font-medium leading-relaxed">{step.expectedOutcome}</p>
+                                            <p className="text-xs font-bold text-emerald-600 uppercase tracking-wider mb-1">🎯 Kutilayotgan natija:</p>
+                                            <p className="text-xs text-emerald-900 font-medium leading-relaxed">{step.expectedOutcome}</p>
                                           </div>
                                         </div>
                                       </div>
@@ -1789,7 +1789,7 @@ export default function TestDetails() {
                                 <div className="flex-1 bg-emerald-50 text-emerald-800 border border-emerald-100 rounded-xl p-3 text-xs font-bold flex items-start gap-2">
                                   <CheckCircle2 size={14} className="text-emerald-500 shrink-0 mt-0.5" />
                                   <div>
-                                    <div className="text-[9px] text-emerald-600 uppercase tracking-wider mb-0.5">To'g'ri javob</div>
+                                    <div className="text-xs text-emerald-600 uppercase tracking-wider mb-0.5">To'g'ri javob</div>
                                     {hb.correctAnswer}
                                   </div>
                                 </div>
@@ -1797,7 +1797,7 @@ export default function TestDetails() {
                                   <div className="flex-1 bg-rose-50 text-rose-800 border border-rose-100 rounded-xl p-3 text-xs font-medium flex items-start gap-2">
                                     <span className="text-rose-500 shrink-0 mt-0.5">⚠️</span>
                                     <div>
-                                      <div className="text-[9px] text-rose-600 uppercase tracking-wider mb-0.5 font-bold">Tipik xato</div>
+                                      <div className="text-xs text-rose-600 uppercase tracking-wider mb-0.5 font-bold">Tipik xato</div>
                                       {hb.commonMistake}
                                     </div>
                                   </div>
@@ -1816,7 +1816,7 @@ export default function TestDetails() {
 
                   {/* Footer with download button */}
                   <div className="px-5 sm:px-8 py-4 border-t border-black/10 flex flex-col sm:flex-row items-center justify-between gap-3 bg-neutral-50/70 shrink-0">
-                    <p className="text-[10px] text-neutral-500">
+                    <p className="text-xs text-neutral-500">
                       {new Date(analysisResult.analyzedAt || Date.now()).toLocaleDateString('uz-UZ', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })} da tahlil qilindi
                     </p>
                     <div className="flex flex-wrap items-center gap-2.5">

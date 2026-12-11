@@ -112,7 +112,7 @@ export default function TeacherAuth() {
                   exit={{ opacity: 0, height: 0 }}
                   transition={{ duration: 0.25 }}
                 >
-                  <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
                     F.I.SH
                   </label>
                   <div className="relative">
@@ -133,7 +133,7 @@ export default function TeacherAuth() {
             </AnimatePresence>
 
             <div>
-              <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
                 Email
               </label>
               <div className="relative">
@@ -160,7 +160,7 @@ export default function TeacherAuth() {
                   exit={{ opacity: 0, height: 0 }}
                   transition={{ duration: 0.25 }}
                 >
-                  <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
                     Mutaxassislik fani
                   </label>
                   <div className="relative flex items-center">
@@ -186,7 +186,7 @@ export default function TeacherAuth() {
             </AnimatePresence>
 
             <div>
-              <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
                 Parol
               </label>
               <div className="relative">
@@ -235,7 +235,7 @@ export default function TeacherAuth() {
               <div className="absolute inset-0 flex items-center">
                 <div className="w-full border-t border-black/10" />
               </div>
-              <div className="relative flex justify-center text-[10px] font-bold uppercase tracking-widest">
+              <div className="relative flex justify-center text-xs font-bold uppercase tracking-widest">
                 <span className="px-3 bg-white/80 backdrop-blur-md rounded-full border border-neutral-200/80 py-0.5 text-gray-500">
                   {isLogin ? "Akkauntingiz yo'qmi?" : "Akkauntingiz bormi?"}
                 </span>
@@ -256,7 +256,7 @@ export default function TeacherAuth() {
           <div className="mt-8 md:hidden">
             <button 
               onClick={() => navigate('/')}
-              className="w-full flex items-center justify-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-gray-500 hover:text-black bg-transparent py-3 transition-colors border-t border-black/10"
+              className="w-full flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-wider text-gray-500 hover:text-black bg-transparent py-3 transition-colors border-t border-black/10"
             >
               <ArrowLeft className="w-4 h-4" strokeWidth={1.5} />
               Bosh sahifaga qaytish
@@ -266,7 +266,7 @@ export default function TeacherAuth() {
       </motion.div>
       
       <div className="mt-auto pb-6 text-center z-10 pt-8">
-        <p className="text-[10px] font-semibold tracking-[0.2em] uppercase text-gray-500">&copy; {new Date().getFullYear()} HB Ta'lim Diagnostikasi. Barcha huquqlar himoyalangan.</p>
+        <p className="text-xs font-semibold tracking-[0.2em] uppercase text-gray-500">&copy; {new Date().getFullYear()} HB Ta'lim Diagnostikasi. Barcha huquqlar himoyalangan.</p>
       </div>
     </div>
   );

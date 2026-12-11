@@ -57,14 +57,14 @@ export default function PwaInstallPrompt() {
                 <span className="truncate font-display font-bold">HB Diagnostikasi</span>
                 <span className="text-xs text-gray-500">Bahoingizni qog'ozsiz oling!</span>
               </div>
-              <p className="text-[11px] text-neutral-500 truncate">Telefonga yoki kompyuterga o'rnating</p>
+              <p className="text-xs text-neutral-500 truncate">Telefonga yoki kompyuterga o'rnating</p>
             </div>
           </div>
 
           <div className="flex items-center gap-1.5 flex-shrink-0">
             <button
               onClick={handleInstallClick}
-              className="bg-black text-white hover:bg-neutral-800 text-[11px] font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-md transition-all hover:scale-105 active:scale-95 uppercase tracking-wider"
+              className="bg-black text-white hover:bg-neutral-800 text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-md transition-all hover:scale-105 active:scale-95 uppercase tracking-wider"
             >
               <Download className="w-3.5 h-3.5" />
               <span>O'rnatish</span>

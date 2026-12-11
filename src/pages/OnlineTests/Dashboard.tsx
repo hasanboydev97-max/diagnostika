@@ -9,6 +9,7 @@ import TeacherProfileModal from '../../components/TeacherProfileModal';
 import AiTestCreatorModal from '../../components/AiTestCreatorModal';
 import MagicButton from '../../components/MagicButton';
 import { formatDate } from '../../utils/formatDate';
+import { Badge } from '../../components/ui';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
@@ -113,20 +114,20 @@ export default function OnlineTestsDashboard() {
                 <h1 className="text-sm font-semibold text-zinc-900 leading-tight">O'qituvchi Portali</h1>
                 {/* Plan Badge */}
                 {teacher?.plan === 'premium' ? (
-                  <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-700 border border-amber-500/20 uppercase tracking-wider">
+                  <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-700 border border-amber-500/20 uppercase tracking-wider">
                     Premium
                   </span>
                 ) : teacher?.plan === 'standard' ? (
-                  <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-zinc-950 text-white uppercase tracking-wider">
+                  <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-zinc-950 text-white uppercase tracking-wider">
                     Standard
                   </span>
                 ) : (
-                  <span className="text-[9px] font-medium px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-500 border border-zinc-200 uppercase tracking-wider">
+                  <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-500 border border-zinc-200 uppercase tracking-wider">
                     Free
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-zinc-500 font-medium">{teacher?.name}</p>
+              <p className="text-xs text-zinc-500 font-medium">{teacher?.name}</p>
             </div>
           </div>
           
@@ -238,7 +239,7 @@ export default function OnlineTestsDashboard() {
           <div className="w-full md:w-auto flex flex-wrap sm:flex-nowrap gap-2">
             <button
               onClick={() => navigate('/admin/omr-scanner')}
-              className="bg-white border border-zinc-200/80 text-zinc-700 hover:bg-zinc-50 px-4 py-2.5 rounded-xl font-bold text-[11px] uppercase tracking-wider flex items-center justify-center gap-2 transition-all duration-200 shadow-sm hover:border-zinc-300 hover:shadow-[3px_3px_0px_0px_#d4d4d8] hover:-translate-y-[1px] hover:-translate-x-[1px]"
+              className="bg-white border border-zinc-200/80 text-zinc-700 hover:bg-zinc-50 px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all duration-200 shadow-sm hover:border-zinc-300 hover:shadow-[3px_3px_0px_0px_#d4d4d8] hover:-translate-y-[1px] hover:-translate-x-[1px]"
               title="Kamera va ZipGrade orqali testlarni tekshirish"
             >
               <Scan size={14} className="text-zinc-800" />
@@ -246,7 +247,7 @@ export default function OnlineTestsDashboard() {
             </button>
             <button
               onClick={() => navigate('/admin/omr-generator')}
-              className="bg-white border border-zinc-200/80 text-zinc-700 hover:bg-zinc-50 px-4 py-2.5 rounded-xl font-bold text-[11px] uppercase tracking-wider flex items-center justify-center gap-2 transition-all duration-200 shadow-sm hover:border-zinc-300 hover:shadow-[3px_3px_0px_0px_#d4d4d8] hover:-translate-y-[1px] hover:-translate-x-[1px]"
+              className="bg-white border border-zinc-200/80 text-zinc-700 hover:bg-zinc-50 px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all duration-200 shadow-sm hover:border-zinc-300 hover:shadow-[3px_3px_0px_0px_#d4d4d8] hover:-translate-y-[1px] hover:-translate-x-[1px]"
               title="Test javoblar varaqasini chop etish uchun PDF yaratish"
             >
               <Printer size={14} className="text-zinc-500" />
@@ -254,7 +255,7 @@ export default function OnlineTestsDashboard() {
             </button>
             <button
               onClick={() => navigate('/games')}
-              className="bg-white border border-zinc-200/80 text-zinc-700 hover:bg-zinc-50 px-4 py-2.5 rounded-xl font-bold text-[11px] uppercase tracking-wider flex items-center justify-center gap-2 transition-all duration-200 shadow-sm hover:border-zinc-300 hover:shadow-[3px_3px_0px_0px_#d4d4d8] hover:-translate-y-[1px] hover:-translate-x-[1px]"
+              className="bg-white border border-zinc-200/80 text-zinc-700 hover:bg-zinc-50 px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all duration-200 shadow-sm hover:border-zinc-300 hover:shadow-[3px_3px_0px_0px_#d4d4d8] hover:-translate-y-[1px] hover:-translate-x-[1px]"
             >
               <Gamepad2 size={14} className="text-zinc-800" />
               O'yinlar
@@ -328,16 +329,9 @@ export default function OnlineTestsDashboard() {
                     <div className="flex items-center justify-between mb-4">
                       <div className="flex flex-wrap gap-2">
                         {test.isDiagnostic && (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#111111] text-white text-[10px] font-bold uppercase tracking-widest rounded-md shadow-sm">
-                            <Sparkles size={12} className="text-yellow-400" />
-                            AI Diagnostika
-                          </span>
+                          <Badge tone="ink" icon={<Sparkles size={12} aria-hidden="true" />}>AI diagnostika</Badge>
                         )}
-                        <span className={`inline-flex items-center px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-md ${
-                          test.isDiagnostic ? 'bg-zinc-100 text-zinc-600' : 'bg-zinc-100 text-zinc-700'
-                        }`}>
-                          {test.subject}
-                        </span>
+                        <Badge>{test.subject}</Badge>
                       </div>
                       <div className="flex items-center gap-0.5">
                       <button

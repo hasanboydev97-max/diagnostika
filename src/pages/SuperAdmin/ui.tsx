@@ -49,7 +49,7 @@ export function FilterChips<T extends string>({ options, value, onChange }: {
             role="tab"
             aria-selected={active}
             onClick={() => onChange(o.id)}
-            className={`text-[11px] font-semibold uppercase tracking-wider px-3 py-1.5 rounded-full border transition-colors ${
+            className={`text-xs font-semibold uppercase tracking-wider px-3 py-1.5 rounded-full border transition-colors ${
               active ? 'bg-black text-white border-black' : 'border-black/10 text-gray-500 hover:border-black/40 hover:text-black'
             }`}
           >
@@ -91,7 +91,7 @@ export function TableSkeleton({ rows = 6 }: { rows?: number }) {
 
 export function Th({ children, align = 'left' }: { children: ReactNode; align?: 'left' | 'right' }) {
   return (
-    <th className={`py-3 border-b border-black/10 text-[10px] font-semibold text-gray-500 uppercase tracking-widest ${align === 'right' ? 'text-right pr-2' : 'pr-6'}`}>
+    <th className={`py-3 border-b border-black/10 text-xs font-semibold text-gray-500 uppercase tracking-widest ${align === 'right' ? 'text-right pr-2' : 'pr-6'}`}>
       {children}
     </th>
   );
@@ -106,7 +106,7 @@ export function PlanBadge({ plan }: { plan: Plan }) {
       ? 'text-black border-black/60 bg-black/5'
       : 'text-gray-500 border-black/10';
   return (
-    <span className={`inline-block text-[10px] uppercase tracking-[0.2em] font-bold px-3 py-1 rounded-full border ${cls}`}>
+    <span className={`inline-block text-xs uppercase tracking-[0.2em] font-bold px-3 py-1 rounded-full border ${cls}`}>
       {PLAN_LABEL[plan] || plan}
     </span>
   );
@@ -124,7 +124,7 @@ const STATE: Record<SubState, { label: string; cls: string }> = {
 export function StateBadge({ state }: { state: SubState }) {
   const s = STATE[state];
   return (
-    <span className={`inline-block text-[10px] uppercase tracking-[0.15em] font-bold px-3 py-1 rounded-full border ${s.cls}`}>
+    <span className={`inline-block text-xs uppercase tracking-[0.15em] font-bold px-3 py-1 rounded-full border ${s.cls}`}>
       {s.label}
     </span>
   );

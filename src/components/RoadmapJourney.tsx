@@ -142,7 +142,7 @@ export default function RoadmapJourney({ data, score = 50 }: { data?: RoadmapSte
     <section className="space-y-6 relative max-w-4xl mx-auto pt-8">
       {/* Header */}
       <div className="text-center space-y-3 mb-12">
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-slate-50 text-slate-500 rounded-full text-[11px] font-bold tracking-widest uppercase border border-slate-200">
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-slate-50 text-slate-500 rounded-full text-xs font-bold tracking-widest uppercase border border-slate-200">
           <Map size={14} />
           Shaxsiy qadamlar
         </div>
@@ -218,7 +218,7 @@ export default function RoadmapJourney({ data, score = 50 }: { data?: RoadmapSte
                   >
                     <div className="p-5 md:p-6">
                       {/* Mobile Time Badge */}
-                      <div className="md:hidden text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-2">
+                      <div className="md:hidden text-xs font-bold uppercase tracking-widest text-gray-500 mb-2">
                         {step.time}
                       </div>
 
@@ -245,7 +245,7 @@ export default function RoadmapJourney({ data, score = 50 }: { data?: RoadmapSte
                           >
                             <div className="pt-4 mt-4 border-t border-slate-100 space-y-4">
                               <div>
-                                <div className="text-[10px] font-bold uppercase tracking-widest text-slate-500 flex items-center gap-2 mb-3">
+                                <div className="text-xs font-bold uppercase tracking-widest text-slate-500 flex items-center gap-2 mb-3">
                                   <Target size={13} className="text-black" /> Rejadagi amaliyotlar
                                 </div>
                                 <ul className="space-y-2">
@@ -265,7 +265,7 @@ export default function RoadmapJourney({ data, score = 50 }: { data?: RoadmapSte
                               <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-100 flex items-center gap-3">
                                 <CheckCircle2 size={20} className="text-emerald-600 shrink-0" />
                                 <div>
-                                  <div className="text-[9px] font-bold uppercase tracking-widest text-slate-500 mb-0.5">Kutilayotgan natija</div>
+                                  <div className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-0.5">Kutilayotgan natija</div>
                                   <div className="text-xs md:text-sm font-bold text-neutral-900">
                                     <FormattedText content={step.outcome} />
                                   </div>

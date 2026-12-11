@@ -158,7 +158,7 @@ export default function Login() {
           <form className="space-y-6 relative z-20" onSubmit={handleLogin}>
             
             <div>
-              <label htmlFor="id" className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
+              <label htmlFor="id" className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
                 {t('login.label_id')}
               </label>
               <div className="mt-2 relative">
@@ -178,7 +178,7 @@ export default function Login() {
             </div>
 
             <div>
-              <label htmlFor="pin" className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
+              <label htmlFor="pin" className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
                 {t('login.label_pin')}
               </label>
               <div className="mt-2 relative">
@@ -236,7 +236,7 @@ export default function Login() {
           <div className="mt-8 md:hidden">
             <button 
               onClick={() => navigate('/')}
-              className="w-full flex items-center justify-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-gray-500 hover:text-black bg-transparent py-3 transition-colors border-t border-black/10"
+              className="w-full flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-wider text-gray-500 hover:text-black bg-transparent py-3 transition-colors border-t border-black/10"
             >
               <ArrowLeft className="w-4 h-4" strokeWidth={1.5} />
               {t('login.back_home')}
@@ -246,7 +246,7 @@ export default function Login() {
       </motion.div>
       
       <div className="mt-auto pb-6 text-center z-10 pt-8">
-        <p className="text-[10px] font-semibold tracking-[0.2em] uppercase text-gray-500">&copy; {new Date().getFullYear()} {t('login.footer')}</p>
+        <p className="text-xs font-semibold tracking-[0.2em] uppercase text-gray-500">&copy; {new Date().getFullYear()} {t('login.footer')}</p>
       </div>
     </div>
   );

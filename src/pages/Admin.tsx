@@ -238,7 +238,7 @@ export default function Admin() {
         {activeTab === 'dashboard' ? (
           <div className="space-y-4">
             {allResults.length === 0 ? (
-              <div className="text-center py-16 text-[10px] tracking-widest uppercase font-semibold text-gray-500 border-b border-black/10">Hozircha natijalar yo'q.</div>
+              <div className="text-center py-16 text-xs tracking-widest uppercase font-semibold text-gray-500 border-b border-black/10">Hozircha natijalar yo'q.</div>
             ) : (
               <>
                 {/* Mobile Cards View */}
@@ -256,11 +256,11 @@ export default function Admin() {
                       </div>
                       <div className="flex justify-between items-center bg-white/50 backdrop-blur-sm p-4 rounded-xl border border-white/50">
                         <div>
-                          <div className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-1">ID / LOGIN</div>
+                          <div className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-1">ID / LOGIN</div>
                           <div className="font-mono text-sm tracking-wider text-black">{r.id}</div>
                         </div>
                         <div className="text-right">
-                          <div className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-1">PAROL (PIN)</div>
+                          <div className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-1">PAROL (PIN)</div>
                           <div className="font-mono text-sm tracking-wider text-black">{r.pin || '---'}</div>
                         </div>
                       </div>
@@ -276,12 +276,12 @@ export default function Admin() {
                   <table className="w-full text-left whitespace-nowrap border-collapse">
                     <thead>
                       <tr>
-                        <th className="py-4 border-b border-black/10 text-[10px] font-semibold text-gray-500 uppercase tracking-widest">O'quvchi</th>
-                        <th className="py-4 border-b border-black/10 text-[10px] font-semibold text-gray-500 uppercase tracking-widest pl-6">Sinf / Sana</th>
-                        <th className="py-4 border-b border-black/10 text-[10px] font-semibold text-gray-500 uppercase tracking-widest pl-6">Natija</th>
-                        <th className="py-4 border-b border-black/10 text-[10px] font-semibold text-gray-500 uppercase tracking-widest pl-6">Login (ID)</th>
-                        <th className="py-4 border-b border-black/10 text-[10px] font-semibold text-gray-500 uppercase tracking-widest pl-6">Parol (PIN)</th>
-                        <th className="py-4 border-b border-black/10 text-[10px] font-semibold text-gray-500 uppercase tracking-widest text-right">Amallar</th>
+                        <th className="py-4 border-b border-black/10 text-xs font-semibold text-gray-500 uppercase tracking-widest">O'quvchi</th>
+                        <th className="py-4 border-b border-black/10 text-xs font-semibold text-gray-500 uppercase tracking-widest pl-6">Sinf / Sana</th>
+                        <th className="py-4 border-b border-black/10 text-xs font-semibold text-gray-500 uppercase tracking-widest pl-6">Natija</th>
+                        <th className="py-4 border-b border-black/10 text-xs font-semibold text-gray-500 uppercase tracking-widest pl-6">Login (ID)</th>
+                        <th className="py-4 border-b border-black/10 text-xs font-semibold text-gray-500 uppercase tracking-widest pl-6">Parol (PIN)</th>
+                        <th className="py-4 border-b border-black/10 text-xs font-semibold text-gray-500 uppercase tracking-widest text-right">Amallar</th>
                       </tr>
                     </thead>
                     <motion.tbody
@@ -316,7 +316,7 @@ export default function Admin() {
                           <td className="py-6 pl-6 font-mono text-sm tracking-widest text-black">{r.id}</td>
                           <td className="py-6 pl-6 font-mono text-sm tracking-widest text-gray-500">{r.pin || '---'}</td>
                           <td className="py-6 pr-4 md:pr-0 text-right">
-                            <button onClick={() => navigate('/summary/' + r.id)} className="border border-black/10 hover:border-black text-black px-4 py-2 text-[10px] uppercase tracking-widest font-bold transition-colors rounded-lg">
+                            <button onClick={() => navigate('/summary/' + r.id)} className="border border-black/10 hover:border-black text-black px-4 py-2 text-xs uppercase tracking-widest font-bold transition-colors rounded-lg">
                               Ko'rish
                             </button>
                           </td>
@@ -342,11 +342,11 @@ export default function Admin() {
               
               <div className="flex flex-col sm:flex-row justify-center gap-6">
                 <div className="p-6 md:p-8 border border-white/50 bg-white/50 backdrop-blur-md rounded-2xl flex-1 max-w-[280px] mx-auto sm:mx-0 w-full shadow-sm">
-                  <div className="text-[10px] font-bold text-gray-500 mb-3 uppercase tracking-[0.3em]">Login (ID)</div>
+                  <div className="text-xs font-bold text-gray-500 mb-3 uppercase tracking-[0.3em]">Login (ID)</div>
                   <div className="text-4xl md:text-5xl font-medium tracking-widest text-black select-all">{generatedCredentials.id}</div>
                 </div>
                 <div className="p-6 md:p-8 border border-white/50 bg-white/50 backdrop-blur-md rounded-2xl flex-1 max-w-[280px] mx-auto sm:mx-0 w-full shadow-sm">
-                  <div className="text-[10px] font-bold text-gray-500 mb-3 uppercase tracking-[0.3em]">Parol (PIN)</div>
+                  <div className="text-xs font-bold text-gray-500 mb-3 uppercase tracking-[0.3em]">Parol (PIN)</div>
                   <div className="text-4xl md:text-5xl font-medium tracking-widest text-black select-all">{generatedCredentials.pin}</div>
                 </div>
               </div>
@@ -374,11 +374,11 @@ export default function Admin() {
             <form onSubmit={handleSubmit} className="flex flex-col gap-16 md:gap-24">
               <div className="grid grid-cols-1 md:grid-cols-12 gap-12 lg:gap-24">
                 <div className="md:col-span-4">
-                  <h2 className="text-[10px] font-semibold tracking-[0.3em] uppercase text-gray-500 mb-6">O'quvchi ma'lumotlari</h2>
+                  <h2 className="text-xs font-semibold tracking-[0.3em] uppercase text-gray-500 mb-6">O'quvchi ma'lumotlari</h2>
                 </div>
                 <div className="md:col-span-8 flex flex-col md:flex-row gap-8 md:gap-12">
                   <div className="flex-1">
-                    <label htmlFor="admin-field-1" className="block text-[10px] font-bold tracking-[0.2em] uppercase text-gray-500 mb-4">Ism-familiya</label>
+                    <label htmlFor="admin-field-1" className="block text-xs font-bold tracking-[0.2em] uppercase text-gray-500 mb-4">Ism-familiya</label>
                     <input id="admin-field-1" 
                       type="text" 
                       value={studentName}
@@ -389,7 +389,7 @@ export default function Admin() {
                     />
                   </div>
                   <div className="w-full md:w-48 relative">
-                    <label className="block text-[10px] font-bold tracking-[0.2em] uppercase text-gray-500 mb-4">Sinf</label>
+                    <label className="block text-xs font-bold tracking-[0.2em] uppercase text-gray-500 mb-4">Sinf</label>
                     <div 
                       onClick={() => setIsSelectOpen(!isSelectOpen)}
                       className="w-full border-b border-black/20 pb-3 bg-transparent text-lg md:text-xl cursor-pointer flex justify-between items-center transition-colors hover:border-black"
@@ -423,7 +423,7 @@ export default function Admin() {
                 <div className="md:col-span-4">
                   <div className="md:sticky md:top-32 flex flex-col gap-6">
                     <div>
-                      <h2 className="text-[10px] font-semibold tracking-[0.3em] uppercase text-gray-500 mb-2">Imtihon savollari</h2>
+                      <h2 className="text-xs font-semibold tracking-[0.3em] uppercase text-gray-500 mb-2">Imtihon savollari</h2>
                       <p className="text-xl font-medium tracking-tight">O'quvchi to'g'ri topgan savollarni belgilang</p>
                     </div>
                     
@@ -476,7 +476,7 @@ export default function Admin() {
                     <div className="bg-black text-white p-6 md:p-8 rounded-2xl mb-8 shadow-2xl">
                       <div className="flex justify-between items-start mb-6">
                         <div>
-                          <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-gray-400 mb-2">Tezkor Kiritish Rejimi</h3>
+                          <h3 className="text-xs font-bold uppercase tracking-[0.3em] text-gray-400 mb-2">Tezkor Kiritish Rejimi</h3>
                           <p className="text-lg md:text-xl font-medium tracking-tight">To'g'ri bo'lsa <kbd className="bg-white/20 px-2 py-1 rounded mx-1 font-mono">1</kbd>, noto'g'ri bo'lsa <kbd className="bg-white/20 px-2 py-1 rounded mx-1 font-mono">0</kbd> bosing.</p>
                         </div>
                         <div className="text-3xl md:text-4xl font-black tracking-tighter text-white/50">{currentIndex + 1}<span className="text-xl">/{currentBlueprint.length}</span></div>
@@ -490,10 +490,10 @@ export default function Admin() {
                             className={`p-4 rounded-xl border flex items-center justify-between cursor-pointer transition-all duration-300 ${idx === currentIndex ? 'border-white bg-white/10 scale-[1.02] shadow-lg ring-1 ring-white/50' : 'border-white/10 opacity-50 hover:opacity-100 hover:bg-white/5'}`}
                           >
                             <div className="flex items-center gap-4">
-                              <span className="font-mono text-[10px] text-gray-400 font-bold w-6">#{String(idx + 1).padStart(2, '0')}</span>
+                              <span className="font-mono text-xs text-gray-400 font-bold w-6">#{String(idx + 1).padStart(2, '0')}</span>
                               <div className="flex flex-col">
                                 <span className="font-medium text-sm md:text-base">{q.topic}</span>
-                                <span className="text-[9px] text-gray-400 uppercase tracking-widest font-bold mt-1">{q.category} &bull; {q.difficulty}</span>
+                                <span className="text-xs text-gray-400 uppercase tracking-widest font-bold mt-1">{q.category} &bull; {q.difficulty}</span>
                               </div>
                             </div>
                             <div className={`w-6 h-6 rounded flex items-center justify-center transition-colors ${questionResults[q.id] ? 'bg-white text-black' : 'border border-white/20 text-transparent'}`}>
@@ -511,7 +511,7 @@ export default function Admin() {
                     return (
                       <div key={category} className="space-y-6">
                         <div className="flex items-center justify-between border-b border-black/10 pb-4">
-                          <h4 className="text-[10px] font-bold text-gray-500 uppercase tracking-[0.3em]">
+                          <h4 className="text-xs font-bold text-gray-500 uppercase tracking-[0.3em]">
                             {category}
                           </h4>
                         </div>
@@ -526,7 +526,7 @@ export default function Admin() {
                                 className={`cursor-pointer border p-5 flex flex-col gap-4 transition-all duration-300 ${isCorrect ? 'border-black bg-black text-white' : 'border-black/10 bg-transparent text-black hover:border-black/30'}`}
                               >
                                 <div className="flex justify-between items-start">
-                                  <span className={`text-[10px] font-bold tracking-widest ${isCorrect ? 'text-gray-400' : 'text-gray-400'}`}>#{String(q.id).padStart(2, '0')}</span>
+                                  <span className={`text-xs font-bold tracking-widest ${isCorrect ? 'text-gray-400' : 'text-gray-400'}`}>#{String(q.id).padStart(2, '0')}</span>
                                   <div className={`w-5 h-5 border flex items-center justify-center transition-colors ${isCorrect ? 'border-white text-white' : 'border-black/20 text-transparent'}`}>
                                     {isCorrect && <Check className="w-3 h-3" />}
                                   </div>
@@ -535,10 +535,10 @@ export default function Admin() {
                                   {q.topic}
                                 </div>
                                 <div className="flex items-center gap-3 mt-auto pt-4">
-                                  <span className={`text-[9px] uppercase tracking-[0.2em] font-bold ${isCorrect ? 'text-gray-500' : 'text-gray-500'}`}>
+                                  <span className={`text-xs uppercase tracking-[0.2em] font-bold ${isCorrect ? 'text-gray-500' : 'text-gray-500'}`}>
                                     {q.difficulty}
                                   </span>
-                                  <span className={`text-[9px] uppercase tracking-[0.2em] font-bold truncate max-w-[150px] ${isCorrect ? 'text-gray-500' : 'text-gray-500'}`}>
+                                  <span className={`text-xs uppercase tracking-[0.2em] font-bold truncate max-w-[150px] ${isCorrect ? 'text-gray-500' : 'text-gray-500'}`}>
                                     {q.skill}
                                   </span>
                                 </div>

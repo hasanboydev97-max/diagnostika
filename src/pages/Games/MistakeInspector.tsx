@@ -295,7 +295,7 @@ const MistakeInspector = () => {
                 <AnimatePresence>
                   {combo >= 2 && (
                     <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }}
-                      className="px-3 py-1 bg-amber-50 text-amber-700 rounded-full text-[10px] font-bold uppercase tracking-wider border border-amber-200 flex items-center gap-1"
+                      className="px-3 py-1 bg-amber-50 text-amber-700 rounded-full text-xs font-bold uppercase tracking-wider border border-amber-200 flex items-center gap-1"
                     >
                       <Flame className="w-3.5 h-3.5 fill-amber-500 text-amber-500" /> x{combo} Combo
                     </motion.div>
@@ -314,7 +314,7 @@ const MistakeInspector = () => {
                   />
                 </div>
                 
-                <span className="px-3 py-1 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold uppercase tracking-wider mb-3 inline-block mt-1">
+                <span className="px-3 py-1 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold uppercase tracking-wider mb-3 inline-block mt-1">
                   {currentTask.category}
                 </span>
                 <h2 className="text-xl md:text-2xl font-bold tracking-tight text-zinc-900 mb-2">
@@ -395,7 +395,7 @@ const MistakeInspector = () => {
                     {score} <span className="text-sm text-zinc-500 font-semibold ml-2">ball</span>
                   </div>
                   {combo > 0 && (
-                    <div className="mt-3 px-3 py-0.5 bg-amber-100 text-amber-800 rounded-full text-[10px] font-bold uppercase tracking-wider border border-amber-200">
+                    <div className="mt-3 px-3 py-0.5 bg-amber-100 text-amber-800 rounded-full text-xs font-bold uppercase tracking-wider border border-amber-200">
                       Max Combo: {combo}x
                     </div>
                   )}

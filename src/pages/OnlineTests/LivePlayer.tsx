@@ -196,7 +196,7 @@ export default function LivePlayer() {
     <div className="min-h-screen bg-[#fdfdfd] text-[#111111] font-sans selection:bg-black selection:text-white flex flex-col">
 
       {/* ✅ Connection status indicator — top right */}
-      <div className={`fixed top-3 right-3 z-50 flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider transition-all duration-500 ${
+      <div className={`fixed top-3 right-3 z-50 flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-500 ${
         isConnected
           ? 'bg-green-50 text-green-600 border border-green-200'
           : 'bg-zinc-50 text-zinc-600 border border-zinc-200 animate-pulse'

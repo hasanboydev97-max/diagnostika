@@ -107,7 +107,7 @@ export default function SubscriptionsTab({ teachers, filter, onFilterChange, onU
                       {t.requestedPlan ? (
                         <div className="flex flex-col gap-0.5">
                           <span className="text-xs font-semibold uppercase">{t.requestedPlan}</span>
-                          <span className="text-[11px] font-mono text-gray-500 max-w-[220px] truncate" title={t.paymentNote || ''}>
+                          <span className="text-xs font-mono text-gray-500 max-w-[220px] truncate" title={t.paymentNote || ''}>
                             {t.paymentNote || <span className="text-gray-300">Chek biriktirilmagan</span>}
                           </span>
                         </div>
@@ -216,7 +216,7 @@ function PlanForm({ teacher, onClose, onSubmit }: { teacher: AdminTeacher; onClo
       </div>
 
       <fieldset className="mb-5">
-        <legend className="text-[10px] font-semibold uppercase tracking-widest text-gray-500 mb-2">Tarif</legend>
+        <legend className="text-xs font-semibold uppercase tracking-widest text-gray-500 mb-2">Tarif</legend>
         <div className="grid grid-cols-3 gap-2">
           {(['free', 'standard', 'premium'] as Plan[]).map(p => (
             <label key={p} className={`text-center cursor-pointer text-xs font-semibold uppercase tracking-wider py-2.5 rounded-xl border transition-colors ${
@@ -231,7 +231,7 @@ function PlanForm({ teacher, onClose, onSubmit }: { teacher: AdminTeacher; onClo
 
       {plan !== 'free' && (
         <fieldset className="mb-5">
-          <legend className="text-[10px] font-semibold uppercase tracking-widest text-gray-500 mb-2">Muddat</legend>
+          <legend className="text-xs font-semibold uppercase tracking-widest text-gray-500 mb-2">Muddat</legend>
           <div className="grid grid-cols-4 gap-2">
             {DURATIONS.map(d => (
               <label key={d.days} className={`text-center cursor-pointer text-xs font-semibold py-2.5 rounded-xl border transition-colors ${

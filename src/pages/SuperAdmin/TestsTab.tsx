@@ -35,9 +35,9 @@ export default function TestsTab({ tests }: { tests: AdminTest[] | null }) {
                   <td className="py-4 pr-6">
                     <div className="font-medium text-base flex items-center gap-2 max-w-[360px]">
                       <span className="truncate" title={t.title}>{t.title}</span>
-                      {t.isDiagnostic && <span className="text-[9px] uppercase tracking-widest font-bold border border-black/20 px-1.5 py-0.5 rounded shrink-0">Diagnostika</span>}
+                      {t.isDiagnostic && <span className="text-xs uppercase tracking-widest font-bold border border-black/20 px-1.5 py-0.5 rounded shrink-0">Diagnostika</span>}
                     </div>
-                    <div className="text-[11px] font-mono text-gray-500 uppercase">#{t.id}{t.grade ? ` · ${t.grade}-sinf` : ''}</div>
+                    <div className="text-xs font-mono text-gray-500 uppercase">#{t.id}{t.grade ? ` · ${t.grade}-sinf` : ''}</div>
                   </td>
                   <td className="py-4 pr-6">
                     <div className="text-sm font-medium">{t.teacher?.name || "Noma'lum"}</div>

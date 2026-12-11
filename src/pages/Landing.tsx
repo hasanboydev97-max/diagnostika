@@ -198,7 +198,7 @@ export default function Landing() {
                 <div>
                   <div className="flex items-center gap-2 mb-2">
                     <h3 className="text-2xl md:text-3xl font-medium transition-all duration-300 group-hover:translate-x-1">O'yinlar</h3>
-                    <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200 uppercase tracking-wider">
+                    <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200 uppercase tracking-wider">
                       Yangi
                     </span>
                   </div>
@@ -253,7 +253,7 @@ export default function Landing() {
                 <div>
                   <div className="flex items-center gap-2 mb-2">
                     <h3 className="text-2xl md:text-3xl font-medium transition-all duration-300 group-hover:translate-x-1">OMR & ZipGrade Skanner</h3>
-                    <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 border border-indigo-200 uppercase tracking-wider">
+                    <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 border border-indigo-200 uppercase tracking-wider">
                       Yangi
                     </span>
                   </div>
@@ -327,7 +327,7 @@ export default function Landing() {
                   }`}
                 >
                   <span>Yillik</span>
-                  <span className="bg-emerald-700 text-white text-[9px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider">
+                  <span className="bg-emerald-700 text-white text-xs font-bold px-1.5 py-0.5 rounded uppercase tracking-wider">
                     -20%
                   </span>
                 </button>
@@ -353,7 +353,7 @@ export default function Landing() {
               <div className="relative z-10 flex flex-col md:flex-row md:items-start justify-between gap-6">
                 <div>
                   <div className="flex items-center gap-3 mb-2">
-                    <span className="text-[10px] font-semibold tracking-[0.3em] uppercase text-gray-500">BOSHLANG'ICH</span>
+                    <span className="text-xs font-semibold tracking-[0.3em] uppercase text-gray-500">BOSHLANG'ICH</span>
                   </div>
                   <h3 className="text-2xl md:text-3xl font-medium tracking-tight mb-2 group-hover:translate-x-1 transition-transform duration-300">
                     Free (Bepul)
@@ -412,7 +412,7 @@ export default function Landing() {
               <div className="relative z-10 flex flex-col md:flex-row md:items-start justify-between gap-6">
                 <div>
                   <div className="flex items-center gap-3 mb-2">
-                    <span className="text-[10px] font-semibold tracking-[0.3em] uppercase bg-black text-white group-hover:bg-amber-400 group-hover:text-black transition-colors px-2.5 py-0.5 rounded-full">
+                    <span className="text-xs font-semibold tracking-[0.3em] uppercase bg-black text-white group-hover:bg-amber-400 group-hover:text-black transition-colors px-2.5 py-0.5 rounded-full">
                       ENG OMMABOP
                     </span>
                   </div>
@@ -480,7 +480,7 @@ export default function Landing() {
               <div className="relative z-10 flex flex-col md:flex-row md:items-start justify-between gap-6">
                 <div>
                   <div className="flex items-center gap-3 mb-2">
-                    <span className="text-[10px] font-semibold tracking-[0.3em] uppercase bg-amber-400/20 text-amber-300 border border-amber-400/30 px-2.5 py-0.5 rounded-full">
+                    <span className="text-xs font-semibold tracking-[0.3em] uppercase bg-amber-400/20 text-amber-300 border border-amber-400/30 px-2.5 py-0.5 rounded-full">
                       PROFESSIONAL / MAKTAB
                     </span>
                   </div>
@@ -631,13 +631,13 @@ export default function Landing() {
                   
                   {/* Language Selection */}
                   <div className="space-y-3">
-                    <span className="block text-[10px] font-bold text-black/40 uppercase tracking-[0.3em]">{t('landing.settings_language')}</span>
+                    <span className="block text-xs font-bold text-black/40 uppercase tracking-[0.3em]">{t('landing.settings_language')}</span>
                     <div className="flex bg-black/[0.04] p-1 rounded-[14px]">
                       {['uz', 'ru', 'en'].map(lang => (
                         <button
                           key={lang}
                           onClick={() => i18n.changeLanguage(lang)}
-                          className={`flex-1 py-2 text-[11px] tracking-wide font-semibold rounded-[10px] transition-all duration-300 uppercase ${
+                          className={`flex-1 py-2 text-xs tracking-wide font-semibold rounded-[10px] transition-all duration-300 uppercase ${
                             i18n.language === lang || (!i18n.language && lang==='uz') 
                               ? 'bg-white shadow-[0_2px_10px_rgba(0,0,0,0.06)] text-black scale-[1.02]' 
                               : 'text-black/50 hover:text-black hover:bg-black/[0.02]'
@@ -651,11 +651,11 @@ export default function Landing() {
 
                   {/* Type Selection */}
                   <div className="space-y-3">
-                    <span className="block text-[10px] font-bold text-black/40 uppercase tracking-[0.3em]">{t('landing.settings_style')}</span>
+                    <span className="block text-xs font-bold text-black/40 uppercase tracking-[0.3em]">{t('landing.settings_style')}</span>
                     <div className="flex bg-black/[0.04] p-1 rounded-[14px]">
                       <button
                         onClick={() => setIsMinimal(false)}
-                        className={`flex-1 py-2 px-1 text-[11px] leading-tight font-semibold rounded-[10px] transition-all duration-300 ${
+                        className={`flex-1 py-2 px-1 text-xs leading-tight font-semibold rounded-[10px] transition-all duration-300 ${
                           !isMinimal 
                             ? 'bg-white shadow-[0_2px_10px_rgba(0,0,0,0.06)] text-black scale-[1.02]' 
                             : 'text-black/50 hover:text-black hover:bg-black/[0.02]'
@@ -665,7 +665,7 @@ export default function Landing() {
                       </button>
                       <button
                         onClick={() => setIsMinimal(true)}
-                        className={`flex-1 py-2 px-1 text-[11px] leading-tight font-semibold rounded-[10px] transition-all duration-300 ${
+                        className={`flex-1 py-2 px-1 text-xs leading-tight font-semibold rounded-[10px] transition-all duration-300 ${
                           isMinimal 
                             ? 'bg-white shadow-[0_2px_10px_rgba(0,0,0,0.06)] text-black scale-[1.02]' 
                             : 'text-black/50 hover:text-black hover:bg-black/[0.02]'
@@ -686,7 +686,7 @@ export default function Landing() {
                         transition={{ duration: 0.3 }}
                         className="space-y-4 overflow-hidden pt-1 pb-3 -mx-2 px-2"
                       >
-                        <span className="block text-[10px] font-bold text-black/40 uppercase tracking-[0.3em]">{t('landing.settings_colors')}</span>
+                        <span className="block text-xs font-bold text-black/40 uppercase tracking-[0.3em]">{t('landing.settings_colors')}</span>
                         <div className="flex flex-wrap gap-3">
                           {palettes.map((p, idx) => (
                             <button
@@ -770,7 +770,7 @@ export default function Landing() {
               {/* Payment Details */}
               <div className="space-y-4 mb-6">
                 <div className="p-4 rounded-2xl bg-neutral-900 text-white border border-neutral-800">
-                  <span className="text-[10px] font-bold text-amber-400 uppercase tracking-widest block mb-1">
+                  <span className="text-xs font-bold text-amber-400 uppercase tracking-widest block mb-1">
                     💳 KARTA RAQAMI (CLICK / PAYME)
                   </span>
                   <div className="flex items-center justify-between gap-2">
@@ -790,7 +790,7 @@ export default function Landing() {
                       <span>{copiedCard ? 'Nusxalandi' : 'Nusxalash'}</span>
                     </button>
                   </div>
-                  <span className="text-[11px] text-neutral-400 block mt-1">Egasining ismi: HB DIAGNOSTIKA MCHJ</span>
+                  <span className="text-xs text-neutral-400 block mt-1">Egasining ismi: HB DIAGNOSTIKA MCHJ</span>
                 </div>
 
                 <div className="flex items-center justify-between text-xs text-neutral-500 p-2">

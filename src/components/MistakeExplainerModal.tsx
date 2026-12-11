@@ -127,7 +127,7 @@ export default function MistakeExplainerModal({
                   <div className="flex items-center gap-2 p-2.5 bg-red-50 text-red-800 rounded-xl border border-red-100">
                     <XCircle className="w-4 h-4 shrink-0 text-red-500" />
                     <div>
-                      <div className="text-[10px] text-red-600 font-bold uppercase">Sizning javobingiz:</div>
+                      <div className="text-xs text-red-600 font-bold uppercase">Sizning javobingiz:</div>
                       <div className="font-semibold">{question.studentAnswer}</div>
                     </div>
                   </div>
@@ -136,7 +136,7 @@ export default function MistakeExplainerModal({
                   <div className="flex items-center gap-2 p-2.5 bg-green-50 text-green-800 rounded-xl border border-green-100">
                     <CheckCircle2 className="w-4 h-4 shrink-0 text-green-600" />
                     <div>
-                      <div className="text-[10px] text-green-600 font-bold uppercase">To'g'ri javob:</div>
+                      <div className="text-xs text-green-600 font-bold uppercase">To'g'ri javob:</div>
                       <div className="font-semibold">{question.correctAnswer}</div>
                     </div>
                   </div>

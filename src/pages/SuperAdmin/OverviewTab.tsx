@@ -24,7 +24,7 @@ function Kpi({ label, value, sub, onClick, highlight }: {
         highlight ? 'border-amber-500/40 bg-amber-500/5' : 'border-black/10 bg-white/60'
       } ${onClick ? 'hover:border-black/40 group' : ''}`}
     >
-      <span className="text-[10px] font-semibold tracking-[0.15em] uppercase text-gray-500 flex items-center justify-between">
+      <span className="text-xs font-semibold tracking-[0.15em] uppercase text-gray-500 flex items-center justify-between">
         {label}
         {onClick && <ArrowRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity" />}
       </span>
@@ -49,7 +49,7 @@ function ActivityChart({ data }: { data: AdminOverview['activity'] }) {
   return (
     <div>
       <div className="flex items-baseline justify-between mb-4">
-        <h3 className="text-[10px] font-semibold tracking-[0.3em] uppercase text-gray-500">Natijalar · oxirgi 14 kun</h3>
+        <h3 className="text-xs font-semibold tracking-[0.3em] uppercase text-gray-500">Natijalar · oxirgi 14 kun</h3>
         <span className="text-sm text-gray-500 tabular-nums">Jami: <b className="text-black font-semibold">{total}</b></span>
       </div>
 
@@ -94,7 +94,7 @@ function ActivityChart({ data }: { data: AdminOverview['activity'] }) {
         )}
 
         {/* X o'qi: faqat har 2-kun yorlig'i */}
-        <div className="absolute inset-x-0 bottom-0 flex gap-[2px] text-[10px] text-gray-500 tabular-nums">
+        <div className="absolute inset-x-0 bottom-0 flex gap-[2px] text-xs text-gray-500 tabular-nums">
           {data.map((d, i) => (
             <span key={d.date} className="flex-1 text-center">{i % 2 === 1 || i === data.length - 1 ? label(d.date) : ''}</span>
           ))}
@@ -112,7 +112,7 @@ function PlanDistribution({ plans, total }: { plans: Record<Plan, number>; total
   ];
   return (
     <div>
-      <h3 className="text-[10px] font-semibold tracking-[0.3em] uppercase text-gray-500 mb-4">Tariflar taqsimoti</h3>
+      <h3 className="text-xs font-semibold tracking-[0.3em] uppercase text-gray-500 mb-4">Tariflar taqsimoti</h3>
       <div className="flex flex-col gap-4">
         {rows.map(r => {
           const n = plans[r.id] || 0;
@@ -198,8 +198,8 @@ function RecentList({ title, items, empty, onMore }: {
   return (
     <div>
       <div className="flex items-center justify-between border-b border-black/10 pb-3">
-        <h3 className="text-[10px] font-semibold tracking-[0.3em] uppercase text-gray-500">{title}</h3>
-        <button onClick={onMore} className="text-[10px] font-semibold uppercase tracking-wider text-gray-500 hover:text-black">Barchasi →</button>
+        <h3 className="text-xs font-semibold tracking-[0.3em] uppercase text-gray-500">{title}</h3>
+        <button onClick={onMore} className="text-xs font-semibold uppercase tracking-wider text-gray-500 hover:text-black">Barchasi →</button>
       </div>
       {items.length === 0 ? (
         <p className="text-gray-500 py-8 text-sm">{empty}</p>

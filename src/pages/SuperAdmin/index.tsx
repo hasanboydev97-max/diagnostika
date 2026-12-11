@@ -148,10 +148,10 @@ export default function SuperAdmin() {
           {/* ─── Yon panel ─────────────────────────────────────────────── */}
           <aside className="lg:col-span-3 lg:sticky lg:top-12 h-fit flex flex-col gap-6">
             <div>
-              <button onClick={() => navigate('/online-tests')} className="text-[10px] font-semibold tracking-[0.2em] uppercase text-gray-500 hover:text-black flex items-center gap-1.5 mb-6">
+              <button onClick={() => navigate('/online-tests')} className="text-xs font-semibold tracking-[0.2em] uppercase text-gray-500 hover:text-black flex items-center gap-1.5 mb-6">
                 <ArrowLeft className="w-3.5 h-3.5" /> Panelga qaytish
               </button>
-              <span className="text-[10px] font-semibold tracking-[0.3em] uppercase text-gray-500 flex items-center gap-2 mb-3">
+              <span className="text-xs font-semibold tracking-[0.3em] uppercase text-gray-500 flex items-center gap-2 mb-3">
                 <ShieldAlert className="w-3.5 h-3.5" /> Boshqaruv
               </span>
               <h1 className="text-3xl md:text-4xl font-medium tracking-tight">Super Admin</h1>
@@ -176,7 +176,7 @@ export default function SuperAdmin() {
                       {tab.label}
                     </span>
                     {tab.badge ? (
-                      <span className="bg-amber-500 text-black text-[10px] font-extrabold min-w-5 h-5 px-1.5 rounded-full flex items-center justify-center" aria-label={`${tab.badge} ta kutilayotgan so'rov`}>
+                      <span className="bg-amber-500 text-black text-xs font-extrabold min-w-5 h-5 px-1.5 rounded-full flex items-center justify-center" aria-label={`${tab.badge} ta kutilayotgan so'rov`}>
                         {tab.badge}
                       </span>
                     ) : null}

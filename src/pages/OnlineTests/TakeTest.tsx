@@ -54,7 +54,7 @@ function TimerRing({ timeLeft, totalTime }: { timeLeft: number; totalTime: numbe
           />
         </svg>
       </div>
-      <span className="text-[11px] font-bold uppercase tracking-[0.2em]">
+      <span className="text-xs font-bold uppercase tracking-[0.2em]">
         {formatTime(timeLeft)}
       </span>
     </div>
@@ -723,7 +723,7 @@ export default function TakeTest() {
         <MeshGradient />
         <div className="bg-[#fdfdfd] shadow-2xl p-12 rounded-[2rem] flex flex-col items-center relative z-10">
           <div className="w-6 h-6 border-2 border-black/10 border-t-black rounded-full animate-spin mb-4"></div>
-          <p className="text-black font-semibold text-[10px] uppercase tracking-[0.3em]">Yuklanmoqda</p>
+          <p className="text-black font-semibold text-xs uppercase tracking-[0.3em]">Yuklanmoqda</p>
         </div>
       </div>
     );
@@ -738,7 +738,7 @@ export default function TakeTest() {
           <p className="text-gray-500 text-sm mb-8 leading-relaxed">
             Ushbu test <strong>{formatDateTime(test.startTime)}</strong> sanasida ochiladi.
           </p>
-          <button onClick={() => navigate('/online-tests')} className="text-[10px] font-bold uppercase tracking-[0.2em] text-black border-b border-black pb-1 hover:text-gray-500 transition-colors">
+          <button onClick={() => navigate('/online-tests')} className="text-xs font-bold uppercase tracking-[0.2em] text-black border-b border-black pb-1 hover:text-gray-500 transition-colors">
             Ortga qaytish
           </button>
         </div>
@@ -754,7 +754,7 @@ export default function TakeTest() {
           <AlertTriangle className="mx-auto text-black mb-6" size={40} strokeWidth={1.5} />
           <h1 className="text-xl font-medium text-black mb-2 tracking-tight">Test yopilgan</h1>
           <p className="text-gray-500 text-sm mb-8 leading-relaxed">Ushbu test qabul qilishni to'xtatgan.</p>
-          <button onClick={() => navigate('/online-tests')} className="text-[10px] font-bold uppercase tracking-[0.2em] text-black border-b border-black pb-1 hover:text-gray-500 transition-colors">
+          <button onClick={() => navigate('/online-tests')} className="text-xs font-bold uppercase tracking-[0.2em] text-black border-b border-black pb-1 hover:text-gray-500 transition-colors">
             Ortga qaytish
           </button>
         </div>
@@ -773,7 +773,7 @@ export default function TakeTest() {
         />
         <div className="bg-white/60 backdrop-blur-xl border border-white/50 shadow-[0_8px_30px_rgb(0,0,0,0.04)] p-5 md:p-10 rounded-2xl md:rounded-[2rem] max-w-lg w-full relative z-10">
           <button onClick={() => navigate('/online-tests')} onMouseEnter={() => setIsHovering(true)} onMouseLeave={() => setIsHovering(false)}
-            className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-gray-500 hover:text-black transition-colors mb-10">
+            className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-gray-500 hover:text-black transition-colors mb-10">
             <ArrowLeft size={14} /> Ortga
           </button>
           <h1 className="text-3xl font-medium text-black mb-4 tracking-tight leading-tight">{test.title}</h1>
@@ -818,7 +818,7 @@ export default function TakeTest() {
             ) : (
               <>
                 <div>
-                  <label htmlFor="taketest-field-1" className="block text-[10px] font-bold text-gray-600 uppercase tracking-[0.2em] mb-3">To'liq ismingizni kiriting</label>
+                  <label htmlFor="taketest-field-1" className="block text-xs font-bold text-gray-600 uppercase tracking-[0.2em] mb-3">To'liq ismingizni kiriting</label>
                   <input id="taketest-field-1" type="text" value={studentName} onChange={e => setStudentName(e.target.value)}
                     onKeyDown={e => e.key === 'Enter' && handleStart()}
                     onMouseEnter={() => setIsHovering(true)} onMouseLeave={() => setIsHovering(false)}
@@ -893,10 +893,10 @@ export default function TakeTest() {
       <header className="border-b border-zinc-200 px-6 h-14 flex items-center justify-between sticky top-0 bg-white z-10">
         <div className="flex flex-col">
           <h2 className="text-xs font-semibold text-zinc-900 leading-tight">{test.title}</h2>
-          <p className="text-[10px] font-medium text-zinc-500 uppercase tracking-wide">{studentName}</p>
+          <p className="text-xs font-medium text-zinc-500 uppercase tracking-wide">{studentName}</p>
         </div>
         <div className="flex items-center gap-3">
-          <div className="hidden md:flex items-center gap-1.5 px-2 py-1 bg-zinc-50 text-zinc-600 rounded-md border border-zinc-200 text-[10px] font-bold uppercase tracking-wider">
+          <div className="hidden md:flex items-center gap-1.5 px-2 py-1 bg-zinc-50 text-zinc-600 rounded-md border border-zinc-200 text-xs font-bold uppercase tracking-wider">
             <AlertTriangle size={10} /> Oynani tark etmang
           </div>
           {timeLeft !== null && (
@@ -917,10 +917,10 @@ export default function TakeTest() {
           <div className="bg-white border border-zinc-200 rounded-md p-4 lg:sticky lg:top-24">
             <div className="flex items-center justify-between mb-3 border-b border-zinc-100 pb-2">
               <h3 className="text-xs font-semibold text-zinc-900 uppercase tracking-wider">Savollar</h3>
-              <span className="text-[10px] font-bold text-zinc-500">{Object.keys(answers).length} / {test.questions.length}</span>
+              <span className="text-xs font-bold text-zinc-500">{Object.keys(answers).length} / {test.questions.length}</span>
             </div>
             {flagged.size > 0 && (
-              <p className="mb-2 text-[10px] font-semibold text-amber-700 flex items-center gap-1">
+              <p className="mb-2 text-xs font-semibold text-amber-700 flex items-center gap-1">
                 <Flag size={10} /> Belgilangan: {[...flagged].sort((a, b) => a - b).map(i => i + 1).join(', ')}
               </p>
             )}
@@ -931,7 +931,7 @@ export default function TakeTest() {
                 const isCurrent = idx === currentQIndex;
                 const isFlagged = flagged.has(idx);
 
-                let btnClass = "relative w-full aspect-square rounded text-[11px] font-semibold transition-all flex items-center justify-center border cursor-pointer ";
+                let btnClass = "relative w-full aspect-square rounded text-xs font-semibold transition-all flex items-center justify-center border cursor-pointer ";
                 if (isCurrent) {
                   btnClass += "border-zinc-900 bg-zinc-900 text-white";
                 } else if (isAnswered) {
@@ -952,7 +952,7 @@ export default function TakeTest() {
                 );
               })}
             </div>
-            <p className="hidden md:block mt-3 pt-3 border-t border-zinc-100 text-[10px] leading-relaxed text-zinc-500">
+            <p className="hidden md:block mt-3 pt-3 border-t border-zinc-100 text-xs leading-relaxed text-zinc-500">
               Klaviatura: <b>A–D</b> javob, <b>←</b> <b>→</b> savollar, <b>F</b> belgi
             </p>
           </div>
@@ -962,7 +962,7 @@ export default function TakeTest() {
         <div className="flex-1 flex flex-col max-w-2xl order-1 lg:order-2 lg:pt-4">
           <div className="mb-8">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">
+              <span className="text-xs font-bold text-zinc-500 uppercase tracking-wider">
                 {currentQIndex + 1}-Savol
               </span>
               <div className="flex items-center gap-1.5">
@@ -977,7 +977,7 @@ export default function TakeTest() {
                 title="Keyin qaytish uchun belgilash (F)"
               >
                 <Flag size={14} />
-                <span className="hidden sm:inline text-[10px] font-semibold">{flagged.has(currentQIndex) ? 'Belgilangan' : 'Keyin qaytaman'}</span>
+                <span className="hidden sm:inline text-xs font-semibold">{flagged.has(currentQIndex) ? 'Belgilangan' : 'Keyin qaytaman'}</span>
               </button>
               <button
                 type="button"
@@ -986,7 +986,7 @@ export default function TakeTest() {
                 title="Shrift kattaligi"
               >
                 <Type size={14} />
-                <span className="text-[10px] font-semibold uppercase">{fontScale === 'sm' ? 'A-' : fontScale === 'lg' ? 'A+' : 'A'}</span>
+                <span className="text-xs font-semibold uppercase">{fontScale === 'sm' ? 'A-' : fontScale === 'lg' ? 'A+' : 'A'}</span>
               </button>
               <button
                 type="button"
@@ -999,11 +999,11 @@ export default function TakeTest() {
                 title="Savolni ovozli o'qish"
               >
                 {isSpeaking ? <VolumeX size={14} /> : <Volume2 size={14} />}
-                <span className="hidden sm:inline text-[10px] font-semibold">{isSpeaking ? "To'xtatish" : "Ovozli o'qish"}</span>
+                <span className="hidden sm:inline text-xs font-semibold">{isSpeaking ? "To'xtatish" : "Ovozli o'qish"}</span>
               </button>
               </div>
             </div>
-            <h3 className={`${questionTextClass} font-medium text-zinc-900 leading-relaxed`}>
+            <h3 className={`${questionTextClass} font-sans font-medium tracking-normal text-zinc-900 leading-relaxed`}>
               <FormattedText content={currentQ.questionText} />
             </h3>
           </div>
@@ -1021,7 +1021,7 @@ export default function TakeTest() {
                       : 'border-zinc-200 bg-white hover:border-zinc-400'
                   }`}
                 >
-                  <div className={`w-6 h-6 shrink-0 rounded-full border flex items-center justify-center text-[11px] font-bold transition-colors ${
+                  <div className={`w-6 h-6 shrink-0 rounded-full border flex items-center justify-center text-xs font-bold transition-colors ${
                     isSelected ? 'border-zinc-900 bg-zinc-900 text-white' : 'border-zinc-300 text-zinc-500 group-hover:border-zinc-400'
                   }`}>
                     {String.fromCharCode(65 + i)}

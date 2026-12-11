@@ -23,7 +23,7 @@ export default function QuestionResultTable({ results = {}, blueprint }: Props) 
       <div className="bg-white rounded-2xl shadow-sm border border-border overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-neutral-secondary uppercase tracking-wider font-semibold border-b border-border text-[10px] md:text-xs">
+            <thead className="bg-slate-50 text-neutral-secondary uppercase tracking-wider font-semibold border-b border-border text-xs md:text-xs">
               <tr>
                 <th className="px-2 py-3 md:px-6 md:py-4 w-8 md:w-16">#</th>
                 <th className="px-2 py-3 md:px-6 md:py-4">Mavzu / Savol matni (qisqacha)</th>
@@ -33,19 +33,19 @@ export default function QuestionResultTable({ results = {}, blueprint }: Props) 
                 <th className="px-2 py-3 md:px-6 md:py-4 text-center">Natija</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border text-neutral-main text-[11px] md:text-sm">
+            <tbody className="divide-y divide-border text-neutral-main text-xs md:text-sm">
               {displayQuestions.map((q) => (
                 <tr key={q.id} className={`transition-colors ${q.correct ? 'hover:bg-slate-50' : 'bg-amber-50 hover:bg-amber-100/50 border-l-2 md:border-l-4 border-l-warning'}`}>
                   <td className="px-2 py-3 md:px-6 md:py-4 font-medium text-slate-500">{String(q.id).padStart(2, '0')}</td>
                   <td className="px-2 py-3 md:px-6 md:py-4 font-medium min-w-[120px]">
                     <div className="line-clamp-2"><FormattedText content={q.topic} /></div>
                     {/* Show skill on mobile inside topic column */}
-                    <div className="text-[9px] text-slate-500 mt-1 sm:hidden">{q.skill}</div>
+                    <div className="text-xs text-slate-500 mt-1 sm:hidden">{q.skill}</div>
                   </td>
                   <td className="px-2 py-3 md:px-6 md:py-4 text-slate-600 whitespace-nowrap hidden sm:table-cell">{q.skill}</td>
                   <td className="px-2 py-3 md:px-6 md:py-4 text-slate-500 whitespace-nowrap hidden md:table-cell">{q.timeEstimate}</td>
                   <td className="px-1 py-3 md:px-6 md:py-4 text-center">
-                    <span className={`px-1.5 py-1 md:px-2 rounded-md text-[9px] md:text-xs font-medium whitespace-nowrap ${
+                    <span className={`px-1.5 py-1 md:px-2 rounded-md text-xs md:text-xs font-medium whitespace-nowrap ${
                       q.difficulty === 'Oson' ? 'bg-success/10 text-success' :
                       q.difficulty === 'O\'rta' ? 'bg-primary/10 text-primary' :
                       'bg-purple-100 text-purple-700'

@@ -111,7 +111,7 @@ export default function StudentDashboard() {
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="bg-white/80 backdrop-blur-xl border border-black/10 p-6 rounded-3xl shadow-sm">
             <div className="flex items-center gap-3 mb-2 text-gray-500">
               <Award className="w-5 h-5" />
-              <span className="text-[10px] font-bold uppercase tracking-widest">Eng Yuqori Ball</span>
+              <span className="text-xs font-bold uppercase tracking-widest">Eng Yuqori Ball</span>
             </div>
             <div className="text-4xl font-bold">{bestScore} <span className="text-xl text-gray-500 font-medium">/100</span></div>
           </motion.div>
@@ -119,7 +119,7 @@ export default function StudentDashboard() {
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.1 }} className="bg-white/80 backdrop-blur-xl border border-black/10 p-6 rounded-3xl shadow-sm">
             <div className="flex items-center gap-3 mb-2 text-gray-500">
               <TrendingUp className="w-5 h-5" />
-              <span className="text-[10px] font-bold uppercase tracking-widest">O'rtacha Ball</span>
+              <span className="text-xs font-bold uppercase tracking-widest">O'rtacha Ball</span>
             </div>
             <div className="text-4xl font-bold">{avgScore} <span className="text-xl text-gray-500 font-medium">/100</span></div>
           </motion.div>
@@ -127,7 +127,7 @@ export default function StudentDashboard() {
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.2 }} className="bg-white/80 backdrop-blur-xl border border-black/10 p-6 rounded-3xl shadow-sm">
             <div className="flex items-center gap-3 mb-2 text-gray-500">
               <Calendar className="w-5 h-5" />
-              <span className="text-[10px] font-bold uppercase tracking-widest">Jami Testlar</span>
+              <span className="text-xs font-bold uppercase tracking-widest">Jami Testlar</span>
             </div>
             <div className="text-4xl font-bold">{results.length} <span className="text-xl text-gray-500 font-medium">ta</span></div>
           </motion.div>
@@ -171,8 +171,8 @@ export default function StudentDashboard() {
                 >
                   <div className="text-3xl mb-2" aria-hidden>{a.emoji}</div>
                   <p className="text-xs font-bold text-gray-900">{a.title}</p>
-                  <p className="text-[10px] text-gray-500 mt-1 leading-snug">{a.description}</p>
-                  {!a.earned && a.progress && <p className="text-[10px] font-mono text-gray-500 mt-1">{a.progress}</p>}
+                  <p className="text-xs text-gray-500 mt-1 leading-snug">{a.description}</p>
+                  {!a.earned && a.progress && <p className="text-xs font-mono text-gray-500 mt-1">{a.progress}</p>}
                 </div>
               ))}
             </div>
@@ -211,7 +211,7 @@ export default function StudentDashboard() {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse whitespace-nowrap">
                 <thead>
-                  <tr className="bg-neutral-50/50 text-[10px] uppercase tracking-widest text-gray-500 font-bold border-b border-black/5">
+                  <tr className="bg-neutral-50/50 text-xs uppercase tracking-widest text-gray-500 font-bold border-b border-black/5">
                     <th className="px-6 py-4">Sana</th>
                     <th className="px-6 py-4">Sinf/Fan</th>
                     <th className="px-6 py-4">Natija</th>
@@ -232,7 +232,7 @@ export default function StudentDashboard() {
                         <td className="px-6 py-5">
                           <div className="flex items-center gap-3">
                             <span className="text-xl font-bold">{result.totalScore}</span>
-                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ${isPass ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                            <span className={`text-xs font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ${isPass ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
                               {isPass ? "O'tdi" : "Yiqildi"}
                             </span>
                           </div>

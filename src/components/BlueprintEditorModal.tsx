@@ -100,7 +100,7 @@ function CustomCombobox({
                   }`}
                 >
                   <span>{opt}</span>
-                  {isSelected && <span className="text-[10px] text-emerald-400 font-bold">✓</span>}
+                  {isSelected && <span className="text-xs text-emerald-400 font-bold">✓</span>}
                 </div>
               );
             })}
@@ -124,7 +124,7 @@ function CustomCombobox({
                   <Plus className="w-3.5 h-3.5 text-emerald-400 shrink-0" strokeWidth={3} />
                   <span className="truncate">Yangi fan: <strong className="text-emerald-300 font-bold">{inputValue.trim()}</strong></span>
                 </span>
-                <span className="text-[9px] bg-white/20 px-2 py-0.5 rounded-full font-mono uppercase tracking-wider shrink-0">Qo'shish</span>
+                <span className="text-xs bg-white/20 px-2 py-0.5 rounded-full font-mono uppercase tracking-wider shrink-0">Qo'shish</span>
               </button>
             </div>
           )}
@@ -194,7 +194,7 @@ export default function BlueprintEditorModal({ grade, initialBlueprint, onSave, 
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-[10px] font-bold tracking-[0.3em] uppercase text-gray-500 block mb-1">Mavzu va Parametrlarni Tahrirlash</span>
+              <span className="text-xs font-bold tracking-[0.3em] uppercase text-gray-500 block mb-1">Mavzu va Parametrlarni Tahrirlash</span>
               <h2 className="text-xl md:text-3xl font-medium tracking-tight text-[#111111]">{grade}-sinf uchun test qolipi</h2>
             </div>
           </div>
@@ -211,7 +211,7 @@ export default function BlueprintEditorModal({ grade, initialBlueprint, onSave, 
                 <div className="font-mono text-gray-400 w-8 pb-2 text-lg">#{String(q.id).padStart(2, '0')}</div>
                 
                 <div className="flex-1 w-full">
-                  <label htmlFor="blueprinteditormodal-field-1" className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.3em] mb-2 block">Mavzu / Savol matni</label>
+                  <label htmlFor="blueprinteditormodal-field-1" className="text-xs font-bold text-gray-400 uppercase tracking-[0.3em] mb-2 block">Mavzu / Savol matni</label>
                   <input id="blueprinteditormodal-field-1" 
                     type="text" 
                     value={q.topic} 
@@ -221,7 +221,7 @@ export default function BlueprintEditorModal({ grade, initialBlueprint, onSave, 
                 </div>
 
                 <div className="w-full md:w-40">
-                  <label className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.3em] mb-2 block">Kategoriya</label>
+                  <label className="text-xs font-bold text-gray-400 uppercase tracking-[0.3em] mb-2 block">Kategoriya</label>
                   <CustomCombobox 
                     value={q.category} 
                     onChange={val => handleChange(i, 'category', val)}
@@ -232,7 +232,7 @@ export default function BlueprintEditorModal({ grade, initialBlueprint, onSave, 
                 </div>
 
                 <div className="w-full md:w-28">
-                  <label htmlFor="blueprinteditormodal-field-2" className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.3em] mb-2 block">Qiyinlik</label>
+                  <label htmlFor="blueprinteditormodal-field-2" className="text-xs font-bold text-gray-400 uppercase tracking-[0.3em] mb-2 block">Qiyinlik</label>
                   <select id="blueprinteditormodal-field-2" 
                     value={q.difficulty} 
                     onChange={e => handleChange(i, 'difficulty', e.target.value as Difficulty)}
@@ -245,7 +245,7 @@ export default function BlueprintEditorModal({ grade, initialBlueprint, onSave, 
                 </div>
 
                 <div className="w-full md:w-32">
-                  <label htmlFor="blueprinteditormodal-field-3" className="text-[10px] font-bold text-gray-500 uppercase tracking-[0.3em] mb-2 block">Ko'nikma</label>
+                  <label htmlFor="blueprinteditormodal-field-3" className="text-xs font-bold text-gray-500 uppercase tracking-[0.3em] mb-2 block">Ko'nikma</label>
                   <select id="blueprinteditormodal-field-3" 
                     value={q.skill} 
                     onChange={e => handleChange(i, 'skill', e.target.value as CognitiveSkill)}
@@ -260,7 +260,7 @@ export default function BlueprintEditorModal({ grade, initialBlueprint, onSave, 
                 </div>
 
                 <div className="w-full md:w-32">
-                  <label htmlFor="blueprinteditormodal-field-4" className="text-[10px] font-bold text-gray-500 uppercase tracking-[0.3em] mb-2 block">Fikrlash turi</label>
+                  <label htmlFor="blueprinteditormodal-field-4" className="text-xs font-bold text-gray-500 uppercase tracking-[0.3em] mb-2 block">Fikrlash turi</label>
                   <select id="blueprinteditormodal-field-4" 
                     value={q.thinkingType} 
                     onChange={e => handleChange(i, 'thinkingType', e.target.value as ThinkingType)}

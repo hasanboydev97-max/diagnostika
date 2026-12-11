@@ -500,7 +500,7 @@ export default function CreateTest() {
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-5">
             <div>
-              <label htmlFor="createtest-field-1" className="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Test Nomi</label>
+              <label htmlFor="createtest-field-1" className="block text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Test Nomi</label>
               <input id="createtest-field-1" 
                 type="text" 
                 value={title}
@@ -510,7 +510,7 @@ export default function CreateTest() {
               />
             </div>
             <div>
-              <label htmlFor="createtest-field-2" className="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Fan</label>
+              <label htmlFor="createtest-field-2" className="block text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Fan</label>
               <input id="createtest-field-2" 
                 type="text" 
                 value={subject}
@@ -519,7 +519,7 @@ export default function CreateTest() {
               />
             </div>
             <div>
-              <label htmlFor="createtest-field-3" className="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Vaqt Limiti (daqiqa)</label>
+              <label htmlFor="createtest-field-3" className="block text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Vaqt Limiti (daqiqa)</label>
               <input id="createtest-field-3" 
                 type="number"
                 min="1"
@@ -547,7 +547,7 @@ export default function CreateTest() {
             {hasTimeLimit && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3 bg-zinc-50/50 p-4 border border-zinc-200 rounded-md">
                 <div>
-                  <label htmlFor="createtest-field-4" className="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Boshlanish</label>
+                  <label htmlFor="createtest-field-4" className="block text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Boshlanish</label>
                   <input id="createtest-field-4" 
                     type="datetime-local" 
                     value={startTime}
@@ -556,7 +556,7 @@ export default function CreateTest() {
                   />
                 </div>
                 <div>
-                  <label htmlFor="createtest-field-5" className="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Tugash</label>
+                  <label htmlFor="createtest-field-5" className="block text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Tugash</label>
                   <input id="createtest-field-5" 
                     type="datetime-local" 
                     value={endTime}
@@ -573,7 +573,7 @@ export default function CreateTest() {
         <div className="flex bg-zinc-100 p-1 rounded-xl w-full max-w-[600px] mb-6 gap-1 overflow-x-auto">
           <button
             onClick={() => setMode('excel')}
-            className={`flex-1 min-w-[120px] text-[11px] font-semibold uppercase tracking-wider py-2 px-3 rounded-lg transition-all flex items-center justify-center gap-1.5 ${
+            className={`flex-1 min-w-[120px] text-xs font-semibold uppercase tracking-wider py-2 px-3 rounded-lg transition-all flex items-center justify-center gap-1.5 ${
               mode === 'excel' ? 'bg-white text-zinc-900 shadow-sm border border-zinc-200/50' : 'text-zinc-500 hover:text-zinc-700'
             }`}
           >
@@ -581,7 +581,7 @@ export default function CreateTest() {
           </button>
           <button
             onClick={() => setMode('ai')}
-            className={`flex-1 min-w-[120px] text-[11px] font-semibold uppercase tracking-wider py-2 px-3 rounded-lg transition-all flex items-center justify-center gap-1.5 ${
+            className={`flex-1 min-w-[120px] text-xs font-semibold uppercase tracking-wider py-2 px-3 rounded-lg transition-all flex items-center justify-center gap-1.5 ${
               mode === 'ai' ? 'bg-white text-zinc-900 shadow-sm border border-zinc-200/50' : 'text-zinc-500 hover:text-zinc-700'
             }`}
           >
@@ -589,15 +589,15 @@ export default function CreateTest() {
           </button>
           <button
             onClick={() => setMode('ocr')}
-            className={`flex-1 min-w-[120px] text-[11px] font-semibold uppercase tracking-wider py-2 px-3 rounded-lg transition-all flex items-center justify-center gap-1.5 ${
+            className={`flex-1 min-w-[120px] text-xs font-semibold uppercase tracking-wider py-2 px-3 rounded-lg transition-all flex items-center justify-center gap-1.5 ${
               mode === 'ocr' ? 'bg-white text-zinc-900 shadow-sm border border-zinc-200/50' : 'text-zinc-500 hover:text-zinc-700'
             }`}
           >
-            <FileText size={14} /> OCR <span className="text-[9px] px-1.5 py-0.5 bg-amber-100 text-amber-700 font-bold rounded">PRO</span>
+            <FileText size={14} /> OCR <span className="text-xs px-1.5 py-0.5 bg-amber-100 text-amber-700 font-bold rounded">PRO</span>
           </button>
           <button
             onClick={() => setMode('manual')}
-            className={`flex-1 min-w-[120px] text-[11px] font-semibold uppercase tracking-wider py-2 px-3 rounded-lg transition-all flex items-center justify-center gap-1.5 ${
+            className={`flex-1 min-w-[120px] text-xs font-semibold uppercase tracking-wider py-2 px-3 rounded-lg transition-all flex items-center justify-center gap-1.5 ${
               mode === 'manual' ? 'bg-white text-zinc-900 shadow-sm border border-zinc-200/50' : 'text-zinc-500 hover:text-zinc-700'
             }`}
           >
@@ -616,10 +616,10 @@ export default function CreateTest() {
               50-100 ta savolni bir soniyada yuklang. Excel faylingiz quyidagi tartibda bo'lishi kerak:
             </p>
             
-            <div className="bg-zinc-50 border border-zinc-100 rounded-xl p-4 text-left max-w-xl mx-auto mb-6 text-[11px] overflow-x-auto shadow-inner">
+            <div className="bg-zinc-50 border border-zinc-100 rounded-xl p-4 text-left max-w-xl mx-auto mb-6 text-xs overflow-x-auto shadow-inner">
               <table className="w-full text-zinc-600 border-collapse">
                 <thead>
-                  <tr className="border-b border-zinc-200 text-zinc-900 uppercase tracking-wider text-[10px]">
+                  <tr className="border-b border-zinc-200 text-zinc-900 uppercase tracking-wider text-xs">
                     <th className="p-2 font-bold text-left">A ustun</th>
                     <th className="p-2 font-bold text-left">B ustun</th>
                     <th className="p-2 font-bold text-left">C ustun</th>
@@ -677,7 +677,7 @@ export default function CreateTest() {
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
               <div>
-                <label htmlFor="createtest-field-6" className="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Aniq mavzu (Ixtiyoriy)</label>
+                <label htmlFor="createtest-field-6" className="block text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Aniq mavzu (Ixtiyoriy)</label>
                 <input id="createtest-field-6" 
                   type="text" 
                   value={topic}
@@ -687,7 +687,7 @@ export default function CreateTest() {
                 />
               </div>
               <div>
-                <label htmlFor="createtest-field-7" className="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Savollar soni</label>
+                <label htmlFor="createtest-field-7" className="block text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Savollar soni</label>
                 <input id="createtest-field-7" 
                   type="number" 
                   min="1" max="100"
@@ -700,7 +700,7 @@ export default function CreateTest() {
                 />
               </div>
               <div>
-                <label htmlFor="createtest-field-8" className="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Sinf (Ixtiyoriy)</label>
+                <label htmlFor="createtest-field-8" className="block text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Sinf (Ixtiyoriy)</label>
                 <select id="createtest-field-8" 
                   value={grade}
                   onChange={e => setGrade(e.target.value)}
@@ -713,7 +713,7 @@ export default function CreateTest() {
                 </select>
               </div>
               <div>
-                <label htmlFor="createtest-field-9" className="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Qiyinlik darajasi</label>
+                <label htmlFor="createtest-field-9" className="block text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Qiyinlik darajasi</label>
                 <select id="createtest-field-9" 
                   value={difficulty}
                   onChange={e => setDifficulty(e.target.value)}
@@ -727,7 +727,7 @@ export default function CreateTest() {
                 </select>
               </div>
               <div>
-                <label htmlFor="createtest-field-10" className="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Savol Uslubi (Format)</label>
+                <label htmlFor="createtest-field-10" className="block text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Savol Uslubi (Format)</label>
                 <select id="createtest-field-10" 
                   value={questionStyle}
                   onChange={e => setQuestionStyle(e.target.value)}
@@ -741,7 +741,7 @@ export default function CreateTest() {
                 </select>
               </div>
               <div>
-                <label htmlFor="createtest-field-11" className="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Test Tili</label>
+                <label htmlFor="createtest-field-11" className="block text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Test Tili</label>
                 <select id="createtest-field-11" 
                   value={language}
                   onChange={e => setLanguage(e.target.value)}
@@ -767,7 +767,7 @@ export default function CreateTest() {
                     <span className="text-xs font-semibold text-blue-950 block">
                       Avvalgi haftalardagi test savollarini takrorlamaslik (O'tgan testlar xotirasi)
                     </span>
-                    <span className="text-[10px] text-blue-700/80">
+                    <span className="text-xs text-blue-700/80">
                       AI sizning shu fandan o'tgan haftalarda tuzgan barcha testlaringizni tekshirib, 100% yangi savollar beradi.
                     </span>
                   </div>
@@ -793,7 +793,7 @@ export default function CreateTest() {
                 <FileText className="text-amber-500" size={16} />
                 <h3 className="text-sm font-bold text-zinc-900 uppercase tracking-wider">Hujjatdan (OCR) Test Yaratish</h3>
               </div>
-              <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-zinc-900 text-amber-400 uppercase tracking-wider shadow-sm border border-amber-400/20">
+              <span className="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-zinc-900 text-amber-400 uppercase tracking-wider shadow-sm border border-amber-400/20">
                 Premium Imkoniyat
               </span>
             </div>
@@ -868,7 +868,7 @@ export default function CreateTest() {
                     Q{String(qIndex + 1).padStart(2, '0')}
                   </span>
                   {!q.correctOption && (
-                    <span className="mt-1 shrink-0 px-2 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200">
+                    <span className="mt-1 shrink-0 px-2 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200">
                       Javob belgilanmagan
                     </span>
                   )}

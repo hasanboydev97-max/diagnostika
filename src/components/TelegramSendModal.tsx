@@ -72,11 +72,11 @@ export default function TelegramSendModal({ result, onClose }: Props) {
           <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 space-y-1.5 text-xs text-slate-700">
             <div className="font-bold text-slate-900 flex justify-between">
               <span>{result.studentName} ({result.grade || '5'}-sinf)</span>
-              <span className={`font-mono px-2 py-0.5 rounded text-[10px] font-bold ${result.totalScore >= 70 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}`}>
+              <span className={`font-mono px-2 py-0.5 rounded text-xs font-bold ${result.totalScore >= 70 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}`}>
                 {result.totalScore}/100 ball
               </span>
             </div>
-            <p className="text-[11px] text-slate-500 line-clamp-2">
+            <p className="text-xs text-slate-500 line-clamp-2">
               Ushbu o'quvchining to'liq diagnostika hisoboti va AI tavsiyalari Telegram boti orqali jo'natiladi.
             </p>
           </div>
@@ -84,7 +84,7 @@ export default function TelegramSendModal({ result, onClose }: Props) {
           {/* Form */}
           <div className="space-y-4">
             <div>
-              <label className="block text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-1.5">
+              <label className="block text-xs font-bold text-gray-500 uppercase tracking-widest mb-1.5">
                 Telegram Chat ID yoki Kanal ID
               </label>
               <input
@@ -97,7 +97,7 @@ export default function TelegramSendModal({ result, onClose }: Props) {
             </div>
 
             {/* Instruction on how to get Chat ID */}
-            <div className="bg-sky-50 border border-sky-100 rounded-xl p-3 text-[11px] text-sky-900 space-y-2">
+            <div className="bg-sky-50 border border-sky-100 rounded-xl p-3 text-xs text-sky-900 space-y-2">
               <div className="font-bold flex items-center gap-1.5 text-sky-950">
                 <AlertCircle className="w-3.5 h-3.5 shrink-0 text-sky-600" />
                 <span>Chat ID qanday olinadi?</span>

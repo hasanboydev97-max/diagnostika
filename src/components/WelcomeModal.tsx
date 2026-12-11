@@ -136,7 +136,7 @@ export default function WelcomeModal({
               <h1 className="text-2xl sm:text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-br from-white via-white to-white/60 tracking-tight leading-none">
                 {isPassed ? 'Diagnostik Xulosa' : 'Diagnostika Yakunlandi'}
               </h1>
-              <div className="flex flex-wrap justify-center items-center gap-2 md:gap-4 text-[10px] md:text-sm font-medium text-slate-300">
+              <div className="flex flex-wrap justify-center items-center gap-2 md:gap-4 text-xs md:text-sm font-medium text-slate-300">
                 <span className="px-3 py-1 md:px-4 md:py-1.5 rounded-full bg-white/5 border border-white/5 backdrop-blur-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]">
                   Nomzod: <span className="text-white font-bold">{candidateName}</span>
                 </span>
@@ -168,7 +168,7 @@ export default function WelcomeModal({
                       {Object.entries(scores || {}).slice(0, 3).map(([label, val], idx) => (
                         <div key={idx} className="flex flex-col items-center justify-center p-3 md:p-4 rounded-xl md:rounded-2xl bg-white/5 border border-white/5 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] hover:bg-white/10 transition-colors">
                           <span className="text-2xl md:text-3xl font-bold text-white mb-1 leading-none">{val as number}</span>
-                          <span className="text-[8px] md:text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 text-center leading-tight mt-1 truncate w-full px-1">{label}</span>
+                          <span className="text-xs md:text-xs font-black uppercase tracking-[0.2em] text-slate-400 text-center leading-tight mt-1 truncate w-full px-1">{label}</span>
                         </div>
                       ))}
                     </div>
@@ -188,7 +188,7 @@ export default function WelcomeModal({
                         {isPassed ? 'QABUL QILINDI' : 'RAD ETILDI'}
                       </h3>
                       
-                      <p className="text-[9px] md:text-xs font-semibold text-white/70 uppercase tracking-widest leading-relaxed px-4">
+                      <p className="text-xs md:text-xs font-semibold text-white/70 uppercase tracking-widest leading-relaxed px-4">
                         {isPassed 
                           ? 'Ishonchli daraja. Qabul tavsiya etiladi.'
                           : 'Yetarli daraja emas. Qayta urinib ko\'ring.'

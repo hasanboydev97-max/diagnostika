@@ -19,7 +19,7 @@ export default function ScoreBreakdownTable({ scores, totalScore }: Props) {
       <div className="bg-white rounded-2xl shadow-sm border border-border overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-neutral-secondary uppercase tracking-wider font-semibold border-b border-border text-[10px] md:text-xs">
+            <thead className="bg-slate-50 text-neutral-secondary uppercase tracking-wider font-semibold border-b border-border text-xs md:text-xs">
               <tr>
                 <th className="px-3 py-3 md:px-6 md:py-4">Fan</th>
                 <th className="px-3 py-3 md:px-6 md:py-4">Xom ball</th>

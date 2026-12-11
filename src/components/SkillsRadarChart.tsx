@@ -77,14 +77,14 @@ export default function SkillsRadarChart({ results = {}, blueprint }: Props) {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Left: Score rows — same on all screens */}
         <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
-          <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 mb-1">Fikrlash darajalari</div>
+          <div className="text-xs font-black uppercase tracking-[0.2em] text-slate-500 mb-1">Fikrlash darajalari</div>
           <div className="divide-y divide-slate-100">
             {bars.map((bar) => (
               <div key={bar.name} className="py-3.5 flex items-center gap-4">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1.5">
                     <div className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: bar.color }} />
-                    <span className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-500">{bar.name}</span>
+                    <span className="text-xs font-black uppercase tracking-[0.18em] text-slate-500">{bar.name}</span>
                   </div>
                   <div className="h-[3px] bg-slate-100 rounded-full overflow-hidden">
                     <div className="h-full rounded-full transition-all duration-700"
@@ -102,7 +102,7 @@ export default function SkillsRadarChart({ results = {}, blueprint }: Props) {
 
         {/* Right: Radar chart — responsive visual bonus */}
         <div className="flex bg-white rounded-2xl border border-slate-100 shadow-sm p-4 md:p-5 flex-col">
-          <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 mb-1">Fikrlash xaritasi</div>
+          <div className="text-xs font-black uppercase tracking-[0.2em] text-slate-500 mb-1">Fikrlash xaritasi</div>
           <div className="w-full h-[220px] sm:h-[260px] md:h-full min-h-[220px]">
             <ResponsiveContainer width="100%" height="100%">
               <RadarChart cx="50%" cy="50%" outerRadius="65%" data={data}>

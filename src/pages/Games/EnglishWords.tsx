@@ -292,7 +292,7 @@ const EnglishWords = () => {
                       {combo >= 2 && (
                         <motion.div
                           initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }}
-                          className="font-bold uppercase tracking-wider text-[10px] text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full flex items-center gap-1"
+                          className="font-bold uppercase tracking-wider text-xs text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full flex items-center gap-1"
                         >
                           <Flame className="w-3.5 h-3.5 fill-amber-500 text-amber-500" /> {combo}x Combo
                         </motion.div>
@@ -318,7 +318,7 @@ const EnglishWords = () => {
                 className={`w-full bg-white rounded-3xl p-8 md:p-12 mb-6 flex flex-col items-center justify-center border border-zinc-200/80 shadow-xs relative overflow-hidden transition-colors min-h-[180px]
                   ${feedback === 'correct' ? 'bg-emerald-50/60 border-emerald-300' : feedback === 'wrong' ? 'bg-rose-50/60 border-rose-300' : 'bg-white'}`}
               >
-                <div className="text-[10px] font-bold text-indigo-600 bg-indigo-50 border border-indigo-100 px-3 py-1 rounded-full uppercase tracking-wider mb-3">O'zbek → Ingliz</div>
+                <div className="text-xs font-bold text-indigo-600 bg-indigo-50 border border-indigo-100 px-3 py-1 rounded-full uppercase tracking-wider mb-3">O'zbek → Ingliz</div>
                 <motion.div
                   key={currentWord.uzbek}
                   initial={{ y: -10, opacity: 0 }}
@@ -384,7 +384,7 @@ const EnglishWords = () => {
                 
                 <div className="w-full bg-indigo-50/50 rounded-2xl py-6 mb-6 border border-indigo-100 flex flex-col items-center relative">
                   {score > highestRecord && score > 0 && (
-                    <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-amber-700 text-white px-3.5 py-0.5 rounded-full font-bold uppercase tracking-wider text-[10px] shadow-xs">
+                    <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-amber-700 text-white px-3.5 py-0.5 rounded-full font-bold uppercase tracking-wider text-xs shadow-xs">
                       Yangi Rekord 🏆
                     </div>
                   )}
@@ -421,7 +421,7 @@ const EnglishWords = () => {
                 </h3>
                 <div className="space-y-3">
                   {leaderboard.length === 0 && (
-                    <p className="text-center text-black font-bold text-[10px] uppercase tracking-widest py-6">Hali rekordlar yo'q. Birinchi bo'ling!</p>
+                    <p className="text-center text-black font-bold text-xs uppercase tracking-widest py-6">Hali rekordlar yo'q. Birinchi bo'ling!</p>
                   )}
                   {leaderboard.slice(0, 5).map((record, idx) => {
                     const isMe = record.playerName === playerName.trim().toUpperCase() && record.score === score;

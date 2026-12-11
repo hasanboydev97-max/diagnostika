@@ -75,7 +75,7 @@ export default function ShareQrModal({ open, onClose, url, title }: ShareQrModal
         <button onClick={onClose} className="absolute top-4 right-4 p-2 rounded-full hover:bg-neutral-100 cursor-pointer" aria-label="Yopish">
           <X size={18} />
         </button>
-        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-400 mb-1">QR kod orqali kirish</p>
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-neutral-400 mb-1">QR kod orqali kirish</p>
         <h3 className="text-lg font-semibold text-neutral-900 mb-5 pr-8">{title}</h3>
 
         <div className="aspect-square w-full bg-neutral-50 rounded-2xl flex items-center justify-center border border-black/5 mb-4">
@@ -85,13 +85,13 @@ export default function ShareQrModal({ open, onClose, url, title }: ShareQrModal
         <p className="text-xs text-neutral-500 font-mono break-all mb-5">{url}</p>
 
         <div className="grid grid-cols-3 gap-2">
-          <button onClick={() => setFullscreen(true)} className="flex flex-col items-center gap-1 p-3 rounded-2xl bg-neutral-900 text-white text-[11px] font-semibold cursor-pointer hover:bg-black">
+          <button onClick={() => setFullscreen(true)} className="flex flex-col items-center gap-1 p-3 rounded-2xl bg-neutral-900 text-white text-xs font-semibold cursor-pointer hover:bg-black">
             <Maximize2 size={16} /> Proyektor
           </button>
-          <button onClick={copy} className="flex flex-col items-center gap-1 p-3 rounded-2xl border border-black/10 text-[11px] font-semibold cursor-pointer hover:bg-neutral-50">
+          <button onClick={copy} className="flex flex-col items-center gap-1 p-3 rounded-2xl border border-black/10 text-xs font-semibold cursor-pointer hover:bg-neutral-50">
             <Copy size={16} /> Nusxalash
           </button>
-          <button onClick={download} className="flex flex-col items-center gap-1 p-3 rounded-2xl border border-black/10 text-[11px] font-semibold cursor-pointer hover:bg-neutral-50">
+          <button onClick={download} className="flex flex-col items-center gap-1 p-3 rounded-2xl border border-black/10 text-xs font-semibold cursor-pointer hover:bg-neutral-50">
             <Download size={16} /> PNG
           </button>
         </div>

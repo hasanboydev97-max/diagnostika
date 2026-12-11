@@ -256,7 +256,7 @@ const GamesList = () => {
                       <span className={`pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-gradient-to-br ${game.gradient} opacity-[0.08] blur-2xl transition-opacity group-hover:opacity-[0.16]`} />
                       <div className="relative flex items-start justify-between gap-3">
                         <GameIcon gameId={game.id} size="lg" />
-                        <span className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${CATEGORY_STYLE[game.category].soft}`}>
+                        <span className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${CATEGORY_STYLE[game.category].soft}`}>
                           {game.tag}
                         </span>
                       </div>

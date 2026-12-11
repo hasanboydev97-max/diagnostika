@@ -116,8 +116,8 @@ export default function TopicProgressList({ results = {}, blueprint }: Props) {
                 {t.icon}
               </div>
               <h3 className={`font-bold ${t.classes.text} text-base mb-1`}>{t.title}</h3>
-              <p className={`text-[11px] md:text-xs ${t.classes.textDesc} mb-4 leading-relaxed`}>{t.desc}</p>
-              <div className={`inline-flex items-center justify-center px-3 py-1.5 ${t.classes.badgeBg} ${t.classes.badgeText} text-[10px] font-black uppercase tracking-widest rounded-lg w-fit`}>
+              <p className={`text-xs md:text-xs ${t.classes.textDesc} mb-4 leading-relaxed`}>{t.desc}</p>
+              <div className={`inline-flex items-center justify-center px-3 py-1.5 ${t.classes.badgeBg} ${t.classes.badgeText} text-xs font-black uppercase tracking-widest rounded-lg w-fit`}>
                 {t.items.length} ta mavzu
               </div>
             </div>
@@ -136,7 +136,7 @@ export default function TopicProgressList({ results = {}, blueprint }: Props) {
                       className={`group px-3 py-2 ${t.classes.chipBg} border ${t.classes.chipBorder} rounded-xl transition-all hover:shadow-sm cursor-default flex items-center gap-3`}
                     >
                       <span className="text-xs md:text-sm font-semibold text-slate-700"><FormattedText content={topic.name} /></span>
-                      <span className={`text-[10px] md:text-xs font-black ${t.classes.scoreText} bg-white px-2 py-0.5 rounded-md shadow-sm border ${t.classes.chipBorder}`}>
+                      <span className={`text-xs md:text-xs font-black ${t.classes.scoreText} bg-white px-2 py-0.5 rounded-md shadow-sm border ${t.classes.chipBorder}`}>
                         {topic.score}%
                       </span>
                     </div>

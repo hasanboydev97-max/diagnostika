@@ -312,13 +312,13 @@ const FormulaChain = () => {
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <div className="hidden sm:block text-[11px] font-semibold text-zinc-500">
+                  <div className="hidden sm:block text-xs font-semibold text-zinc-500">
                     Top Rekord: {leaderboard.length > 0 ? Math.max(...leaderboard.map(r => r.score), score) : score}
                   </div>
                   <AnimatePresence>
                     {combo >= 2 && (
                       <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }}
-                        className="px-3 py-1 bg-amber-50 text-amber-700 rounded-full text-[10px] font-bold uppercase tracking-wider border border-amber-200 flex items-center gap-1"
+                        className="px-3 py-1 bg-amber-50 text-amber-700 rounded-full text-xs font-bold uppercase tracking-wider border border-amber-200 flex items-center gap-1"
                       >
                         <Flame className="w-3.5 h-3.5 fill-amber-500 text-amber-500" /> x{combo} Combo
                       </motion.div>
@@ -338,7 +338,7 @@ const FormulaChain = () => {
                   />
                 </div>
                 
-                <span className="px-3 py-1 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold uppercase tracking-wider mb-3 inline-block mt-1">
+                <span className="px-3 py-1 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-xs font-bold uppercase tracking-wider mb-3 inline-block mt-1">
                   {currentFormula.category}
                 </span>
 
@@ -376,7 +376,7 @@ const FormulaChain = () => {
 
               {/* Available Blocks Pool */}
               <div className="w-full bg-white rounded-2xl border border-zinc-200/80 p-5 md:p-6 shadow-xs">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 mb-4 text-center">
+                <div className="text-xs font-bold uppercase tracking-wider text-zinc-500 mb-4 text-center">
                   Mavjud Bloklar
                 </div>
                 <div className="flex flex-wrap items-center justify-center gap-2.5 md:gap-3 min-h-[70px]">
@@ -435,7 +435,7 @@ const FormulaChain = () => {
                     {score} <span className="text-sm text-zinc-500 font-semibold ml-2">ball</span>
                   </div>
                   {combo > 0 && (
-                    <div className="mt-3 px-3 py-0.5 bg-amber-100 text-amber-800 rounded-full text-[10px] font-bold uppercase tracking-wider border border-amber-200">
+                    <div className="mt-3 px-3 py-0.5 bg-amber-100 text-amber-800 rounded-full text-xs font-bold uppercase tracking-wider border border-amber-200">
                       Max Combo: {combo}x
                     </div>
                   )}

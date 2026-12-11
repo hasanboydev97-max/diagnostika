@@ -278,7 +278,7 @@ export const ChessPuzzle = () => {
         {/* Taxta */}
         <div className="flex flex-col items-center">
           <div className="mb-3 w-full max-w-[560px]">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-amber-700">{active.theme}</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-amber-700">{active.theme}</p>
             <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">{active.title}</h1>
             <p className="mt-0.5 flex items-center gap-2 text-sm text-slate-600">
               <span className={`inline-block h-3 w-3 rounded-full border border-slate-400 ${playerColor === 'w' ? 'bg-white' : 'bg-slate-900'}`} />
@@ -311,8 +311,8 @@ export const ChessPuzzle = () => {
                     {isSel && <span className="absolute inset-0 bg-amber-400/60" />}
                     {checkSq === sq && <span className="absolute inset-0" style={{ background: 'radial-gradient(circle, rgba(239,68,68,.85) 0%, rgba(239,68,68,.35) 55%, transparent 75%)' }} />}
                     {isHint && <span className="absolute inset-[6%] animate-pulse rounded-lg ring-4 ring-sky-500/80" />}
-                    {ci === 0 && <span className={`absolute left-1 top-0.5 text-[10px] font-bold ${light ? 'text-[#7a9a5a]' : 'text-[#ecebd3]'}`}>{rank}</span>}
-                    {ri === 7 && <span className={`absolute bottom-0.5 right-1 text-[10px] font-bold ${light ? 'text-[#7a9a5a]' : 'text-[#ecebd3]'}`}>{FILES[file]}</span>}
+                    {ci === 0 && <span className={`absolute left-1 top-0.5 text-xs font-bold ${light ? 'text-[#7a9a5a]' : 'text-[#ecebd3]'}`}>{rank}</span>}
+                    {ri === 7 && <span className={`absolute bottom-0.5 right-1 text-xs font-bold ${light ? 'text-[#7a9a5a]' : 'text-[#ecebd3]'}`}>{FILES[file]}</span>}
                     {p && <span className="relative z-10 flex items-center justify-center"><Piece type={p.type} color={p.color} ghost={drag?.from === sq} /></span>}
                     {isTarget && (p
                       ? <span className="absolute inset-[4%] z-20 rounded-full border-[5px] border-slate-900/25" />
@@ -415,7 +415,7 @@ export const ChessPuzzle = () => {
                         isActive ? 'bg-slate-900 text-white' : stars ? 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
                     >
                       {i + 1}
-                      {stars > 0 && <span className="text-[8px] leading-none text-amber-500">{'★'.repeat(stars)}</span>}
+                      {stars > 0 && <span className="text-xs leading-none text-amber-500">{'★'.repeat(stars)}</span>}
                     </button>
                   );
                 })}

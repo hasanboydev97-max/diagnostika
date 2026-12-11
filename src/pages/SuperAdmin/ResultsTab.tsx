@@ -62,7 +62,7 @@ export default function ResultsTab({ results }: { results: AdminResult[] | null 
                     </td>
                     <td className="py-4 pr-6">
                       <div className="text-sm font-medium max-w-[280px] truncate" title={r.test?.title}>{r.test?.title || 'Onlayn test'}</div>
-                      <div className="text-[11px] font-mono text-gray-500 uppercase">
+                      <div className="text-xs font-mono text-gray-500 uppercase">
                         {r.type === 'diagnostic' ? 'Diagnostika' : 'Onlayn'} · #{r.testId || r.id}
                       </div>
                     </td>

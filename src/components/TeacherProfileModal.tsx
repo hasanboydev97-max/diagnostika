@@ -184,7 +184,7 @@ export default function TeacherProfileModal({
           {/* Modal Header */}
           <div className="p-6 border-b border-black/10 flex items-center justify-between shrink-0 bg-white/50">
             <div>
-              <span className="text-[10px] font-bold tracking-[0.3em] uppercase text-gray-400 block mb-1">
+              <span className="text-xs font-bold tracking-[0.3em] uppercase text-gray-400 block mb-1">
                 PROFILE & SETTINGS
               </span>
               <h2 className="text-xl font-medium tracking-tight text-[#111111]">O'qituvchi Kabineti</h2>
@@ -224,15 +224,15 @@ export default function TeacherProfileModal({
 
                   {/* Plan Badge Pill */}
                   {teacher?.plan === 'premium' ? (
-                    <span className="text-[9px] font-bold tracking-[0.25em] uppercase px-3 py-1 rounded-full bg-black text-white flex items-center gap-1">
+                    <span className="text-xs font-bold tracking-[0.25em] uppercase px-3 py-1 rounded-full bg-black text-white flex items-center gap-1">
                       <Crown size={10} /> Premium
                     </span>
                   ) : teacher?.plan === 'standard' ? (
-                    <span className="text-[9px] font-bold tracking-[0.25em] uppercase px-3 py-1 rounded-full bg-gray-900 text-white flex items-center gap-1">
+                    <span className="text-xs font-bold tracking-[0.25em] uppercase px-3 py-1 rounded-full bg-gray-900 text-white flex items-center gap-1">
                       <Zap size={10} /> Standard
                     </span>
                   ) : (
-                    <span className="text-[9px] font-bold tracking-[0.25em] uppercase px-3 py-1 rounded-full border border-black/20 text-gray-600">
+                    <span className="text-xs font-bold tracking-[0.25em] uppercase px-3 py-1 rounded-full border border-black/20 text-gray-600">
                       Free Plan
                     </span>
                   )}
@@ -292,7 +292,7 @@ export default function TeacherProfileModal({
 
               {/* Status footer & Logout */}
               <div className="pt-4 border-t border-black/10 flex flex-col gap-3">
-                <div className="text-[10px] tracking-[0.2em] uppercase text-gray-500">
+                <div className="text-xs tracking-[0.2em] uppercase text-gray-500">
                   STATUS: <span className="text-black font-bold">FAOL SESSYA</span>
                 </div>
                 <button
@@ -318,7 +318,7 @@ export default function TeacherProfileModal({
               {activeTab === 'profile' && (
                 <form onSubmit={handleSaveProfile} className="space-y-6">
                   <div>
-                    <span className="text-[10px] font-bold tracking-[0.3em] uppercase text-gray-500 block mb-1">
+                    <span className="text-xs font-bold tracking-[0.3em] uppercase text-gray-500 block mb-1">
                       SECTION 01
                     </span>
                     <h3 className="text-lg font-medium tracking-tight text-[#111111] mb-6">
@@ -328,7 +328,7 @@ export default function TeacherProfileModal({
 
                   <div className="space-y-4">
                     <div>
-                      <label className="block text-[10px] font-bold tracking-[0.2em] uppercase text-gray-500 mb-1">
+                      <label className="block text-xs font-bold tracking-[0.2em] uppercase text-gray-500 mb-1">
                         F.I.SH (Ism va Familiya)
                       </label>
                       <input
@@ -342,7 +342,7 @@ export default function TeacherProfileModal({
                     </div>
 
                     <div>
-                      <label className="block text-[10px] font-bold tracking-[0.2em] uppercase text-gray-500 mb-1">
+                      <label className="block text-xs font-bold tracking-[0.2em] uppercase text-gray-500 mb-1">
                         Dars Beradigan Fani
                       </label>
                       <select
@@ -359,7 +359,7 @@ export default function TeacherProfileModal({
                     </div>
 
                     <div>
-                      <label className="block text-[10px] font-bold tracking-[0.2em] uppercase text-gray-500 mb-1">
+                      <label className="block text-xs font-bold tracking-[0.2em] uppercase text-gray-500 mb-1">
                         Telefon Raqami
                       </label>
                       <input
@@ -372,7 +372,7 @@ export default function TeacherProfileModal({
                     </div>
 
                     <div>
-                      <label className="block text-[10px] font-bold tracking-[0.2em] uppercase text-gray-500 mb-1">
+                      <label className="block text-xs font-bold tracking-[0.2em] uppercase text-gray-500 mb-1">
                         Elektron Pochta (Email)
                       </label>
                       <input
@@ -401,7 +401,7 @@ export default function TeacherProfileModal({
               {activeTab === 'subscription' && (
                 <div className="space-y-6">
                   <div>
-                    <span className="text-[10px] font-bold tracking-[0.3em] uppercase text-gray-500 block mb-1">
+                    <span className="text-xs font-bold tracking-[0.3em] uppercase text-gray-500 block mb-1">
                       SECTION 02
                     </span>
                     <h3 className="text-lg font-medium tracking-tight text-[#111111] mb-6">
@@ -412,7 +412,7 @@ export default function TeacherProfileModal({
                   {/* Minimalist Plan Card */}
                   <div className="p-6 rounded-2xl bg-[#111111] text-white shadow-md">
                     <div className="flex items-center justify-between mb-3">
-                      <span className="text-[10px] font-bold tracking-[0.3em] uppercase text-gray-400">
+                      <span className="text-xs font-bold tracking-[0.3em] uppercase text-gray-400">
                         JORIY OBUNA
                       </span>
                       <span className="text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-white/10 text-white border border-white/20">
@@ -444,7 +444,7 @@ export default function TeacherProfileModal({
                     )}
 
                     {teacher?.planExpiresAt && (
-                      <div className="mt-4 pt-4 border-t border-white/10 text-[10px] tracking-[0.2em] uppercase text-gray-400">
+                      <div className="mt-4 pt-4 border-t border-white/10 text-xs tracking-[0.2em] uppercase text-gray-400">
                         MUDDATI: {formatDate(teacher.planExpiresAt)} GACHA
                       </div>
                     )}
@@ -453,7 +453,7 @@ export default function TeacherProfileModal({
                   {/* AI Progress Meter */}
                   <div className="p-5 border border-black/10 rounded-2xl bg-white">
                     <div className="flex items-center justify-between text-xs font-semibold text-[#111111] mb-2">
-                      <span className="uppercase tracking-[0.2em] text-[10px] text-gray-500">Kunlik AI Yaratish Limiti</span>
+                      <span className="uppercase tracking-[0.2em] text-xs text-gray-500">Kunlik AI Yaratish Limiti</span>
                       <span>{todayAiCount} / {maxAiAllowed}</span>
                     </div>
                     <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden border border-black/10">
@@ -462,7 +462,7 @@ export default function TeacherProfileModal({
                         style={{ width: `${aiProgressPercent}%` }}
                       ></div>
                     </div>
-                    <p className="text-[10px] text-gray-500 tracking-wider uppercase mt-2">
+                    <p className="text-xs text-gray-500 tracking-wider uppercase mt-2">
                       Limitlar har kuni 00:00 da yangilanadi.
                     </p>
                   </div>
@@ -473,7 +473,7 @@ export default function TeacherProfileModal({
               {activeTab === 'security' && (
                 <form onSubmit={handleChangePassword} className="space-y-6">
                   <div>
-                    <span className="text-[10px] font-bold tracking-[0.3em] uppercase text-gray-500 block mb-1">
+                    <span className="text-xs font-bold tracking-[0.3em] uppercase text-gray-500 block mb-1">
                       SECTION 03
                     </span>
                     <h3 className="text-lg font-medium tracking-tight text-[#111111] mb-6">
@@ -483,7 +483,7 @@ export default function TeacherProfileModal({
 
                   <div className="space-y-4">
                     <div>
-                      <label className="block text-[10px] font-bold tracking-[0.2em] uppercase text-gray-500 mb-1">
+                      <label className="block text-xs font-bold tracking-[0.2em] uppercase text-gray-500 mb-1">
                         Joriy Parol
                       </label>
                       <input
@@ -497,7 +497,7 @@ export default function TeacherProfileModal({
                     </div>
 
                     <div>
-                      <label className="block text-[10px] font-bold tracking-[0.2em] uppercase text-gray-500 mb-1">
+                      <label className="block text-xs font-bold tracking-[0.2em] uppercase text-gray-500 mb-1">
                         Yangi Parol
                       </label>
                       <input
@@ -511,7 +511,7 @@ export default function TeacherProfileModal({
                     </div>
 
                     <div>
-                      <label className="block text-[10px] font-bold tracking-[0.2em] uppercase text-gray-500 mb-1">
+                      <label className="block text-xs font-bold tracking-[0.2em] uppercase text-gray-500 mb-1">
                         Yangi Parolni Tasdiqlang
                       </label>
                       <input
@@ -542,7 +542,7 @@ export default function TeacherProfileModal({
               {activeTab === 'branding' && (
                 <form onSubmit={handleSaveProfile} className="space-y-6">
                   <div>
-                    <span className="text-[10px] font-bold tracking-[0.3em] uppercase text-gray-500 block mb-1">
+                    <span className="text-xs font-bold tracking-[0.3em] uppercase text-gray-500 block mb-1">
                       SECTION 04
                     </span>
                     <h3 className="text-lg font-medium tracking-tight text-[#111111] mb-6">
@@ -552,7 +552,7 @@ export default function TeacherProfileModal({
 
                   <div className="space-y-5">
                     <div>
-                      <label className="block text-[10px] font-bold tracking-[0.2em] uppercase text-gray-500 mb-1">
+                      <label className="block text-xs font-bold tracking-[0.2em] uppercase text-gray-500 mb-1">
                         Maktab / O'quv Markazi Nomi
                       </label>
                       <input
@@ -565,7 +565,7 @@ export default function TeacherProfileModal({
                     </div>
 
                     <div>
-                      <label className="block text-[10px] font-bold tracking-[0.2em] uppercase text-gray-500 mb-2">
+                      <label className="block text-xs font-bold tracking-[0.2em] uppercase text-gray-500 mb-2">
                         Muassasa Logotipi
                       </label>
                       <div className="flex items-center gap-4">
@@ -573,7 +573,7 @@ export default function TeacherProfileModal({
                           {schoolLogo ? (
                             <img src={schoolLogo} alt="Logo" className="w-full h-full object-contain" />
                           ) : (
-                            <span className="text-[9px] text-gray-500 uppercase tracking-widest">Logo</span>
+                            <span className="text-xs text-gray-500 uppercase tracking-widest">Logo</span>
                           )}
                         </div>
                         <label className="cursor-pointer px-5 py-2.5 rounded-full border border-black/20 hover:border-black text-xs font-semibold uppercase tracking-[0.2em] text-[#111111] transition-colors flex items-center gap-2">

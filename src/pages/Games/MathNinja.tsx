@@ -452,7 +452,7 @@ export const MathNinja = () => {
                     : 'border-amber-100 shadow-amber-100/40'
                 }`}
               >
-                <span className="text-[11px] font-black uppercase tracking-widest text-slate-500 mb-1">MISOLNI YECHING</span>
+                <span className="text-xs font-black uppercase tracking-widest text-slate-500 mb-1">MISOLNI YECHING</span>
                 <div className="font-sans font-black text-5xl md:text-6xl text-slate-900 tracking-tight">
                   {currentQuestion.text} = ?
                 </div>

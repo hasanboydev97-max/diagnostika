@@ -199,7 +199,7 @@ export default function ContentEditor() {
                 <li key={r.id} className="px-4 py-3 flex items-center gap-3">
                   <div className="min-w-0 flex-1">
                     <p className={`text-sm truncate ${r.isActive ? 'text-zinc-900' : 'text-zinc-500 line-through'}`}>{def.summary(r.payload)}</p>
-                    <p className="text-[11px] text-zinc-500 mt-0.5 flex flex-wrap gap-x-3">
+                    <p className="text-xs text-zinc-500 mt-0.5 flex flex-wrap gap-x-3">
                       <span>{r.subject || '—'}</span>
                       {r.grade && <span>{r.grade}-sinf</span>}
                       {r.topic && <span>{r.topic}</span>}
@@ -281,7 +281,7 @@ function ItemForm({ def, draft, onClose, onSaved }: { def: GameContentDef; draft
         <div className="space-y-3">
           {def.fields.map(f => (
             <label key={f.key} className="block">
-              <span className="block text-[11px] font-semibold text-zinc-500 mb-1">{f.label}</span>
+              <span className="block text-xs font-semibold text-zinc-500 mb-1">{f.label}</span>
               {f.kind === 'select' ? (
                 <select value={values[f.key]} onChange={e => setValues(v => ({ ...v, [f.key]: e.target.value }))} className="w-full px-3 py-2 border border-zinc-200 rounded-xl text-sm">
                   {f.options?.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
@@ -308,19 +308,19 @@ function ItemForm({ def, draft, onClose, onSaved }: { def: GameContentDef; draft
           ))}
 
           <div className="grid grid-cols-2 gap-3 pt-2 border-t border-zinc-100">
-            <label className="block"><span className="block text-[11px] font-semibold text-zinc-500 mb-1">Fan</span>
+            <label className="block"><span className="block text-xs font-semibold text-zinc-500 mb-1">Fan</span>
               <input value={meta.subject} onChange={e => setMeta(m => ({ ...m, subject: e.target.value }))} className="w-full px-3 py-2 border border-zinc-200 rounded-xl text-sm" />
             </label>
-            <label className="block"><span className="block text-[11px] font-semibold text-zinc-500 mb-1">Sinf</span>
+            <label className="block"><span className="block text-xs font-semibold text-zinc-500 mb-1">Sinf</span>
               <select value={meta.grade} onChange={e => setMeta(m => ({ ...m, grade: e.target.value }))} className="w-full px-3 py-2 border border-zinc-200 rounded-xl text-sm">
                 <option value="">Barcha sinflar</option>
                 {Array.from({ length: 11 }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}-sinf</option>)}
               </select>
             </label>
-            <label className="block"><span className="block text-[11px] font-semibold text-zinc-500 mb-1">Mavzu</span>
+            <label className="block"><span className="block text-xs font-semibold text-zinc-500 mb-1">Mavzu</span>
               <input value={meta.topic} onChange={e => setMeta(m => ({ ...m, topic: e.target.value }))} className="w-full px-3 py-2 border border-zinc-200 rounded-xl text-sm" />
             </label>
-            <label className="block"><span className="block text-[11px] font-semibold text-zinc-500 mb-1">Qiyinlik</span>
+            <label className="block"><span className="block text-xs font-semibold text-zinc-500 mb-1">Qiyinlik</span>
               <select value={meta.difficulty} onChange={e => setMeta(m => ({ ...m, difficulty: Number(e.target.value) }))} className="w-full px-3 py-2 border border-zinc-200 rounded-xl text-sm">
                 <option value={1}>Oson</option><option value={2}>O'rta</option><option value={3}>Qiyin</option>
               </select>

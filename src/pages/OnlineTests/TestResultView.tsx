@@ -403,7 +403,7 @@ export default function TestResultView() {
               <div>
                 <div className="flex items-center gap-2.5">
                   <h4 className="font-bold text-base md:text-lg text-white tracking-tight">Muvaffaqiyat Sertifikati</h4>
-                  <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30 uppercase tracking-wider">
+                  <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30 uppercase tracking-wider">
                     {displayedScore >= 90 ? "A'lo daraja" : "Tasdiqlangan"}
                   </span>
                 </div>
@@ -501,7 +501,7 @@ export default function TestResultView() {
                         }
                       </motion.div>
                       <div>
-                        <span className="text-[10px] font-bold tracking-wider uppercase text-gray-500 mb-1 block">
+                        <span className="text-xs font-bold tracking-wider uppercase text-gray-500 mb-1 block">
                           {q.subtopic || 'Umumiy'}
                         </span>
                         <h4 className="text-base font-sans font-medium text-gray-900 leading-snug">

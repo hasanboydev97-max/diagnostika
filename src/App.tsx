@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useState, Suspense, lazy } from 'react';
 import InitialLoader from './components/InitialLoader';
 import { Toaster } from 'sonner';
+import { MotionConfig } from 'framer-motion';
 import ErrorBoundary from './components/ErrorBoundary';
 
 // Code Splitting for routes
@@ -54,6 +55,8 @@ function App() {
   const [appReady, setAppReady] = useState(false);
 
   return (
+    // Tizimda «harakatni kamaytirish» yoqilgan bo'lsa, framer-motion ham animatsiyani o'chiradi
+    <MotionConfig reducedMotion="user">
     <BrowserRouter>
       <PwaInstallPrompt />
       <ErrorBoundary>
@@ -108,6 +111,7 @@ function App() {
       <InitialLoader onComplete={() => setAppReady(true)} />
       {appReady && <Toaster position="top-right" richColors />}
     </BrowserRouter>
+    </MotionConfig>
   );
 }
 

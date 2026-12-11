@@ -337,8 +337,8 @@ export default function Shashka() {
                             {target === false && <span className="absolute left-1/2 top-1/2 h-[26%] w-[26%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#2a190d]/35" />}
                             {target === true && <span className="absolute inset-[10%] rounded-full ring-[3px] ring-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.6)]" />}
                             {/* Koordinatalar */}
-                            {c === 0 && <span className={`absolute left-[4%] top-[3%] text-[9px] font-semibold sm:text-[10px] ${dark ? 'text-[#f3e2c2]/80' : 'text-[#8c5a35]/80'}`}>{SIZE - r}</span>}
-                            {r === SIZE - 1 && <span className={`absolute bottom-[2%] right-[6%] text-[9px] font-semibold sm:text-[10px] ${dark ? 'text-[#f3e2c2]/80' : 'text-[#8c5a35]/80'}`}>{FILES[c]}</span>}
+                            {c === 0 && <span className={`absolute left-[4%] top-[3%] text-xs font-semibold sm:text-xs ${dark ? 'text-[#f3e2c2]/80' : 'text-[#8c5a35]/80'}`}>{SIZE - r}</span>}
+                            {r === SIZE - 1 && <span className={`absolute bottom-[2%] right-[6%] text-xs font-semibold sm:text-xs ${dark ? 'text-[#f3e2c2]/80' : 'text-[#8c5a35]/80'}`}>{FILES[c]}</span>}
                           </button>
                         );
                       })}

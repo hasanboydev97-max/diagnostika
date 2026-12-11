@@ -159,7 +159,7 @@ export const QuestLevelMap = () => {
                   transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
                   className="absolute -top-14 z-20 flex flex-col items-center"
                 >
-                  <div className="bg-gradient-to-r from-amber-400 to-yellow-400 text-slate-950 px-3 py-1 rounded-full font-black text-[11px] uppercase tracking-wider shadow-md flex items-center gap-1 border-2 border-white">
+                  <div className="bg-gradient-to-r from-amber-400 to-yellow-400 text-slate-950 px-3 py-1 rounded-full font-black text-xs uppercase tracking-wider shadow-md flex items-center gap-1 border-2 border-white">
                     <span>Siz shu yerdasiz</span>
                     <MapPin className="w-3.5 h-3.5 fill-slate-950" />
                   </div>
@@ -238,13 +238,13 @@ export const QuestLevelMap = () => {
               <GameIcon gameId={selectedStage.gameId} size="md" />
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="bg-amber-400 text-slate-950 text-[10px] font-black uppercase px-2 py-0.5 rounded-md">
+                  <span className="bg-amber-400 text-slate-950 text-xs font-black uppercase px-2 py-0.5 rounded-md">
                     BOSQICH {selectedStage.id}
                   </span>
                   <h3 className="font-extrabold text-sm text-slate-900">{selectedStage.title}</h3>
                 </div>
                 <p className="text-xs text-slate-500 mt-0.5 font-medium">{selectedStage.description}</p>
-                <div className="text-[11px] font-bold text-amber-700 mt-1 flex items-center gap-1">
+                <div className="text-xs font-bold text-amber-700 mt-1 flex items-center gap-1">
                   <Trophy className="w-3.5 h-3.5 text-amber-500" /> Maqsad: {selectedStage.targetScore} ball to'plash
                 </div>
               </div>

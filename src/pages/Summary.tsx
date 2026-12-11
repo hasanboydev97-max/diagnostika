@@ -237,7 +237,7 @@ export default function Summary() {
               <img src="/logo.png" alt="HB Diagnostikasi" className="w-10 h-10 md:w-12 md:h-12 rounded-xl border border-black/10 bg-white p-1 object-contain shadow-sm" />
               <div>
                 <h1 className="font-display font-bold text-lg md:text-xl text-neutral-main">HB Diagnostikasi</h1>
-                <p className="text-[10px] text-gray-500">{studentData.studentName} • {studentData.grade || '5'}-sinf</p>
+                <p className="text-xs text-gray-500">{studentData.studentName} • {studentData.grade || '5'}-sinf</p>
               </div>
             </div>
             <div className="flex flex-wrap items-center justify-between sm:justify-end w-full sm:w-auto gap-3 text-xs md:text-sm font-medium text-neutral-secondary">
@@ -251,7 +251,7 @@ export default function Summary() {
                   window.scrollTo(0, 0);
                   navigate(`/student-dashboard/${encodeURIComponent(studentData.studentName)}`);
                 }}
-                className="print-hide flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 bg-neutral-100 text-neutral-900 border border-black/10 rounded-lg text-[10px] md:text-xs font-semibold uppercase tracking-wider hover:bg-neutral-200 transition-colors shadow-sm"
+                className="print-hide flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 bg-neutral-100 text-neutral-900 border border-black/10 rounded-lg text-xs md:text-xs font-semibold uppercase tracking-wider hover:bg-neutral-200 transition-colors shadow-sm"
               >
                 Mening Natijalarim
               </button>
@@ -261,7 +261,7 @@ export default function Summary() {
                   window.scrollTo(0, 0);
                   navigate('/');
                 }}
-                className="print-hide flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 bg-neutral-main text-white rounded-lg text-[10px] md:text-xs font-semibold uppercase tracking-wider hover:bg-neutral-900 transition-colors shadow-sm"
+                className="print-hide flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 bg-neutral-main text-white rounded-lg text-xs md:text-xs font-semibold uppercase tracking-wider hover:bg-neutral-900 transition-colors shadow-sm"
               >
                 Chiqish
               </button>
@@ -303,22 +303,22 @@ export default function Summary() {
           <div className="bg-white/70 backdrop-blur-md rounded-2xl shadow-sm border border-white/50 p-4 sm:p-6 md:p-10">
             {/* Mobile: big score top, then 2-col grid below */}
             <div className="md:hidden flex flex-col items-center text-center pb-4 mb-4 border-b border-slate-100">
-              <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 mb-1">Umumiy natija</div>
+              <div className="text-xs font-black uppercase tracking-[0.2em] text-slate-500 mb-1">Umumiy natija</div>
               <div className="flex items-baseline gap-1 mb-2">
                 <span className="text-5xl font-black text-primary">{totalScore}</span>
                 <span className="text-xl text-slate-500 font-medium">/100</span>
               </div>
-              <div className={`text-white text-[10px] px-3.5 py-1 rounded-full font-black tracking-widest uppercase ${isPass ? 'bg-success' : 'bg-danger'}`}>
+              <div className={`text-white text-xs px-3.5 py-1 rounded-full font-black tracking-widest uppercase ${isPass ? 'bg-success' : 'bg-danger'}`}>
                 {isPass ? "O'TDI" : 'YIQILDI'}
               </div>
             </div>
             <div className="md:hidden grid grid-cols-2 gap-2.5 text-center">
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
-                <div className="text-[9px] font-black uppercase tracking-widest text-slate-500 mb-1">Diapazon</div>
+                <div className="text-xs font-black uppercase tracking-widest text-slate-500 mb-1">Diapazon</div>
                 <div className="text-xl font-black text-neutral-main">{minRange}–{maxRange}</div>
               </div>
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
-                <div className="text-[9px] font-black uppercase tracking-widest text-slate-500 mb-1">Sinf o'rtachasi</div>
+                <div className="text-xs font-black uppercase tracking-widest text-slate-500 mb-1">Sinf o'rtachasi</div>
                 <div className="text-xl font-black text-neutral-main">{cohortAverage !== null ? `${cohortAverage}` : 'N/A'}</div>
               </div>
             </div>
@@ -360,7 +360,7 @@ export default function Summary() {
             
             {/* Gradient Bar connecting visually */}
             <div className="mt-8 md:mt-16 pt-6 relative">
-              <div className="flex justify-between text-[10px] md:text-xs font-bold text-neutral-secondary mb-2 px-1">
+              <div className="flex justify-between text-xs md:text-xs font-bold text-neutral-secondary mb-2 px-1">
                 <span>0</span>
                 <span>35</span>
                 <span>50</span>
@@ -371,7 +371,7 @@ export default function Summary() {
               
               <div className="h-5 md:h-6 w-full bg-gradient-to-r from-red-500 via-yellow-400 to-green-500 rounded-full relative shadow-[inset_0_2px_4px_rgba(0,0,0,0.15)]"></div>
               
-              <div className="flex justify-between text-[8px] sm:text-[10px] md:text-xs font-bold mt-3 px-1 tracking-widest uppercase">
+              <div className="flex justify-between text-xs sm:text-xs md:text-xs font-bold mt-3 px-1 tracking-widest uppercase">
                 <span className="text-danger w-[35%] text-left md:text-center">Sayoz</span>
                 <span className="text-warning w-[15%] text-left md:text-center">Zaif</span>
                 <span className="text-yellow-600 w-[17%] text-left md:text-center">O'rta</span>
@@ -383,7 +383,7 @@ export default function Summary() {
               <div className="absolute top-10 md:top-12 -ml-[10px] md:-ml-[12px] w-5 h-5 md:w-6 md:h-6 bg-white rounded-full shadow-md z-10 transition-all flex items-center justify-center" style={{ left: `${Math.max(3, Math.min(97, totalScore))}%` }}>
                 <div className="w-2 h-2 bg-neutral-900 rounded-full"></div>
               </div>
-              <div className="absolute top-0 -translate-x-1/2 bg-neutral-main text-white font-bold text-[10px] md:text-xs px-2.5 py-1 rounded shadow-lg" style={{ left: `${Math.max(5, Math.min(95, totalScore))}%` }}>{totalScore}</div>
+              <div className="absolute top-0 -translate-x-1/2 bg-neutral-main text-white font-bold text-xs md:text-xs px-2.5 py-1 rounded shadow-lg" style={{ left: `${Math.max(5, Math.min(95, totalScore))}%` }}>{totalScore}</div>
             </div>
           </div>
         </section>

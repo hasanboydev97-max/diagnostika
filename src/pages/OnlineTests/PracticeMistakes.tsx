@@ -4,6 +4,7 @@ import { ArrowLeft, CheckCircle2, XCircle, Sparkles, RotateCcw, Trophy } from 'l
 import FormattedText from '../../components/FormattedText';
 import MistakeExplainerModal from '../../components/MistakeExplainerModal';
 import { isAnswerCorrect } from '../../utils/scoring';
+import { Button, EmptyState } from '../../components/ui';
 
 /**
  * "Xatolar ustida ishlash" — test natijasidagi xato qilingan savollardan tuzilgan mashq.
@@ -117,11 +118,15 @@ export default function PracticeMistakes() {
 
   if (!initial || round.length === 0) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-6 text-center">
-        <h1 className="text-lg font-semibold text-zinc-900">Hozircha mashq uchun savol yo'q</h1>
-        <p className="max-w-sm text-zinc-600">Test topshirgach, natija sahifasidagi «Xatolar ustida ishlash» bo'limida «Mashqni boshlash» tugmasini bosing. Xato qilgan savollaringiz shu yerda qayta beriladi.</p>
-        <button onClick={() => navigate('/')} className="rounded-xl bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-black cursor-pointer">Bosh sahifaga</button>
-      </div>
+      <main className="min-h-screen flex items-center justify-center bg-paper p-6">
+        <EmptyState
+          icon={<RotateCcw className="h-6 w-6" />}
+          title="Hozircha mashq uchun savol yo'q"
+          action={<Button onClick={() => navigate('/')}>Bosh sahifaga</Button>}
+        >
+          Test topshirgach, natija sahifasidagi «Xatolar ustida ishlash» bo'limida «Mashqni boshlash» tugmasini bosing. Xato qilgan savollaringiz shu yerda qayta beriladi.
+        </EmptyState>
+      </main>
     );
   }
 
@@ -132,7 +137,7 @@ export default function PracticeMistakes() {
           <ArrowLeft size={16} /> Natijaga qaytish
         </button>
         <div className="text-right">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">Xatolar ustida ishlash</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-zinc-500">Xatolar ustida ishlash</p>
           <p className="text-xs font-semibold truncate max-w-[50vw]">{initial.title}</p>
         </div>
       </header>
@@ -162,7 +167,7 @@ export default function PracticeMistakes() {
           <div className="h-1 w-full bg-zinc-100 rounded mb-6">
             <div className="h-full bg-zinc-900 rounded transition-all" style={{ width: `${((index + (selected ? 1 : 0)) / round.length) * 100}%` }} />
           </div>
-          <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-2">{index + 1} / {round.length}</p>
+          <p className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2">{index + 1} / {round.length}</p>
           <h2 className="text-lg font-medium leading-relaxed mb-6"><FormattedText content={q.questionText} /></h2>
 
           <div className="space-y-2">
@@ -181,7 +186,7 @@ export default function PracticeMistakes() {
                   disabled={answered}
                   className={`w-full text-left px-4 py-3 rounded-md border text-base flex items-center gap-3 transition-all cursor-pointer disabled:cursor-default ${cls}`}
                 >
-                  <span className="w-6 h-6 shrink-0 rounded-full border border-current/20 flex items-center justify-center text-[11px] font-bold text-zinc-500">
+                  <span className="w-6 h-6 shrink-0 rounded-full border border-current/20 flex items-center justify-center text-xs font-bold text-zinc-500">
                     {answered && right ? <CheckCircle2 size={18} className="text-emerald-600" /> : answered && isSel ? <XCircle size={18} className="text-rose-600" /> : String.fromCharCode(65 + i)}
                   </span>
                   <span className="flex-1"><FormattedText content={opt} /></span>

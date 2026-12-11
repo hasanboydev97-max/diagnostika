@@ -87,7 +87,7 @@ export default function ClassResultsTelegramModal({ open, onClose, testTitle, re
           Botni ota-onalar guruhiga qo'shing va guruh ID sini kiriting (odatda <code>-100</code> bilan boshlanadi).
         </p>
 
-        <label htmlFor="classresultstelegrammodal-field-1" className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">Chat / guruh ID</label>
+        <label htmlFor="classresultstelegrammodal-field-1" className="text-xs font-bold uppercase tracking-wider text-neutral-500">Chat / guruh ID</label>
         <input id="classresultstelegrammodal-field-1"
           value={chatId}
           onChange={e => setChatId(e.target.value)}
@@ -100,7 +100,7 @@ export default function ClassResultsTelegramModal({ open, onClose, testTitle, re
           O'quvchilar ismi bilan reyting ko'rsatilsin
         </label>
 
-        <pre className="text-[11px] bg-neutral-50 border border-black/5 rounded-xl p-3 max-h-48 overflow-auto whitespace-pre-wrap mb-5 font-sans">
+        <pre className="text-xs bg-neutral-50 border border-black/5 rounded-xl p-3 max-h-48 overflow-auto whitespace-pre-wrap mb-5 font-sans">
           {buildMessage().replace(/<\/?b>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')}
         </pre>
 
