@@ -5,10 +5,11 @@ import { Trophy, Clock, Flame, ChevronRight, Brain, Heart, RotateCcw, Check } fr
 import { toast } from 'sonner';
 import confetti from 'canvas-confetti';
 import { gameSound } from '../../utils/gameSound';
-import FormattedText from '../../components/FormattedText';
 import { FORMULA_DATABASE, type FormulaItem } from '../../data/games/formulaChain';
 import { useGameContent } from '../../hooks/useGameContent';
 import { recordGameAnswer, answerMeta, defaultPlayerName } from '../../lib/gameClass';
+import { isEquivalentFormula } from '../../games/formula/equivalence';
+import { pickFresh } from '../../games/common/pickFresh';
 import GameHeader, { HeaderStat } from '../../components/games/ui/GameHeader';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
@@ -46,6 +47,9 @@ const FormulaChain = () => {
   const [feedback, setFeedback] = useState<'correct' | 'wrong' | null>(null);
 
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  // Tekshirilayotgan javobni qayta yuborib bo'lmasin
+  const checkLock = useRef(false);
+  const recentRef = useRef<FormulaItem[]>([]);
 
   // Fetch Leaderboard
   const fetchLeaderboard = useCallback(async () => {
@@ -80,12 +84,17 @@ const FormulaChain = () => {
   // Setup Next Round
   const setupRound = useCallback((pool?: FormulaItem[]) => {
     const list = pool || bankRef.current;
-    const formula = list[Math.floor(Math.random() * list.length)];
+    const formula = pickFresh(list, recentRef.current);
     setCurrentFormula(formula);
+    checkLock.current = false;
 
     // Shuffle blocks with unique tracking IDs
     const blocksWithIds = formula.blocks.map((b, i) => ({ id: `${b}-${i}-${Math.random()}`, val: b }));
-    const shuffled = [...blocksWithIds].sort(() => Math.random() - 0.5);
+    // Aralashtirilgan bloklar tayyor javob tartibida qolmasin
+    let shuffled = [...blocksWithIds];
+    for (let t = 0; t < 6 && shuffled.map(b => b.val).join('') === formula.blocks.join(''); t++) {
+      shuffled = [...blocksWithIds].sort(() => Math.random() - 0.5);
+    }
 
     setAvailableBlocks(shuffled);
     setSelectedBlocks([]);
@@ -144,12 +153,14 @@ const FormulaChain = () => {
 
   // Handle Block Tap
   const handleSelectBlock = (item: { id: string; val: string }) => {
+    if (checkLock.current) return;
     gameSound.playFlip();
     setAvailableBlocks(prev => prev.filter(b => b.id !== item.id));
     setSelectedBlocks(prev => [...prev, item]);
   };
 
   const handleDeselectBlock = (item: { id: string; val: string }) => {
+    if (checkLock.current) return;
     gameSound.playFlip();
     setSelectedBlocks(prev => prev.filter(b => b.id !== item.id));
     setAvailableBlocks(prev => [...prev, item]);
@@ -157,11 +168,13 @@ const FormulaChain = () => {
 
   // Check Solution
   const checkSolution = () => {
-    const userSequence = selectedBlocks.map(b => b.val).join('');
-    const targetSequence = currentFormula.blocks.join('');
-    recordGameAnswer({ gameId: 'formula-chain', isCorrect: userSequence === targetSequence, ...answerMeta(currentFormula, currentFormula.category, currentFormula.title) });
+    if (checkLock.current) return;
+    checkLock.current = true;
+    // Matematik jihatdan teng javob ham to'g'ri (F = a · m, c² = b² + a² ...); kimyoda tomonlar o'rni saqlanadi
+    const isCorrect = isEquivalentFormula(selectedBlocks.map(b => b.val), currentFormula.blocks, { allowSwap: currentFormula.category !== 'Kimyo' });
+    recordGameAnswer({ gameId: 'formula-chain', isCorrect, ...answerMeta(currentFormula, currentFormula.category, currentFormula.title) });
 
-    if (userSequence === targetSequence) {
+    if (isCorrect) {
       // Correct!
       setFeedback('correct');
       const comboBonus = combo * 10;
@@ -201,6 +214,7 @@ const FormulaChain = () => {
           setAvailableBlocks([...blocksWithIds].sort(() => Math.random() - 0.5));
           setSelectedBlocks([]);
           setFeedback(null);
+          checkLock.current = false;
         }, 1200);
       }
     }
@@ -354,7 +368,7 @@ const FormulaChain = () => {
                       onClick={() => handleDeselectBlock(item)}
                       className="px-5 py-3 rounded-xl bg-indigo-600 text-white font-bold text-base md:text-lg shadow-sm shadow-indigo-600/20 hover:bg-indigo-700 transition-all flex items-center justify-center min-w-[54px] cursor-pointer"
                     >
-                      <FormattedText content={item.val} />
+                      <span className="whitespace-nowrap">{item.val}</span>
                     </motion.button>
                   ))
                 )}
@@ -376,7 +390,7 @@ const FormulaChain = () => {
                       onClick={() => handleSelectBlock(item)}
                       className="px-5 py-3 rounded-xl bg-white text-zinc-900 font-bold text-base md:text-lg border border-zinc-200/80 hover:border-indigo-400 hover:bg-indigo-50/50 transition-all shadow-xs flex items-center justify-center min-w-[54px] cursor-pointer hover:scale-105 active:scale-95"
                     >
-                      <FormattedText content={item.val} />
+                      <span className="whitespace-nowrap">{item.val}</span>
                     </motion.button>
                   ))}
                 </div>

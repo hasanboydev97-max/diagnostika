@@ -166,8 +166,13 @@ const EnglishWords = () => {
     }, 1000);
   }, [playerName, pickNextWord, endGame]);
 
+  // Javob qabul qilingach keyingi savolgacha qayta bosishni e'tiborsiz qoldiramiz (tez ketma-ket bosish ballni ko'paytirmasin)
+  const answerLock = useRef(false);
+
   const handleOptionClick = (option: string) => {
     if (feedback !== null || !currentWord) return;
+    if (answerLock.current) return;
+    answerLock.current = true;
     setClickedOption(option);
     recordGameAnswer({ gameId: 'english-words', isCorrect: option === currentWord.english, ...answerMeta(currentWord, 'Ingliz tili', '') });
 
@@ -178,7 +183,7 @@ const EnglishWords = () => {
       if (combo + 1 >= 3) gameSound.playCombo(combo + 1); else gameSound.playCorrect();
       setCombo(prev => prev + 1);
       setFeedback('correct');
-      setTimeout(() => { setFeedback(null); setClickedOption(null); pickNextWord(); }, 350);
+      setTimeout(() => { setFeedback(null); answerLock.current = false; setClickedOption(null); pickNextWord(); }, 350);
     } else {
       const newLives = livesRef.current - 1;
       syncLives(newLives);
@@ -187,6 +192,7 @@ const EnglishWords = () => {
       setFeedback('wrong');
       setTimeout(() => {
         setFeedback(null);
+        answerLock.current = false;
         setClickedOption(null);
         if (newLives <= 0) {
           endGame(scoreRef.current, nameRef.current);
@@ -313,18 +319,15 @@ const EnglishWords = () => {
                   ${feedback === 'correct' ? 'bg-emerald-50/60 border-emerald-300' : feedback === 'wrong' ? 'bg-rose-50/60 border-rose-300' : 'bg-white'}`}
               >
                 <div className="text-[10px] font-bold text-indigo-600 bg-indigo-50 border border-indigo-100 px-3 py-1 rounded-full uppercase tracking-wider mb-3">O'zbek → Ingliz</div>
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={currentWord.uzbek}
-                    initial={{ y: -10, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    exit={{ y: 10, opacity: 0 }}
-                    transition={{ type: 'spring', damping: 20 }}
-                    className="text-3xl md:text-5xl font-extrabold tracking-tight text-zinc-900 z-10"
-                  >
-                    {currentWord.uzbek}
-                  </motion.div>
-                </AnimatePresence>
+                <motion.div
+                  key={currentWord.uzbek}
+                  initial={{ y: -10, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  transition={{ type: 'spring', damping: 20 }}
+                  className="text-3xl md:text-5xl font-extrabold tracking-tight text-zinc-900 z-10"
+                >
+                  {currentWord.uzbek}
+                </motion.div>
 
                 <AnimatePresence>
                   {feedback === 'correct' && (

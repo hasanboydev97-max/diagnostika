@@ -47,10 +47,12 @@ const MatchMaster = () => {
   const [, setLeaderboard] = useState<GameRecord[]>([]);
 
   const [cards, setCards] = useState<Card[]>([]);
-  const [flippedCards, setFlippedCards] = useState<Card[]>([]);
+  const [, setFlippedCards] = useState<Card[]>([]);
   const [, setMatchedPairsCount] = useState(0);
 
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  // Ochiq kartalar (sinxron nusxa): tez bosishda uchinchi karta ochilib qolmasin
+  const flippedRef = useRef<Card[]>([]);
 
   const fetchLeaderboard = useCallback(async () => {
     try {
@@ -106,7 +108,7 @@ const MatchMaster = () => {
     });
 
     setCards(generatedCards.sort(() => Math.random() - 0.5));
-    setFlippedCards([]);
+    setFlippedCards([]); flippedRef.current = [];
     setMatchedPairsCount(0);
   }, []);
 
@@ -152,13 +154,14 @@ const MatchMaster = () => {
   }, []);
 
   const handleCardClick = (card: Card) => {
-    if (card.isFlipped || card.isMatched || flippedCards.length >= 2) return;
+    if (card.isFlipped || card.isMatched || flippedRef.current.length >= 2 || flippedRef.current.some(c => c.id === card.id)) return;
 
     gameSound.playFlip();
 
     // Flip card
     setCards(prev => prev.map(c => c.id === card.id ? { ...c, isFlipped: true } : c));
-    const newFlipped = [...flippedCards, card];
+    const newFlipped = [...flippedRef.current, card];
+    flippedRef.current = newFlipped;
     setFlippedCards(newFlipped);
 
     if (newFlipped.length === 2) {
@@ -173,7 +176,7 @@ const MatchMaster = () => {
         setCombo(prev => prev + 1);
 
         setCards(prev => prev.map(c => c.pairId === first.pairId ? { ...c, isMatched: true } : c));
-        setFlippedCards([]);
+        setFlippedCards([]); flippedRef.current = [];
         setMatchedPairsCount(prev => {
           const next = prev + 1;
           if (next >= 6) {
@@ -191,7 +194,7 @@ const MatchMaster = () => {
         setCombo(0);
         setTimeout(() => {
           setCards(prev => prev.map(c => (c.id === first.id || c.id === second.id) ? { ...c, isFlipped: false } : c));
-          setFlippedCards([]);
+          setFlippedCards([]); flippedRef.current = [];
         }, 900);
       }
     }
@@ -306,6 +309,10 @@ const MatchMaster = () => {
                     whileHover={{ scale: card.isMatched ? 1 : 1.03 }}
                     whileTap={{ scale: card.isMatched ? 1 : 0.97 }}
                     onClick={() => handleCardClick(card)}
+                    role="button"
+                    tabIndex={card.isMatched ? -1 : 0}
+                    aria-label={card.isFlipped || card.isMatched ? card.text : 'Yopiq karta'}
+                    onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleCardClick(card); } }}
                     className={`h-28 sm:h-32 rounded-2xl cursor-pointer select-none transition-all duration-300 flex items-center justify-center p-3 text-center border relative overflow-hidden shadow-xs ${
                       card.isMatched 
                         ? 'bg-emerald-50 text-emerald-800 border-emerald-300 opacity-95 pointer-events-none' 

@@ -48,6 +48,8 @@ const WordBlast = () => {
   const [activeWord, setActiveWord] = useState<BlastWord | null>(null);
 
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  // Har bir so'z faqat bir marta "otiladi"
+  const answeredId = useRef('');
 
   const fetchLeaderboard = useCallback(async () => {
     try {
@@ -132,7 +134,8 @@ const WordBlast = () => {
   }, []);
 
   const handleCategoryChoice = (catIdx: number) => {
-    if (!activeWord) return;
+    if (!activeWord || answeredId.current === activeWord.id) return;
+    answeredId.current = activeWord.id;
     recordGameAnswer({ gameId: 'word-blast', isCorrect: catIdx === activeWord.categoryIndex, ...answerMeta(currentRound, 'Umumiy bilim', currentRound.title) });
 
     if (catIdx === activeWord.categoryIndex) {
@@ -151,8 +154,10 @@ const WordBlast = () => {
 
       spawnNextWord(currentRound);
     } else {
-      // Wrong Shoot!
+      // Wrong Shoot! — to'g'ri toifani ko'rsatamiz (o'quvchi xatosidan o'rgansin)
       gameSound.playWrong();
+      const rightCat = currentRound.categories[activeWord.categoryIndex];
+      if (rightCat) toast.error(`${activeWord.term} — ${rightCat}`, { duration: 1600 });
       setCombo(0);
       const newLives = lives - 1;
       setLives(newLives);
@@ -277,17 +282,14 @@ const WordBlast = () => {
                 <span className="text-[10px] uppercase font-bold tracking-wider text-indigo-700 bg-indigo-50 px-3.5 py-1 rounded-full border border-indigo-100 mb-6 inline-block">
                   {currentRound.title}
                 </span>
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={activeWord?.id}
-                    initial={{ scale: 0.8, opacity: 0, y: 10 }}
-                    animate={{ scale: 1, opacity: 1, y: 0 }}
-                    exit={{ scale: 1.1, opacity: 0, y: -10 }}
-                    className="font-sans font-extrabold text-3xl md:text-5xl text-zinc-900 tracking-tight"
-                  >
-                    {activeWord?.term}
-                  </motion.div>
-                </AnimatePresence>
+                <motion.div
+                  key={activeWord?.id}
+                  initial={{ scale: 0.8, opacity: 0, y: 10 }}
+                  animate={{ scale: 1, opacity: 1, y: 0 }}
+                  className="font-sans font-extrabold text-3xl md:text-5xl text-zinc-900 tracking-tight"
+                >
+                  {activeWord?.term}
+                </motion.div>
               </div>
 
               {/* Category Choice Buttons */}

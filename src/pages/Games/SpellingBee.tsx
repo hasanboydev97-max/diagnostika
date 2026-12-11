@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Trophy, Clock, Heart, RefreshCw, Star, Lock, Play, Music } from 'lucide-react';
+import { Trophy, Clock, Heart, RefreshCw, Star, Lock, Play, Music, Delete } from 'lucide-react';
 import { toast } from 'sonner';
 import MeshGradient from '../../components/ui/MeshGradient';
 import confetti from 'canvas-confetti';
@@ -36,6 +36,9 @@ export const SpellingBee = () => {
   const [wordIndex, setWordIndex] = useState(0);
 
   const [userLetters, setUserLetters] = useState<string[]>([]);
+  const lettersRef = useRef<string[]>([]);
+  const poolRef = useRef<string[]>([]);
+  const checkingRef = useRef(false); // so'z to'lib tekshirilayotganda harf qo'shib/o'chirib bo'lmaydi
   const [shuffledPool, setShuffledPool] = useState<string[]>([]);
 
   const [score, setScore] = useState(0);
@@ -99,6 +102,8 @@ export const SpellingBee = () => {
     const item = await fetchAudioSpellingWord(word.toLowerCase());
     setCurrentWordItem(item);
     setUserLetters([]);
+    lettersRef.current = [];
+    checkingRef.current = false;
 
     // Prepare letter tiles pool + random extra letters
     const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -111,6 +116,7 @@ export const SpellingBee = () => {
 
     const fullPool = [...lettersArr, ...extraLetters].sort(() => Math.random() - 0.5);
     setShuffledPool(fullPool);
+    poolRef.current = fullPool;
     setGameState('playing');
     setTimeout(() => {
       playWordAudio(item.word, item.audioUrl);
@@ -178,19 +184,23 @@ export const SpellingBee = () => {
   useEffect(() => () => { if (timerRef.current) clearInterval(timerRef.current); tts.stop(); audioRef.current?.pause(); }, []);
 
   const handleLetterClick = (letter: string, poolIdx: number) => {
-    if (!currentWordItem) return;
+    if (!currentWordItem || checkingRef.current) return;
+    if (poolRef.current[poolIdx] !== letter) return; // eskirgan bosish
     gameSound.playKey();
 
-    const newPicked = [...userLetters, letter];
+    const newPicked = [...lettersRef.current, letter];
+    lettersRef.current = newPicked;
     setUserLetters(newPicked);
 
     // Remove letter from pool
-    const newPool = [...shuffledPool];
+    const newPool = [...poolRef.current];
     newPool.splice(poolIdx, 1);
+    poolRef.current = newPool;
     setShuffledPool(newPool);
 
     // Check if word length matches
     if (newPicked.length === currentWordItem.word.length) {
+      checkingRef.current = true;
       const builtWord = newPicked.join('');
       recordGameAnswer({ gameId: 'spelling-bee', isCorrect: builtWord === currentWordItem.word, ...answerMeta(null, 'Ingliz tili', `${currentStageLevel}-bosqich`) });
       if (builtWord === currentWordItem.word) {
@@ -232,6 +242,36 @@ export const SpellingBee = () => {
       }
     }
   };
+
+  /** Tanlangan harfni qaytarib olish (adashib bosilganini tuzatish uchun) */
+  const removeLetterAt = (idx: number) => {
+    if (checkingRef.current || idx < 0 || idx >= lettersRef.current.length) return;
+    const letter = lettersRef.current[idx];
+    const next = lettersRef.current.filter((_, i) => i !== idx);
+    lettersRef.current = next;
+    setUserLetters(next);
+    poolRef.current = [...poolRef.current, letter];
+    setShuffledPool(poolRef.current);
+    gameSound.playFlip();
+  };
+
+  // Kompyuterda klaviaturadan yozish: harf — tanlash, Backspace — oxirgisini o'chirish
+  const keyHandlerRef = useRef<(e: KeyboardEvent) => void>(() => {});
+  keyHandlerRef.current = (e: KeyboardEvent) => {
+    if (gameState !== 'playing' || e.ctrlKey || e.metaKey || e.altKey) return;
+    const target = e.target as HTMLElement | null;
+    if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+    if (e.key === 'Backspace') { e.preventDefault(); removeLetterAt(lettersRef.current.length - 1); return; }
+    if (/^[a-zA-Z]$/.test(e.key)) {
+      const idx = poolRef.current.indexOf(e.key.toUpperCase());
+      if (idx >= 0) handleLetterClick(poolRef.current[idx], idx);
+    }
+  };
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => keyHandlerRef.current(e);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   const timerPct = (timeLeft / 35) * 100;
 
@@ -282,20 +322,25 @@ export const SpellingBee = () => {
                   const stars = stageStars[lvl] || 0;
 
                   return (
-                    <div key={lvl} className={`p-4.5 rounded-2xl border-2 transition-all flex items-center justify-between gap-4 ${isUnlocked ? 'bg-gradient-to-r from-purple-50/60 to-indigo-50/60 border-purple-200/90 shadow-sm hover:shadow-md hover:border-purple-300' : 'bg-slate-50/80 border-slate-200/80 opacity-60'}`}>
-                      <div className="flex items-center gap-3.5">
-                        <div className={`w-12 h-12 rounded-2xl flex items-center justify-center font-black text-lg ${isUnlocked ? 'bg-gradient-to-tr from-purple-500 to-indigo-600 text-white shadow-md shadow-purple-400/25' : 'bg-slate-200 text-slate-400'}`}>
+                    <div key={lvl} className={`rounded-2xl border-2 transition-all flex items-center justify-between gap-3 p-3.5 sm:p-4.5 ${isUnlocked ? 'bg-gradient-to-r from-purple-50/60 to-indigo-50/60 border-purple-200/90 shadow-sm hover:shadow-md hover:border-purple-300' : 'bg-slate-50/80 border-slate-200/80 opacity-60'}`}>
+                      <div className="flex min-w-0 flex-1 items-center gap-3">
+                        <div className={`w-11 h-11 sm:w-12 sm:h-12 shrink-0 rounded-2xl flex items-center justify-center font-black text-lg ${isUnlocked ? 'bg-gradient-to-tr from-purple-500 to-indigo-600 text-white shadow-md shadow-purple-400/25' : 'bg-slate-200 text-slate-400'}`}>
                           {isUnlocked ? lvl : <Lock className="w-5 h-5" />}
                         </div>
                         <div>
                           <h3 className="font-extrabold text-sm text-slate-900">{lvl}-Bosqich: Audio Spelling {lvl}</h3>
                           <p className="text-xs text-slate-500 mt-0.5">5 ta inglizcha audio so'z</p>
+                          {isUnlocked && (
+                            <div className="mt-1 flex gap-0.5 sm:hidden">
+                              {[1, 2, 3].map(i => <Star key={i} className={`w-3 h-3 ${i <= stars ? 'text-amber-400 fill-amber-400' : 'text-slate-200 fill-slate-200'}`} />)}
+                            </div>
+                          )}
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-3">
+                      <div className="flex shrink-0 items-center gap-3">
                         {isUnlocked && (
-                          <div className="flex gap-1 bg-white px-3 py-1.5 rounded-xl border border-slate-200 shadow-xs">
+                          <div className="hidden sm:flex gap-1 bg-white px-3 py-1.5 rounded-xl border border-slate-200 shadow-xs">
                             {[1, 2, 3].map(starIdx => (
                               <Star key={starIdx} className={`w-4 h-4 ${starIdx <= stars ? 'text-amber-400 fill-amber-400' : 'text-slate-200 fill-slate-200'}`} />
                             ))}
@@ -304,7 +349,7 @@ export const SpellingBee = () => {
                         <button
                           disabled={!isUnlocked}
                           onClick={() => startStage(lvl)}
-                          className={`px-5 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all flex items-center gap-2 border-b-4 ${isUnlocked ? 'bg-purple-600 hover:bg-purple-700 text-white border-purple-800 active:border-b-0 active:translate-y-1 cursor-pointer shadow-md shadow-purple-500/20' : 'bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed'}`}
+                          className={`px-3.5 sm:px-5 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all flex items-center gap-2 border-b-4 ${isUnlocked ? 'bg-purple-600 hover:bg-purple-700 text-white border-purple-800 active:border-b-0 active:translate-y-1 cursor-pointer shadow-md shadow-purple-500/20' : 'bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed'}`}
                         >
                           <Play className="w-3.5 h-3.5 fill-white" /> O'ynash
                         </button>
@@ -382,14 +427,30 @@ export const SpellingBee = () => {
                 {[...Array(currentWordItem.word.length)].map((_, idx) => {
                   const letter = userLetters[idx] || '';
                   return (
-                    <div
+                    <button
                       key={idx}
-                      className="w-12 h-14 bg-white border-2 border-purple-300 rounded-2xl flex items-center justify-center font-black text-2xl text-purple-900 shadow-md"
+                      type="button"
+                      onClick={() => removeLetterAt(idx)}
+                      disabled={!letter}
+                      aria-label={letter ? `${letter} harfini qaytarish` : `${idx + 1}-katak`}
+                      className={`w-11 h-13 sm:w-12 sm:h-14 bg-white border-2 rounded-2xl flex items-center justify-center font-black text-2xl text-purple-900 shadow-md transition ${letter ? 'border-purple-400 hover:bg-rose-50 hover:border-rose-300 cursor-pointer' : 'border-purple-200 border-dashed cursor-default'}`}
                     >
                       {letter}
-                    </div>
+                    </button>
                   );
                 })}
+              </div>
+
+              <div className="mb-4 flex items-center justify-center gap-3 text-xs text-slate-500">
+                <span className="hidden sm:inline">Klaviaturadan ham yozishingiz mumkin</span>
+                <button
+                  type="button"
+                  onClick={() => removeLetterAt(userLetters.length - 1)}
+                  disabled={!userLetters.length}
+                  className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
+                >
+                  <Delete className="h-4 w-4" /> O'chirish
+                </button>
               </div>
 
               {/* Shuffled Letter Tiles Pool */}

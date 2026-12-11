@@ -6,6 +6,10 @@ import { toast } from 'sonner';
 import confetti from 'canvas-confetti';
 import { gameSound } from '../../utils/gameSound';
 import FormattedText from '../../components/FormattedText';
+import { pickFresh } from '../../games/common/pickFresh';
+
+/** Matematik qadam "- 3x = 6" yoki "1. ..." bilan boshlansa Markdown uni ro'yxatga aylantirmasin (minus yo'qolmasin) */
+const literalStart = (s: string) => String(s ?? '').replace(/^(\s*)([-+*]|\d+[.)])(?=\s)/, (_m, sp: string, mk: string) => sp + mk.replace(/([-+*.)])/, '\\$1'));
 import { INSPECTOR_DATABASE, type InspectorTask } from '../../data/games/mistakeInspector';
 import { useGameContent } from '../../hooks/useGameContent';
 import { recordGameAnswer, answerMeta, defaultPlayerName } from '../../lib/gameClass';
@@ -45,6 +49,9 @@ const MistakeInspector = () => {
   const [selectedStepIndex, setSelectedStepIndex] = useState<number | null>(null);
 
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  // Javob ko'rib chiqilayotganda qayta bosish ball/jonni ikki marta hisoblamasin
+  const busyRef = useRef(false);
+  const recentRef = useRef<unknown[]>([]);
 
   const fetchLeaderboard = useCallback(async () => {
     try {
@@ -76,7 +83,8 @@ const MistakeInspector = () => {
   };
 
   const setupTask = useCallback(() => {
-    const task = bankRef.current[Math.floor(Math.random() * bankRef.current.length)];
+    busyRef.current = false;
+    const task = pickFresh(bankRef.current as unknown[], recentRef.current) as (typeof bankRef.current)[number];
     setCurrentTask(task);
     setPhase('select_step');
     setSelectedStepIndex(null);
@@ -126,6 +134,8 @@ const MistakeInspector = () => {
 
   // Handle Step Selection
   const handleSelectStep = (index: number) => {
+    if (busyRef.current) return;
+    busyRef.current = true;
     setSelectedStepIndex(index);
     const targetStep = currentTask.steps.find(s => s.stepIndex === index);
     recordGameAnswer({ gameId: 'mistake-inspector', isCorrect: Boolean(targetStep?.isWrong), ...answerMeta(currentTask, currentTask.category, currentTask.title) });
@@ -136,6 +146,7 @@ const MistakeInspector = () => {
       toast.success('Xato bosqichni to\'g\'ri topdingiz! Endi to\'g\'ri yechimni tanlang.', { duration: 2000 });
       setTimeout(() => {
         setPhase('fix_mistake');
+        busyRef.current = false;
       }, 800);
     } else {
       // Wrong step chosen
@@ -149,12 +160,15 @@ const MistakeInspector = () => {
         setTimeout(() => endGame(), 1000);
       } else {
         setSelectedStepIndex(null);
+        busyRef.current = false;
       }
     }
   };
 
   // Handle Fix Selection
   const handleSelectFix = (fixIdx: number) => {
+    if (busyRef.current) return;
+    busyRef.current = true;
     recordGameAnswer({ gameId: 'mistake-inspector', isCorrect: fixIdx === currentTask.correctFixIndex, ...answerMeta(currentTask, currentTask.category, currentTask.title) });
     if (fixIdx === currentTask.correctFixIndex) {
       // Fix correct!
@@ -184,6 +198,8 @@ const MistakeInspector = () => {
 
       if (newLives <= 0) {
         setTimeout(() => endGame(), 1000);
+      } else {
+        busyRef.current = false;
       }
     }
   };
@@ -324,7 +340,7 @@ const MistakeInspector = () => {
                           : 'bg-white border-zinc-200/80 text-zinc-800 hover:border-indigo-300 hover:bg-indigo-50/30'
                       }`}
                     >
-                      <div className="font-semibold text-sm md:text-base"><FormattedText content={step.text} /></div>
+                      <div className="font-semibold text-sm md:text-base"><FormattedText content={literalStart(step.text)} /></div>
                       <ShieldAlert className={`w-5 h-5 shrink-0 ml-3 ${selectedStepIndex === step.stepIndex ? 'text-white' : 'text-zinc-400'}`} />
                     </motion.button>
                   ))}
@@ -351,7 +367,7 @@ const MistakeInspector = () => {
                         onClick={() => handleSelectFix(idx)}
                         className="w-full p-4 md:p-5 rounded-2xl bg-white border border-zinc-200/80 hover:border-indigo-400 hover:bg-indigo-50/50 text-left transition-all flex items-center justify-between shadow-xs group cursor-pointer"
                       >
-                        <div className="font-semibold text-sm md:text-base text-zinc-800 group-hover:text-indigo-950"><FormattedText content={opt} /></div>
+                        <div className="font-semibold text-sm md:text-base text-zinc-800 group-hover:text-indigo-950"><FormattedText content={literalStart(opt)} /></div>
                         <CheckCircle2 className="w-5 h-5 text-indigo-600 opacity-0 group-hover:opacity-100 transition-opacity shrink-0 ml-3" />
                       </motion.button>
                     ))}

@@ -6,7 +6,7 @@ import MeshGradient from '../../components/ui/MeshGradient';
 import confetti from 'canvas-confetti';
 import { gameSound } from '../../utils/gameSound';
 import GameHeader, { HeaderStat } from '../../components/games/ui/GameHeader';
-import { defaultPlayerName } from '../../lib/gameClass';
+import { defaultPlayerName, recordGameAnswer } from '../../lib/gameClass';
 
 interface GameStage {
   level: number;
@@ -193,10 +193,16 @@ export const MathNinja = () => {
 
   useEffect(() => () => { if (timerRef.current) clearInterval(timerRef.current); }, []);
 
+  // Javob qabul qilingach keyingi savolgacha qayta bosishni e'tiborsiz qoldiramiz (tez ketma-ket bosish ballni ko'paytirmasin)
+  const answerLock = useRef(false);
+
   const handleOptionClick = (selected: number) => {
     if (feedback !== null) return;
+    if (answerLock.current) return;
+    answerLock.current = true;
     setClickedOption(selected);
     const config = STAGES_CONFIG.find(s => s.level === currentStageLevel) || STAGES_CONFIG[0];
+    recordGameAnswer({ gameId: 'math-ninja', isCorrect: selected === currentQuestion.answer, subject: 'Matematika', topic: config.name });
 
     if (selected === currentQuestion.answer) {
       gameSound.playCorrect();
@@ -214,6 +220,7 @@ export const MathNinja = () => {
 
       setTimeout(() => {
         setFeedback(null);
+        answerLock.current = false;
         setClickedOption(null);
         if (newCount >= config.targetQuestions) {
           completeStageVictory(currentStageLevel, newScore);
@@ -232,6 +239,7 @@ export const MathNinja = () => {
 
       setTimeout(() => {
         setFeedback(null);
+        answerLock.current = false;
         setClickedOption(null);
         if (newLives <= 0) {
           endGameover();
@@ -303,14 +311,14 @@ export const MathNinja = () => {
                   return (
                     <div
                       key={stage.level}
-                      className={`p-4.5 rounded-2xl border-2 transition-all flex items-center justify-between gap-4 ${
+                      className={`rounded-2xl border-2 transition-all flex items-center justify-between gap-3 p-3.5 sm:p-4.5 ${
                         isUnlocked
                           ? 'bg-gradient-to-r from-amber-50/60 to-orange-50/60 border-amber-200/90 shadow-sm hover:shadow-md hover:border-amber-300'
                           : 'bg-slate-50/80 border-slate-200/80 opacity-60'
                       }`}
                     >
-                      <div className="flex items-center gap-3.5">
-                        <div className={`w-12 h-12 rounded-2xl flex items-center justify-center font-black text-lg ${
+                      <div className="flex min-w-0 flex-1 items-center gap-3">
+                        <div className={`w-11 h-11 sm:w-12 sm:h-12 shrink-0 rounded-2xl flex items-center justify-center font-black text-lg ${
                           isUnlocked ? 'bg-gradient-to-tr from-amber-400 to-yellow-500 text-slate-950 shadow-md shadow-amber-400/25' : 'bg-slate-200 text-slate-400'
                         }`}>
                           {isUnlocked ? stage.level : <Lock className="w-5 h-5" />}
@@ -318,12 +326,17 @@ export const MathNinja = () => {
                         <div>
                           <h3 className="font-extrabold text-sm text-slate-900">{stage.name}</h3>
                           <p className="text-xs text-slate-500 mt-0.5">{stage.targetQuestions} ta misol • {stage.durationSeconds}s vaqt</p>
+                          {isUnlocked && (
+                            <div className="mt-1 flex gap-0.5 sm:hidden">
+                              {[1, 2, 3].map(i => <Star key={i} className={`w-3 h-3 ${i <= stars ? 'text-amber-400 fill-amber-400' : 'text-slate-200 fill-slate-200'}`} />)}
+                            </div>
+                          )}
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-3">
+                      <div className="flex shrink-0 items-center gap-3">
                         {isUnlocked && (
-                          <div className="flex gap-1 bg-white px-3 py-1.5 rounded-xl border border-slate-200 shadow-xs">
+                          <div className="hidden sm:flex gap-1 bg-white px-3 py-1.5 rounded-xl border border-slate-200 shadow-xs">
                             {[1, 2, 3].map(starIdx => (
                               <Star
                                 key={starIdx}
@@ -336,7 +349,7 @@ export const MathNinja = () => {
                         <button
                           disabled={!isUnlocked}
                           onClick={() => startStage(stage.level)}
-                          className={`px-5 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all flex items-center gap-2 border-b-4 ${
+                          className={`px-3.5 sm:px-5 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all flex items-center gap-2 border-b-4 ${
                             isUnlocked
                               ? 'bg-emerald-500 hover:bg-emerald-600 text-white border-emerald-700 active:border-b-0 active:translate-y-1 cursor-pointer shadow-md shadow-emerald-500/20'
                               : 'bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed'

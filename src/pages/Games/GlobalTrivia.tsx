@@ -9,6 +9,9 @@ import { fetchOpenTriviaQuestions, type TriviaQuestion } from '../../services/op
 import { recordGameAnswer, answerMeta, defaultPlayerName } from '../../lib/gameClass';
 import GameHeader, { HeaderStat } from '../../components/games/ui/GameHeader';
 
+/** Vaqt tugaganini bildiruvchi belgi (hech qachon to'g'ri javob bo'la olmaydi) */
+const TIME_UP = '\u0000time-up';
+
 interface TriviaStage {
   level: number;
   name: string;
@@ -27,6 +30,8 @@ const TRIVIA_STAGES: TriviaStage[] = [
 
 export const GlobalTrivia = () => {
   const [gameState, setGameState] = useState<'stage_select' | 'loading' | 'playing' | 'stage_victory' | 'gameover'>('stage_select');
+  const gameStateRef = useRef(gameState);
+  gameStateRef.current = gameState;
   const [playerName, setPlayerName] = useState(defaultPlayerName);
   const [currentStageLevel, setCurrentStageLevel] = useState<number>(1);
   const [unlockedStageLevel, setUnlockedStageLevel] = useState<number>(1);
@@ -119,7 +124,8 @@ export const GlobalTrivia = () => {
         setTimeLeft(prev => {
           if (prev <= 8 && prev > 1) gameSound.playTick(prev <= 4);
           if (prev <= 1) {
-            endGameover();
+            // Vaqt tugadi — xato javob kabi (jon ketadi), o'yin to'xtamaydi
+            setTimeout(() => timeUpRef.current(), 0);
             return 0;
           }
           return prev - 1;
@@ -133,8 +139,13 @@ export const GlobalTrivia = () => {
 
   useEffect(() => () => { if (timerRef.current) clearInterval(timerRef.current); }, []);
 
+  // Javob qabul qilingach keyingi savolgacha qayta bosishni e'tiborsiz qoldiramiz (tez ketma-ket bosish ballni ko'paytirmasin)
+  const answerLock = useRef(false);
+
   const handleOptionClick = (option: string) => {
     if (feedback !== null || !questions[currentQIndex]) return;
+    if (answerLock.current) return;
+    answerLock.current = true;
     setClickedOption(option);
     const q = questions[currentQIndex];
     recordGameAnswer({ gameId: 'global-trivia', isCorrect: option === q.correctAnswer, ...answerMeta(q, q.category || 'Umumiy bilim', q.category || '') });
@@ -151,6 +162,7 @@ export const GlobalTrivia = () => {
 
       setTimeout(() => {
         setFeedback(null);
+        answerLock.current = false;
         setClickedOption(null);
         setTimeLeft(30);
         if (currentQIndex + 1 >= questions.length) {
@@ -165,10 +177,11 @@ export const GlobalTrivia = () => {
       syncLives(newLives);
       setCombo(0);
       setFeedback('wrong');
-      setMascotQuote("Afsus, noto'g'ri javob! Ehtiyot bo'ling!");
+      setMascotQuote(option === TIME_UP ? `Vaqt tugadi! To'g'ri javob: ${q.correctAnswer}` : "Afsus, noto'g'ri javob! Ehtiyot bo'ling!");
 
       setTimeout(() => {
         setFeedback(null);
+        answerLock.current = false;
         setClickedOption(null);
         if (newLives <= 0) {
           endGameover();
@@ -182,6 +195,13 @@ export const GlobalTrivia = () => {
         }
       }, 700);
     }
+  };
+
+  /** Savol vaqti tugaganda chaqiriladi: hech qaysi variant tanlanmagan xato javob sifatida */
+  const timeUpRef = useRef<() => void>(() => {});
+  timeUpRef.current = () => {
+    if (gameStateRef.current !== 'playing') return;
+    handleOptionClick(TIME_UP);
   };
 
   const currentQ = questions[currentQIndex];
@@ -241,20 +261,25 @@ export const GlobalTrivia = () => {
                   const stars = stageStars[stage.level] || 0;
 
                   return (
-                    <div key={stage.level} className={`p-4.5 rounded-2xl border-2 transition-all flex items-center justify-between gap-4 ${isUnlocked ? 'bg-gradient-to-r from-indigo-50/60 to-purple-50/60 border-indigo-200/90 shadow-sm hover:shadow-md hover:border-indigo-300' : 'bg-slate-50/80 border-slate-200/80 opacity-60'}`}>
-                      <div className="flex items-center gap-3.5">
-                        <div className={`w-12 h-12 rounded-2xl flex items-center justify-center font-black text-lg ${isUnlocked ? 'bg-gradient-to-tr from-cyan-400 to-blue-500 text-white shadow-md shadow-cyan-400/25' : 'bg-slate-200 text-slate-400'}`}>
+                    <div key={stage.level} className={`rounded-2xl border-2 transition-all flex items-center justify-between gap-3 p-3.5 sm:p-4.5 ${isUnlocked ? 'bg-gradient-to-r from-indigo-50/60 to-purple-50/60 border-indigo-200/90 shadow-sm hover:shadow-md hover:border-indigo-300' : 'bg-slate-50/80 border-slate-200/80 opacity-60'}`}>
+                      <div className="flex min-w-0 flex-1 items-center gap-3">
+                        <div className={`w-11 h-11 sm:w-12 sm:h-12 shrink-0 rounded-2xl flex items-center justify-center font-black text-lg ${isUnlocked ? 'bg-gradient-to-tr from-cyan-400 to-blue-500 text-white shadow-md shadow-cyan-400/25' : 'bg-slate-200 text-slate-400'}`}>
                           {isUnlocked ? stage.level : <Lock className="w-5 h-5" />}
                         </div>
                         <div>
                           <h3 className="font-extrabold text-sm text-slate-900">{stage.name}</h3>
                           <p className="text-xs text-slate-500 mt-0.5">{stage.targetQuestions} ta savol • Bilimlar bellashuvi</p>
+                          {isUnlocked && (
+                            <div className="mt-1 flex gap-0.5 sm:hidden">
+                              {[1, 2, 3].map(i => <Star key={i} className={`w-3 h-3 ${i <= stars ? 'text-amber-400 fill-amber-400' : 'text-slate-200 fill-slate-200'}`} />)}
+                            </div>
+                          )}
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-3">
+                      <div className="flex shrink-0 items-center gap-3">
                         {isUnlocked && (
-                          <div className="flex gap-1 bg-white px-3 py-1.5 rounded-xl border border-slate-200 shadow-xs">
+                          <div className="hidden sm:flex gap-1 bg-white px-3 py-1.5 rounded-xl border border-slate-200 shadow-xs">
                             {[1, 2, 3].map(starIdx => (
                               <Star key={starIdx} className={`w-4 h-4 ${starIdx <= stars ? 'text-amber-400 fill-amber-400' : 'text-slate-200 fill-slate-200'}`} />
                             ))}
@@ -263,7 +288,7 @@ export const GlobalTrivia = () => {
                         <button
                           disabled={!isUnlocked}
                           onClick={() => startStage(stage.level)}
-                          className={`px-5 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all flex items-center gap-2 border-b-4 ${isUnlocked ? 'bg-emerald-500 hover:bg-emerald-600 text-white border-emerald-700 active:border-b-0 active:translate-y-1 cursor-pointer shadow-md shadow-emerald-500/20' : 'bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed'}`}
+                          className={`px-3.5 sm:px-5 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all flex items-center gap-2 border-b-4 ${isUnlocked ? 'bg-emerald-500 hover:bg-emerald-600 text-white border-emerald-700 active:border-b-0 active:translate-y-1 cursor-pointer shadow-md shadow-emerald-500/20' : 'bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed'}`}
                         >
                           <Play className="w-3.5 h-3.5 fill-white" /> O'ynash
                         </button>
