@@ -40,3 +40,9 @@ coverage/
 # Yuklab olingan manba ovoz to'plamlari (kerakli fayllar public/sounds da)
 /kenney_*/
 /kenney_*.zip
+
+# Brauzer testlari: natijalar va lokal skrinshotlar (asosiy rasmlar CI keshida)
+/e2e/__screenshots__/
+/playwright-report/
+/test-results/
+/.lighthouseci/

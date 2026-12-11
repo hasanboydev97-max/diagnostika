@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { io, Socket } from 'socket.io-client';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Loader2, CheckCircle2, XCircle, Trophy, Wifi, WifiOff } from 'lucide-react';
+import { Loader2, CheckCircle2, XCircle, Trophy, Wifi } from 'lucide-react';
 import FormattedText from '../../components/FormattedText';
 import { toast } from 'sonner';
 import PinJoinForm from '../../components/ui/PinJoinForm';
@@ -193,12 +193,14 @@ export default function LivePlayer() {
     <div className="min-h-screen bg-[#fdfdfd] text-[#111111] font-sans selection:bg-black selection:text-white flex flex-col">
 
       {/* ✅ Connection status indicator — top right */}
-      <div className={`fixed top-3 right-3 z-50 flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-500 ${
+      <div role="status" className={`fixed top-3 right-3 z-50 flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-500 ${
         isConnected
           ? 'bg-green-50 text-green-600 border border-green-200'
-          : 'bg-zinc-50 text-zinc-600 border border-zinc-200 animate-pulse'
+          : 'bg-zinc-50 text-zinc-600 border border-zinc-200'
       }`}>
-        {isConnected ? <Wifi size={10} /> : <WifiOff size={10} />}
+        {isConnected ? <Wifi size={10} aria-hidden="true" /> : (
+          <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-zinc-500 animate-pulse" />
+        )}
         {isConnected ? 'Ulangan' : 'Serverga ulanmoqda'}
       </div>
 

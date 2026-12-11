@@ -1440,7 +1440,7 @@ export default function TestDetails() {
                             <div className="bg-gradient-to-br from-emerald-50 to-white border border-emerald-100 rounded-2xl p-4 flex items-center gap-3">
                               <div className="w-10 h-10 rounded-xl bg-emerald-700 text-white flex items-center justify-center text-lg font-black shadow-md shadow-emerald-500/20 shrink-0">🏆</div>
                               <div>
-                                <div className="text-xs font-bold text-emerald-600 uppercase tracking-wider mb-0.5">Eng yuqori natija</div>
+                                <div className="text-xs font-bold text-emerald-700 uppercase tracking-wider mb-0.5">Eng yuqori natija</div>
                                 <div className="font-bold text-neutral-900 text-sm">{analysisResult.classOverview.topPerformer}</div>
                               </div>
                             </div>
@@ -1681,7 +1681,7 @@ export default function TestDetails() {
                               <ul className="space-y-2">
                                 {(st.strengths || []).map((s, i) => (
                                   <li key={i} className="flex items-start gap-2 text-xs text-emerald-900 font-medium leading-relaxed">
-                                    <span className="mt-0.5 text-emerald-500 shrink-0">●</span> {s}
+                                    <span className="mt-0.5 text-emerald-700 shrink-0">●</span> {s}
                                   </li>
                                 ))}
                               </ul>
@@ -1789,7 +1789,7 @@ export default function TestDetails() {
                                 <div className="flex-1 bg-emerald-50 text-emerald-800 border border-emerald-100 rounded-xl p-3 text-xs font-bold flex items-start gap-2">
                                   <CheckCircle2 size={14} className="text-emerald-500 shrink-0 mt-0.5" />
                                   <div>
-                                    <div className="text-xs text-emerald-600 uppercase tracking-wider mb-0.5">To'g'ri javob</div>
+                                    <div className="text-xs text-emerald-700 uppercase tracking-wider mb-0.5">To'g'ri javob</div>
                                     {hb.correctAnswer}
                                   </div>
                                 </div>

@@ -570,35 +570,43 @@ export default function CreateTest() {
         </section>
 
         {/* Builder Mode Selector */}
-        <div className="flex bg-zinc-100 p-1 rounded-xl w-full max-w-[600px] mb-6 gap-1 overflow-x-auto">
+        <div role="tablist" aria-label="Savollarni kiritish usuli" className="flex bg-zinc-100 p-1 rounded-xl w-full max-w-[600px] mb-6 gap-1 overflow-x-auto">
           <button
             onClick={() => setMode('excel')}
+            role="tab"
+            aria-selected={mode === 'excel'}
             className={`flex-1 min-w-[120px] text-xs font-semibold uppercase tracking-wider py-2 px-3 rounded-lg transition-all flex items-center justify-center gap-1.5 ${
-              mode === 'excel' ? 'bg-white text-zinc-900 shadow-sm border border-zinc-200/50' : 'text-zinc-500 hover:text-zinc-700'
+              mode === 'excel' ? 'bg-white text-zinc-900 shadow-sm border border-zinc-200/50' : 'text-zinc-600 hover:text-zinc-900'
             }`}
           >
             <Table size={14} /> Excel Import
           </button>
           <button
             onClick={() => setMode('ai')}
+            role="tab"
+            aria-selected={mode === 'ai'}
             className={`flex-1 min-w-[120px] text-xs font-semibold uppercase tracking-wider py-2 px-3 rounded-lg transition-all flex items-center justify-center gap-1.5 ${
-              mode === 'ai' ? 'bg-white text-zinc-900 shadow-sm border border-zinc-200/50' : 'text-zinc-500 hover:text-zinc-700'
+              mode === 'ai' ? 'bg-white text-zinc-900 shadow-sm border border-zinc-200/50' : 'text-zinc-600 hover:text-zinc-900'
             }`}
           >
             <Sparkles size={14} /> AI Mavzuli
           </button>
           <button
             onClick={() => setMode('ocr')}
+            role="tab"
+            aria-selected={mode === 'ocr'}
             className={`flex-1 min-w-[120px] text-xs font-semibold uppercase tracking-wider py-2 px-3 rounded-lg transition-all flex items-center justify-center gap-1.5 ${
-              mode === 'ocr' ? 'bg-white text-zinc-900 shadow-sm border border-zinc-200/50' : 'text-zinc-500 hover:text-zinc-700'
+              mode === 'ocr' ? 'bg-white text-zinc-900 shadow-sm border border-zinc-200/50' : 'text-zinc-600 hover:text-zinc-900'
             }`}
           >
             <FileText size={14} /> OCR <span className="text-xs px-1.5 py-0.5 bg-amber-100 text-amber-700 font-bold rounded">PRO</span>
           </button>
           <button
             onClick={() => setMode('manual')}
+            role="tab"
+            aria-selected={mode === 'manual'}
             className={`flex-1 min-w-[120px] text-xs font-semibold uppercase tracking-wider py-2 px-3 rounded-lg transition-all flex items-center justify-center gap-1.5 ${
-              mode === 'manual' ? 'bg-white text-zinc-900 shadow-sm border border-zinc-200/50' : 'text-zinc-500 hover:text-zinc-700'
+              mode === 'manual' ? 'bg-white text-zinc-900 shadow-sm border border-zinc-200/50' : 'text-zinc-600 hover:text-zinc-900'
             }`}
           >
             <Plus size={14} /> Qo'lda kiritish
@@ -608,7 +616,7 @@ export default function CreateTest() {
         {/* Excel Import Form */}
         {mode === 'excel' && (
           <div className="bg-white border border-zinc-200 p-6 rounded-2xl mb-8 shadow-sm text-center">
-            <div className="mx-auto w-12 h-12 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mb-4">
+            <div className="mx-auto w-12 h-12 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center mb-4">
               <Table size={24} />
             </div>
             <h3 className="text-base font-semibold text-zinc-900 tracking-tight mb-2">Excel orqali savollarni yuklash</h3>
@@ -616,7 +624,7 @@ export default function CreateTest() {
               50-100 ta savolni bir soniyada yuklang. Excel faylingiz quyidagi tartibda bo'lishi kerak:
             </p>
             
-            <div className="bg-zinc-50 border border-zinc-100 rounded-xl p-4 text-left max-w-xl mx-auto mb-6 text-xs overflow-x-auto shadow-inner">
+            <div tabIndex={0} role="region" aria-label="Excel fayl namunasi" className="bg-zinc-50 border border-zinc-100 rounded-xl p-4 text-left max-w-xl mx-auto mb-6 text-xs overflow-x-auto shadow-inner focus-visible:outline-2 focus-visible:outline-ink">
               <table className="w-full text-zinc-600 border-collapse">
                 <thead>
                   <tr className="border-b border-zinc-200 text-zinc-900 uppercase tracking-wider text-xs">
@@ -635,7 +643,7 @@ export default function CreateTest() {
                     <td className="p-2">B variant</td>
                     <td className="p-2">C variant</td>
                     <td className="p-2">D variant</td>
-                    <td className="p-2 font-medium text-emerald-600">To'g'ri javob harfi (A/B/C/D)</td>
+                    <td className="p-2 font-medium text-emerald-700">To'g'ri javob harfi (A/B/C/D)</td>
                   </tr>
                 </tbody>
               </table>
@@ -914,7 +922,7 @@ export default function CreateTest() {
                               if (!opt.trim()) return toast.warning('Avval variantni yozing.');
                               updateQuestion(qIndex, q => ({ ...q, correctOption: opt }));
                             }}
-                            className="w-4 h-4 text-emerald-600 border-zinc-300 focus:ring-emerald-500 cursor-pointer"
+                            className="w-4 h-4 text-emerald-700 border-zinc-300 focus:ring-emerald-500 cursor-pointer"
                           />
                         </div>
                         <div className="flex-1 min-w-0">

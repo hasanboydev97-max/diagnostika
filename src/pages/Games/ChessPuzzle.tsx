@@ -415,7 +415,7 @@ export const ChessPuzzle = () => {
                         isActive ? 'bg-slate-900 text-white' : stars ? 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
                     >
                       {i + 1}
-                      {stars > 0 && <span className="text-xs leading-none text-amber-500">{'★'.repeat(stars)}</span>}
+                      {stars > 0 && <span className="text-xs leading-none text-amber-700">{'★'.repeat(stars)}</span>}
                     </button>
                   );
                 })}

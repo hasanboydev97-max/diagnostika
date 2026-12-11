@@ -374,7 +374,7 @@ export default function Summary() {
               <div className="flex justify-between text-xs sm:text-xs md:text-xs font-bold mt-3 px-1 tracking-widest uppercase">
                 <span className="text-danger w-[35%] text-left md:text-center">Sayoz</span>
                 <span className="text-warning w-[15%] text-left md:text-center">Zaif</span>
-                <span className="text-yellow-600 w-[17%] text-left md:text-center">O'rta</span>
+                <span className="text-amber-700 w-[17%] text-left md:text-center">O'rta</span>
                 <span className="text-primary w-[17%] text-left md:text-center">Yaxshi</span>
                 <span className="text-success w-[16%] text-right md:text-center">Yuqori</span>
               </div>

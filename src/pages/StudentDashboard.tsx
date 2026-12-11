@@ -68,7 +68,7 @@ export default function StudentDashboard() {
     return (
       <div className="min-h-screen bg-[#fdfdfd] flex items-center justify-center font-sans">
         <div className="text-center p-6 bg-white/80 backdrop-blur rounded-2xl border border-black/10">
-          <p className="text-red-500 mb-4 font-medium">{(error as Error)?.message || 'Xatolik yuz berdi'}</p>
+          <p className="text-red-600 mb-4 font-medium">{(error as Error)?.message || 'Xatolik yuz berdi'}</p>
           <button 
             onClick={() => navigate('/')} 
             className="px-5 py-2.5 bg-black text-white rounded-xl text-sm font-semibold hover:bg-neutral-800 transition-colors"

@@ -42,12 +42,12 @@ export default function TopicProgressList({ results = {}, blueprint }: Props) {
         text: "text-emerald-900",
         textDesc: "text-emerald-700/70",
         iconBg: "bg-emerald-100",
-        iconColor: "text-emerald-600",
+        iconColor: "text-emerald-700",
         badgeBg: "bg-emerald-100/50",
         badgeText: "text-emerald-700",
         chipBg: "bg-emerald-50/50 hover:bg-emerald-50",
         chipBorder: "border-emerald-100",
-        scoreText: "text-emerald-600",
+        scoreText: "text-emerald-700",
       }
     },
     {
@@ -62,12 +62,12 @@ export default function TopicProgressList({ results = {}, blueprint }: Props) {
         text: "text-amber-900",
         textDesc: "text-amber-700/70",
         iconBg: "bg-amber-100",
-        iconColor: "text-amber-600",
+        iconColor: "text-amber-700",
         badgeBg: "bg-amber-100/50",
         badgeText: "text-amber-700",
         chipBg: "bg-amber-50/50 hover:bg-amber-50",
         chipBorder: "border-amber-100",
-        scoreText: "text-amber-600",
+        scoreText: "text-amber-700",
       }
     },
     {

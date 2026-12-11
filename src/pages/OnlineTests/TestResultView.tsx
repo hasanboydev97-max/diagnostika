@@ -14,9 +14,9 @@ import PenMark from '../../components/ui/PenMark';
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 function getScoreLabel(pct: number) {
-  if (pct >= 90) return { text: 'Mukammal! 🎉', color: 'text-emerald-600' };
+  if (pct >= 90) return { text: 'Mukammal! 🎉', color: 'text-emerald-700' };
   if (pct >= 70) return { text: "A'lo natija! ✨", color: 'text-blue-600' };
-  if (pct >= 50) return { text: 'Yaxshi! 👍', color: 'text-amber-600' };
+  if (pct >= 50) return { text: 'Yaxshi! 👍', color: 'text-amber-700' };
   return { text: "Harakat qiling! 💪", color: 'text-rose-500' };
 }
 
@@ -93,6 +93,11 @@ export default function TestResultView() {
   useEffect(() => {
     if (!result) return;
     const target = Math.round((result.score / (result.totalScore || 1)) * 100);
+    // Harakatni kamaytirish yoqilgan bo'lsa — sanoqsiz, yakuniy natija darhol
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setDisplayedScore(target);
+      return;
+    }
     let current = 0;
     const totalFrames = 60;
     const inc = target / totalFrames;
@@ -357,7 +362,7 @@ export default function TestResultView() {
               ) : (
                 chartData.map((entry, index) => {
                   const color = entry.Olashtirish < 50 ? 'bg-red-500' : entry.Olashtirish < 80 ? 'bg-yellow-500' : 'bg-green-500';
-                  const textColor = entry.Olashtirish < 50 ? 'text-red-600' : entry.Olashtirish < 80 ? 'text-yellow-600' : 'text-green-600';
+                  const textColor = entry.Olashtirish < 50 ? 'text-red-600' : entry.Olashtirish < 80 ? 'text-amber-700' : 'text-green-600';
                   return (
                     <div key={index} className="flex flex-col gap-1.5">
                       <div className="flex justify-between items-baseline gap-2">
@@ -498,7 +503,7 @@ export default function TestResultView() {
                       >
                         {isCorrect
                           ? <CheckCircle2 className="text-green-500" size={20} />
-                          : <XCircle className="text-red-500" size={20} />
+                          : <XCircle className="text-red-600" size={20} />
                         }
                       </motion.div>
                       <div>

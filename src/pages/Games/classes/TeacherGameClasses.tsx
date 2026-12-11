@@ -106,7 +106,7 @@ export default function TeacherGameClasses() {
         {classes.length > 0 && teacherId && (
           <section className="bg-white border border-emerald-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center gap-3">
             <div className="flex-1 min-w-0">
-              <p className="font-semibold flex items-center gap-1.5"><Link2 className="w-4 h-4 text-emerald-600" /> O'quvchilar uchun havola</p>
+              <p className="font-semibold flex items-center gap-1.5"><Link2 className="w-4 h-4 text-emerald-700" /> O'quvchilar uchun havola</p>
               <p className="text-xs text-zinc-500 mt-0.5">Hamma sinflaringiz uchun bitta havola. O'quvchi ochadi, sinfini tanlaydi va ism-familiyasini yozadi — kod kerak emas. Ismi telefonida saqlanadi.</p>
             </div>
             <div className="flex gap-2 shrink-0">

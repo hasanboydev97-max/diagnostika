@@ -237,7 +237,7 @@ export default function OnlineTestsDashboard() {
             </div>
             <div>
               <h3 className="text-[15px] font-bold text-zinc-900 tracking-tight">AI Diagnostika Testi</h3>
-              <p className="text-[12px] text-zinc-500 mt-1 leading-relaxed">
+              <p className="text-xs text-zinc-600 mt-1 leading-relaxed">
                 O'quvchining bilimini chuqur tahlil qiluvchi (Kognitiv yo'l xaritasi) AI test. Avtomatik baholanadi.
               </p>
             </div>
@@ -252,7 +252,7 @@ export default function OnlineTestsDashboard() {
             </div>
             <div>
               <h3 className="text-[15px] font-bold text-white tracking-tight">Standart Test Yaratish</h3>
-              <p className="text-[12px] text-zinc-500 mt-1 leading-relaxed">
+              <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
                 Sarlavha va vaqt belgilangan oddiy ballik test (Excel, AI, OCR, Qo'lda kiritish orqali).
               </p>
             </div>

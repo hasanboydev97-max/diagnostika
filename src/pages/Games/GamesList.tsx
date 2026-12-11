@@ -189,7 +189,7 @@ const GamesList = () => {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
         {!isPremium ? (
           <div className="max-w-xl mx-auto text-center my-12 bg-white border border-amber-200/80 p-8 md:p-12 rounded-3xl shadow-xl shadow-amber-500/5">
-            <div className="w-16 h-16 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center mx-auto mb-5 shadow-xs">
+            <div className="w-16 h-16 rounded-2xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center mx-auto mb-5 shadow-xs">
               <Crown className="w-8 h-8" strokeWidth={2} />
             </div>
             <h2 className="text-2xl md:text-3xl font-bold mb-3 text-zinc-900 tracking-tight">Premium Obuna Zarur</h2>

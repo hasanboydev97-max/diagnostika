@@ -35,7 +35,7 @@ function TimerRing({ timeLeft, totalTime }: { timeLeft: number; totalTime: numbe
   const isCritical = timeLeft <= 10;
 
   return (
-    <div className={`flex items-center gap-2 ${isUrgent ? 'text-red-500' : 'text-black'}`}>
+    <div className={`flex items-center gap-2 ${isUrgent ? 'text-red-600' : 'text-black'}`}>
       <div className={isCritical ? 'animate-pulse' : ''}>
         <svg width="40" height="40" viewBox="0 0 40 40">
           <circle

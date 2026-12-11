@@ -170,6 +170,8 @@ export const QuestLevelMap = () => {
               {/* Node Circle Button */}
               <motion.button
                 ref={(el: HTMLButtonElement | null) => { nodeRefs.current[idx] = el; }}
+                aria-label={isUnlocked ? `${idx + 1}-bosqich: ${stage.title}` : `${idx + 1}-bosqich: ${stage.title} (qulflangan)`}
+                aria-disabled={!isUnlocked || undefined}
                 whileHover={{ scale: isUnlocked ? 1.08 : 1 }}
                 whileTap={{ scale: isUnlocked ? 0.95 : 1 }}
                 onClick={() => {

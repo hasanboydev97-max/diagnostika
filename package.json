@@ -14,7 +14,9 @@
     "test:coverage": "vitest run --coverage",
     "test:ui": "vitest --ui",
     "typecheck": "tsc --noEmit",
-    "seed:games": "node server/scripts/seedGameContent.js"
+    "seed:games": "node server/scripts/seedGameContent.js",
+    "test:e2e": "playwright test",
+    "test:lhci": "lhci autorun --config=lighthouserc.cjs"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
@@ -78,6 +80,9 @@
     "zustand": "^5.0.16"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@lhci/cli": "^0.15.1",
+    "@playwright/test": "^1.66.0",
     "@types/canvas-confetti": "^1.9.0",
     "@types/node": "^24.13.3",
     "@types/qrcode": "^1.5.6",

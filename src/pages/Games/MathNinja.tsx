@@ -391,7 +391,7 @@ export const MathNinja = () => {
                 <div className="bg-white/95 backdrop-blur-xl border-2 border-amber-100 rounded-2xl p-3.5 flex justify-between items-center shadow-md mb-2.5">
                   <div className="flex gap-3 items-center">
                     <div className="font-black uppercase tracking-wider text-xs text-amber-900 flex items-center gap-1.5 bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-200">
-                      <Clock className="w-4 h-4 text-amber-600 animate-spin" style={{ animationDuration: '4s' }} /> {timeLeft}S
+                      <Clock className="w-4 h-4 text-amber-700 animate-spin" style={{ animationDuration: '4s' }} /> {timeLeft}S
                     </div>
                     <div className="flex gap-1">
                       {[...Array(3)].map((_, i) => (
@@ -511,7 +511,7 @@ export const MathNinja = () => {
               </div>
 
               <div className="w-full bg-amber-50 rounded-2xl py-3.5 mb-5 border border-amber-200">
-                <div className="text-3xl font-black text-amber-950">{score} <span className="text-xs text-amber-600">BALL</span></div>
+                <div className="text-3xl font-black text-amber-950">{score} <span className="text-xs text-amber-700">BALL</span></div>
               </div>
 
               <div className="flex flex-col gap-2.5 w-full">

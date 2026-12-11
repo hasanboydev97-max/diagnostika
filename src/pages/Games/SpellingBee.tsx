@@ -484,7 +484,7 @@ export const SpellingBee = () => {
               </div>
 
               <div className="w-full bg-purple-50 rounded-2xl py-3.5 mb-5 border border-purple-200">
-                <div className="text-3xl font-black text-purple-950">{score} <span className="text-xs text-amber-600">BALL</span></div>
+                <div className="text-3xl font-black text-purple-950">{score} <span className="text-xs text-amber-700">BALL</span></div>
               </div>
 
               <div className="flex flex-col gap-2.5 w-full">
