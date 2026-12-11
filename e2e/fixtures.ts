@@ -78,8 +78,23 @@ export async function open(page: Page, path: string, role: Role = 'guest') {
   await page.goto(path);
   await page.waitForLoadState('networkidle');
   await page.evaluate(() => document.fonts.ready);
-  // Paydo bo'lish animatsiyalari tugashini kutamiz (aks holda sekin CI da yarim shaffof element tekshiriladi).
-  // Cheksiz aylanadigan spinner kabi animatsiyalar hisobga olinmaydi.
+  // Ekranga kirganda paydo bo'ladigan bloklar (whileInView) ham ishga tushsin: sahifani oxirigacha aylantirib chiqamiz
+  await page.evaluate(async () => {
+    const step = Math.max(200, Math.floor(window.innerHeight * 0.8));
+    for (let y = 0; y < document.documentElement.scrollHeight; y += step) {
+      window.scrollTo(0, y);
+      await new Promise(r => setTimeout(r, 60));
+    }
+    window.scrollTo(0, 0);
+  });
+  await settleAnimations(page);
+}
+
+/**
+ * Paydo bo'lish animatsiyalari tugashini kutadi (aks holda sekin CI da yarim shaffof element tekshiriladi).
+ * Cheksiz aylanadigan spinner kabi animatsiyalar hisobga olinmaydi.
+ */
+export async function settleAnimations(page: Page) {
   await page
     .waitForFunction(
       () => document.getAnimations().filter(a => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity).length === 0,
@@ -87,7 +102,7 @@ export async function open(page: Page, path: string, role: Role = 'guest') {
       { timeout: 8000, polling: 100 },
     )
     .catch(() => {});
-  await page.waitForTimeout(150);
+  await page.waitForTimeout(200);
 }
 
 export const test = base;

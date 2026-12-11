@@ -261,7 +261,7 @@ export default function Landing() {
                 {t('landing.pricing_title', 'TARIFLAR')}
               </h2>
               <h3 className="text-3xl md:text-4xl font-medium tracking-tight mb-4 text-[#111111] leading-tight">
-                Mos tarifni <span className="italic text-black/70">tanlang</span>
+                Mos tarifni tanlang
               </h3>
               <p className="text-sm text-gray-500 leading-relaxed max-w-xs mb-8">
                 {t('landing.pricing_subtitle', 'Har bir o\'qituvchi va ta\'lim muassasasi uchun moslashtirilgan xizmat paketlari.')}
@@ -271,20 +271,22 @@ export default function Landing() {
               <div className="inline-flex items-center p-1 bg-black/[0.04] border border-black/10 rounded-2xl pointer-events-auto">
                 <button
                   onClick={() => setBillingCycle('monthly')}
+                  aria-pressed={billingCycle === 'monthly'}
                   className={`px-5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-300 ${
                     billingCycle === 'monthly'
                       ? 'bg-white text-black shadow-[0_2px_10px_rgba(0,0,0,0.06)] scale-[1.02]'
-                      : 'text-gray-500 hover:text-black'
+                      : 'text-zinc-600 hover:text-black'
                   }`}
                 >
                   Oylik
                 </button>
                 <button
                   onClick={() => setBillingCycle('yearly')}
+                  aria-pressed={billingCycle === 'yearly'}
                   className={`px-5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-300 flex items-center gap-2 ${
                     billingCycle === 'yearly'
                       ? 'bg-black text-white shadow-[0_2px_10px_rgba(0,0,0,0.1)] scale-[1.02]'
-                      : 'text-gray-500 hover:text-black'
+                      : 'text-zinc-600 hover:text-black'
                   }`}
                 >
                   <span>Yillik</span>
@@ -448,7 +450,7 @@ export default function Landing() {
                   <h3 className="text-2xl md:text-3xl font-medium tracking-tight mb-2 group-hover:translate-x-1 transition-transform duration-300">
                     Premium (Maktab)
                   </h3>
-                  <p className="text-sm text-neutral-500 leading-relaxed max-w-sm mb-6 group-hover:translate-x-1 transition-transform duration-300 delay-75">
+                  <p className="text-sm text-neutral-400 leading-relaxed max-w-sm mb-6 group-hover:translate-x-1 transition-transform duration-300 delay-75">
                     Maktablar, litseylar va o'quv markazlari uchun cheksiz imkoniyatlar.
                   </p>
 
