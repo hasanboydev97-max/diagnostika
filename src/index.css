@@ -5,7 +5,7 @@
   --color-accent: #111111;
   --color-accent-hover: #000000;
   --color-neutral-main: #111111;
-  --color-neutral-secondary: #777777;
+  --color-neutral-secondary: #5B6472;
   --color-background-main: #FDFDFD;
   --color-background-card: #FFFFFF;
   --color-border: #E5E5E5;
@@ -56,7 +56,6 @@
 ::-webkit-scrollbar-thumb { background:#E5E5E5; border-radius:3px; }
 ::-webkit-scrollbar-thumb:hover { background:#BBBBBB; }
 
-@media (min-width:768px) { * { cursor: none !important; } }
 
 /* ================================================================
    MAGIC BUTTON  —  premium flat-dark button

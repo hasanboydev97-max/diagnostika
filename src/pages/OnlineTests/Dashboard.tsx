@@ -8,6 +8,7 @@ import MeshGradient from '../../components/ui/MeshGradient';
 import TeacherProfileModal from '../../components/TeacherProfileModal';
 import AiTestCreatorModal from '../../components/AiTestCreatorModal';
 import MagicButton from '../../components/MagicButton';
+import { formatDate } from '../../utils/formatDate';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
@@ -215,7 +216,7 @@ export default function OnlineTestsDashboard() {
             </div>
             <div>
               <h3 className="text-[15px] font-bold text-white tracking-tight">Standart Test Yaratish</h3>
-              <p className="text-[12px] text-zinc-400 mt-1 leading-relaxed">
+              <p className="text-[12px] text-zinc-500 mt-1 leading-relaxed">
                 Sarlavha va vaqt belgilangan oddiy ballik test (Excel, AI, OCR, Qo'lda kiritish orqali).
               </p>
             </div>
@@ -225,7 +226,7 @@ export default function OnlineTestsDashboard() {
         {/* Controls & Search */}
         <div className="flex flex-col md:flex-row gap-4 items-center justify-between mb-8 bg-zinc-50/50 p-3 rounded-2xl border border-zinc-100">
           <div className="relative w-full md:w-96 flex items-center">
-            <Search className="absolute left-3.5 text-zinc-400" size={16} />
+            <Search className="absolute left-3.5 text-zinc-500" size={16} />
             <input 
               type="text" 
               placeholder="Test nomini qidirish..." 
@@ -285,7 +286,7 @@ export default function OnlineTestsDashboard() {
           ) : filteredTests.length === 0 ? (
             <div className="bg-white border border-zinc-200/80 rounded-2xl p-16 flex flex-col items-center justify-center text-center shadow-xs">
               <div className="w-16 h-16 bg-zinc-50 rounded-full flex items-center justify-center mb-5 border border-zinc-200">
-                <FileText className="text-zinc-400" size={32} strokeWidth={1.5} />
+                <FileText className="text-zinc-500" size={32} strokeWidth={1.5} />
               </div>
               <h3 className="text-xl font-bold text-zinc-900 mb-2">Ma'lumot topilmadi</h3>
               <p className="text-zinc-500 mb-6 max-w-md text-sm">Hali hech qanday test yaratmagansiz. O'quvchilaringiz uchun birinchi onlayn testingizni yarating.</p>
@@ -341,14 +342,14 @@ export default function OnlineTestsDashboard() {
                       <div className="flex items-center gap-0.5">
                       <button
                         onClick={(e) => handleDuplicateTest(e, test.id)}
-                        className="p-1.5 text-zinc-400 hover:text-neutral-900 hover:bg-zinc-100 rounded-lg transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100 z-10"
+                        className="p-1.5 text-zinc-500 hover:text-neutral-900 hover:bg-zinc-100 rounded-lg transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100 z-10"
                         title="Nusxa yaratish"
                       >
                         <CopyPlus size={16} strokeWidth={1.5} />
                       </button>
                       <button 
                         onClick={(e) => handleDeleteTest(e, test.id)}
-                        className="p-1.5 text-zinc-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100 z-10"
+                        className="p-1.5 text-zinc-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100 z-10"
                         title="O'chirish"
                       >
                         <Trash2 size={16} strokeWidth={1.5} />
@@ -368,12 +369,12 @@ export default function OnlineTestsDashboard() {
                         <span>{test?.questions?.length || 0} savol</span>
                       </div>
                       <span className="w-1 h-1 rounded-full bg-zinc-300"></span>
-                      <span>{new Date(test.createdAt).toLocaleDateString()}</span>
+                      <span>{formatDate(test.createdAt)}</span>
                     </div>
                     <div className={`w-8 h-8 rounded-xl flex items-center justify-center transition-colors ${
                       test.isDiagnostic ? 'bg-zinc-100 group-hover:bg-black group-hover:text-white' : 'bg-zinc-50 group-hover:bg-zinc-900 group-hover:text-white'
                     }`}>
-                      <ChevronRight size={16} className={`transition-colors ${test.isDiagnostic ? 'text-zinc-500 group-hover:text-white' : 'text-zinc-400 group-hover:text-white'}`} strokeWidth={2} />
+                      <ChevronRight size={16} className={`transition-colors ${test.isDiagnostic ? 'text-zinc-500 group-hover:text-white' : 'text-zinc-500 group-hover:text-white'}`} strokeWidth={2} />
                     </div>
                   </div>
                 </motion.div>

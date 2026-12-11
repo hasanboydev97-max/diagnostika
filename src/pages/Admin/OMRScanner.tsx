@@ -13,6 +13,7 @@ import { parseZipGradeFile, convertZipGradeRowToStudentResult, type ZipGradeImpo
 import { db, type StudentResult } from '../../lib/db';
 import { QUESTIONS_BLUEPRINT } from '../../lib/blueprint';
 import * as XLSX from 'xlsx';
+import { formatDate } from '../../utils/formatDate';
 
 export default function OMRScanner() {
   const webcamRef = useRef<Webcam>(null);
@@ -255,7 +256,7 @@ export default function OMRScanner() {
       "Login (ID)": s.id,
       "Parol (PIN)": s.pin,
       "Natija (%)": s.totalScore,
-      "Sana": new Date(s.createdAt).toLocaleDateString()
+      "Sana": formatDate(s.createdAt)
     }));
 
     const ws = XLSX.utils.json_to_sheet(rows);
@@ -468,8 +469,8 @@ export default function OMRScanner() {
                     <div className="p-5 space-y-4">
                       <div className="grid gap-3">
                         <div>
-                          <label className="text-[10px] font-medium text-slate-500 uppercase tracking-wide mb-1 block">O'quvchi F.I.Sh</label>
-                          <input
+                          <label htmlFor="omrscanner-field-1" className="text-[10px] font-medium text-slate-500 uppercase tracking-wide mb-1 block">O'quvchi F.I.Sh</label>
+                          <input id="omrscanner-field-1"
                             type="text"
                             value={studentNameInput}
                             onChange={(e) => setStudentNameInput(e.target.value)}
@@ -478,8 +479,8 @@ export default function OMRScanner() {
                         </div>
                         <div className="grid grid-cols-2 gap-3">
                           <div>
-                            <label className="text-[10px] font-medium text-slate-500 uppercase tracking-wide mb-1 block">Login (ID)</label>
-                            <input
+                            <label htmlFor="omrscanner-field-2" className="text-[10px] font-medium text-slate-500 uppercase tracking-wide mb-1 block">Login (ID)</label>
+                            <input id="omrscanner-field-2"
                               type="text"
                               value={studentIdInput}
                               onChange={(e) => setStudentIdInput(e.target.value)}
@@ -487,8 +488,8 @@ export default function OMRScanner() {
                             />
                           </div>
                           <div>
-                            <label className="text-[10px] font-medium text-slate-500 uppercase tracking-wide mb-1 block">Sinf</label>
-                            <input
+                            <label htmlFor="omrscanner-field-3" className="text-[10px] font-medium text-slate-500 uppercase tracking-wide mb-1 block">Sinf</label>
+                            <input id="omrscanner-field-3"
                               type="text"
                               value={studentClassInput}
                               onChange={(e) => setStudentClassInput(e.target.value)}
@@ -500,7 +501,7 @@ export default function OMRScanner() {
 
                       {currentResult.summaryText && (
                         <div className="bg-slate-50 border border-slate-200 rounded-md p-3 flex gap-2">
-                          <Sparkles className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
+                          <Sparkles className="w-3.5 h-3.5 text-slate-500 shrink-0 mt-0.5" />
                           <p className="text-xs text-slate-600 leading-relaxed">{currentResult.summaryText}</p>
                         </div>
                       )}
@@ -515,11 +516,11 @@ export default function OMRScanner() {
                                 a.isCorrect 
                                   ? 'bg-emerald-50/50 text-emerald-700 border-emerald-100' 
                                   : a.ans === '-' 
-                                  ? 'bg-slate-50 text-slate-400 border-slate-100'
+                                  ? 'bg-slate-50 text-slate-500 border-slate-100'
                                   : 'bg-rose-50/50 text-rose-700 border-rose-100'
                               }`}
                             >
-                              <span className="text-[9px] text-slate-400 mb-0.5">{a.q}</span>
+                              <span className="text-[9px] text-slate-500 mb-0.5">{a.q}</span>
                               <span className="font-semibold">{a.ans}</span>
                             </div>
                           ))}
@@ -537,7 +538,7 @@ export default function OMRScanner() {
                   </motion.div>
                 ) : (
                   <div className="bg-white rounded-xl border border-slate-200/80 border-dashed h-full min-h-[300px] flex flex-col items-center justify-center text-center p-6">
-                    <div className="w-12 h-12 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 mb-3">
+                    <div className="w-12 h-12 rounded-full bg-slate-50 flex items-center justify-center text-slate-500 mb-3">
                       <Scan className="w-5 h-5" />
                     </div>
                     <h3 className="text-sm font-medium text-slate-900 mb-1">Kutilmoqda</h3>
@@ -668,8 +669,8 @@ export default function OMRScanner() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
-                  <label className="text-[11px] font-medium text-slate-500 uppercase tracking-wide mb-1.5 block">Test Sarlavhasi</label>
-                  <input
+                  <label htmlFor="omrscanner-field-4" className="text-[11px] font-medium text-slate-500 uppercase tracking-wide mb-1.5 block">Test Sarlavhasi</label>
+                  <input id="omrscanner-field-4"
                     type="text"
                     value={testTitle}
                     onChange={(e) => setTestTitle(e.target.value)}
@@ -677,8 +678,8 @@ export default function OMRScanner() {
                   />
                 </div>
                 <div>
-                  <label className="text-[11px] font-medium text-slate-500 uppercase tracking-wide mb-1.5 block">Variantlar Soni</label>
-                  <select
+                  <label htmlFor="omrscanner-field-5" className="text-[11px] font-medium text-slate-500 uppercase tracking-wide mb-1.5 block">Variantlar Soni</label>
+                  <select id="omrscanner-field-5"
                     value={optionsCount}
                     onChange={(e) => setOptionsCount(parseInt(e.target.value, 10))}
                     className="w-full bg-white border border-slate-200 rounded-md px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-slate-400 focus:ring-1 focus:ring-slate-400"
@@ -692,8 +693,8 @@ export default function OMRScanner() {
 
               <div className="bg-slate-50 border border-slate-200 rounded-md p-4 flex flex-col sm:flex-row items-end sm:items-center gap-3">
                 <div className="flex-1 w-full">
-                  <label className="text-[11px] font-medium text-slate-500 uppercase tracking-wide mb-1.5 block">Tezkor Kalit Kiritish</label>
-                  <input
+                  <label htmlFor="omrscanner-field-6" className="text-[11px] font-medium text-slate-500 uppercase tracking-wide mb-1.5 block">Tezkor Kalit Kiritish</label>
+                  <input id="omrscanner-field-6"
                     type="text"
                     value={keyStringInput}
                     onChange={(e) => setKeyStringInput(e.target.value)}
@@ -717,7 +718,7 @@ export default function OMRScanner() {
                     const selected = answerKey[qNum] || 'A';
                     return (
                       <div key={qNum} className="flex flex-col gap-1.5">
-                        <span className="text-[10px] font-medium text-slate-400">Savol {qNum}</span>
+                        <span className="text-[10px] font-medium text-slate-500">Savol {qNum}</span>
                         <div className="flex gap-0.5">
                           {['A', 'B', 'C', 'D', 'E'].slice(0, optionsCount).map(opt => (
                             <button
@@ -778,7 +779,7 @@ export default function OMRScanner() {
 
               {sessionStudents.length === 0 ? (
                 <div className="text-center py-16">
-                  <div className="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 mx-auto mb-3">
+                  <div className="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center text-slate-500 mx-auto mb-3">
                     <Layers className="w-4 h-4" />
                   </div>
                   <p className="text-sm text-slate-600 mb-4">Hozircha natijalar yo'q.</p>

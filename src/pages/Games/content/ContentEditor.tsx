@@ -169,7 +169,7 @@ export default function ContentEditor() {
         {/* Filtrlar */}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
           <label className="col-span-2 md:col-span-2 flex items-center gap-2 px-3 py-2 bg-white border border-zinc-200 rounded-xl">
-            <Search className="w-4 h-4 text-zinc-400" />
+            <Search className="w-4 h-4 text-zinc-500" />
             <input value={filters.q} onChange={e => setFilters(f => ({ ...f, q: e.target.value }))} placeholder="Qidirish" className="w-full text-sm outline-none bg-transparent" />
           </label>
           <input value={filters.subject} onChange={e => setFilters(f => ({ ...f, subject: e.target.value }))} placeholder="Fan" className="px-3 py-2 bg-white border border-zinc-200 rounded-xl text-sm" />
@@ -198,7 +198,7 @@ export default function ContentEditor() {
               {rows.map(r => (
                 <li key={r.id} className="px-4 py-3 flex items-center gap-3">
                   <div className="min-w-0 flex-1">
-                    <p className={`text-sm truncate ${r.isActive ? 'text-zinc-900' : 'text-zinc-400 line-through'}`}>{def.summary(r.payload)}</p>
+                    <p className={`text-sm truncate ${r.isActive ? 'text-zinc-900' : 'text-zinc-500 line-through'}`}>{def.summary(r.payload)}</p>
                     <p className="text-[11px] text-zinc-500 mt-0.5 flex flex-wrap gap-x-3">
                       <span>{r.subject || '—'}</span>
                       {r.grade && <span>{r.grade}-sinf</span>}

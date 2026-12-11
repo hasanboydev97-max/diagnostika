@@ -15,7 +15,12 @@ i18n
       ru: { translation: ru },
       en: { translation: en },
     },
+    // Asosiy til — o'zbekcha. Brauzer tiliga qaramaymiz (ko'p telefonlar inglizcha sozlangan),
+    // faqat foydalanuvchining o'zi tanlagan tilini eslab qolamiz.
+    lng: localStorage.getItem('hb_lang') || 'uz',
+    supportedLngs: ['uz', 'ru', 'en'],
     fallbackLng: 'uz',
+    detection: { order: ['localStorage'], lookupLocalStorage: 'hb_lang', caches: ['localStorage'] },
     interpolation: {
       escapeValue: false, // not needed for react as it escapes by default
     },

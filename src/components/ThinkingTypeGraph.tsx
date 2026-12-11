@@ -21,7 +21,7 @@ const CustomTooltip = ({ active, payload }: any) => {
         <div className="font-bold text-neutral-main mb-2">{data.name} fikrlash</div>
         <div className="flex items-center gap-2">
           <span className="font-black text-primary">{data.score}%</span>
-          <span className="text-xs font-medium text-slate-400">({data.correct}/{data.total})</span>
+          <span className="text-xs font-medium text-slate-500">({data.correct}/{data.total})</span>
         </div>
       </div>
     );

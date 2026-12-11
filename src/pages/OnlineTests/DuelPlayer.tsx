@@ -294,14 +294,14 @@ export default function DuelPlayer() {
             className="flex-1 flex flex-col items-center justify-center p-6 w-full max-w-md mx-auto"
           >
             <div className="text-center mb-12">
-              <p className="text-xs uppercase tracking-[0.3em] text-gray-500 mb-4">1v1 Duyel</p>
+              <p className="text-xs uppercase tracking-[0.3em] text-gray-500 mb-4">1v1 Duel</p>
               <h1 className="text-3xl font-medium tracking-tight">Jangga qo'shilish</h1>
             </div>
             
             <form onSubmit={handleJoin} className="w-full space-y-6">
               <div>
-                <p className="text-xs uppercase tracking-[0.3em] text-gray-500 mb-2 pl-2">Pin Kod</p>
-                <input 
+                <label htmlFor="duel-pin" className="block text-xs uppercase tracking-[0.3em] text-gray-500 mb-2 pl-2">PIN kod</label>
+                <input id="duel-pin" 
                   type="text" 
                   value={pin}
                   onChange={e => setPin(e.target.value)}
@@ -311,8 +311,8 @@ export default function DuelPlayer() {
               </div>
               
               <div>
-                <p className="text-xs uppercase tracking-[0.3em] text-gray-500 mb-2 pl-2">Ismingiz</p>
-                <input 
+                <label htmlFor="duel-name" className="block text-xs uppercase tracking-[0.3em] text-gray-500 mb-2 pl-2">Ismingiz</label>
+                <input id="duel-name" 
                   type="text" 
                   value={name}
                   onChange={e => setName(e.target.value)}
@@ -338,7 +338,7 @@ export default function DuelPlayer() {
             initial="initial" animate="animate" exit="exit" variants={fadeUp}
             className="flex-1 flex flex-col items-center justify-center p-6 max-w-2xl mx-auto w-full text-center"
           >
-            <p className="text-xs uppercase tracking-[0.3em] text-gray-500 mb-4">1v1 Duyel</p>
+            <p className="text-xs uppercase tracking-[0.3em] text-gray-500 mb-4">1v1 Duel</p>
             <h2 className="text-3xl md:text-5xl font-medium mb-12">Tayyorgarlik</h2>
 
             {isCreator && (
@@ -356,16 +356,16 @@ export default function DuelPlayer() {
 
             <div className="flex items-center justify-center w-full gap-8 mb-16">
               <div className="flex-1 border-b border-black/10 pb-4 text-left">
-                <p className="text-xs uppercase tracking-[0.3em] text-gray-400 mb-2">1-O'yinchi</p>
+                <p className="text-xs uppercase tracking-[0.3em] text-gray-500 mb-2">1-O'yinchi</p>
                 <p className="text-xl font-medium">{p1?.name || name}</p>
               </div>
               <div className="text-xs uppercase tracking-[0.3em] text-gray-300">VS</div>
               <div className="flex-1 border-b border-black/10 pb-4 text-right">
-                <p className="text-xs uppercase tracking-[0.3em] text-gray-400 mb-2">2-O'yinchi</p>
+                <p className="text-xs uppercase tracking-[0.3em] text-gray-500 mb-2">2-O'yinchi</p>
                 {p2 ? (
                   <p className="text-xl font-medium">{p2.name}</p>
                 ) : (
-                  <div className="flex items-center justify-end gap-2 text-gray-400">
+                  <div className="flex items-center justify-end gap-2 text-gray-500">
                     <Loader2 size={16} className="animate-spin" />
                     <span className="text-sm">Kutilmoqda</span>
                   </div>
@@ -438,12 +438,12 @@ export default function DuelPlayer() {
                 </p>
                 <div className="flex items-center gap-6 bg-zinc-50 border border-black/5 rounded-2xl p-6">
                   <div className="text-left">
-                    <p className="text-xs uppercase text-zinc-400 font-medium">Sizning ballingiz</p>
+                    <p className="text-xs uppercase text-zinc-500 font-medium">Sizning ballingiz</p>
                     <p className="text-lg font-bold font-mono">{(isCreator ? p1?.score : p2?.score) ?? myScore} / {test.questions.length}</p>
                   </div>
                   <div className="w-[1px] h-8 bg-zinc-200" />
                   <div className="text-left">
-                    <p className="text-xs uppercase text-zinc-400 font-medium">Raqibingiz</p>
+                    <p className="text-xs uppercase text-zinc-500 font-medium">Raqibingiz</p>
                     <p className="text-lg font-bold font-mono">{(isCreator ? p2?.name : p1?.name) || 'Raqib'}: {(isCreator ? p2?.score : p1?.score) ?? 0} / {test.questions.length}</p>
                   </div>
                 </div>
@@ -472,14 +472,14 @@ export default function DuelPlayer() {
                       // Server javobi kutilmoqda
                       btnClass += isSelected
                         ? "bg-zinc-700 border-zinc-800 text-white shadow-none"
-                        : "opacity-30 border-black/5 bg-gray-50 text-gray-400 shadow-none";
+                        : "opacity-30 border-black/5 bg-gray-50 text-gray-500 shadow-none";
                     } else if (hasAnsweredCurrent) {
                       if (isCorrect) {
-                        btnClass += "bg-emerald-500 border-emerald-600 text-white shadow-[0_4px_0_0_#047857]";
+                        btnClass += "bg-emerald-700 border-emerald-800 text-white shadow-[0_4px_0_0_#047857]";
                       } else if (isSelected) {
                         btnClass += "bg-rose-500 border-rose-600 text-white shadow-[0_4px_0_0_#be123c]";
                       } else {
-                        btnClass += "opacity-30 border-black/5 bg-gray-50 text-gray-400 shadow-none";
+                        btnClass += "opacity-30 border-black/5 bg-gray-50 text-gray-500 shadow-none";
                       }
                     } else {
                       const colors = [

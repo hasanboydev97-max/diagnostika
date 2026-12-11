@@ -32,7 +32,9 @@
     "settings_mesh": "Mesh Gradient",
     "settings_minimal": "Minimal (Toza)",
     "settings_colors": "Ranglar",
-    "settings_language": "Til"
+    "settings_language": "Til",
+    "cta_teacher": "O'qituvchi sifatida kirish",
+    "cta_student": "Natijamni ko'rish"
   },
   "login": {
     "load_step1": "Shaxsiy ma'lumotlar ulanmoqda...",

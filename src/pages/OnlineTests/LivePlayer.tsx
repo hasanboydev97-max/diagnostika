@@ -199,10 +199,10 @@ export default function LivePlayer() {
       <div className={`fixed top-3 right-3 z-50 flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider transition-all duration-500 ${
         isConnected
           ? 'bg-green-50 text-green-600 border border-green-200'
-          : 'bg-red-50 text-red-500 border border-red-200 animate-pulse'
+          : 'bg-zinc-50 text-zinc-600 border border-zinc-200 animate-pulse'
       }`}>
         {isConnected ? <Wifi size={10} /> : <WifiOff size={10} />}
-        {isConnected ? 'Ulangan' : 'Ulanmoqda...'}
+        {isConnected ? 'Ulangan' : 'Serverga ulanmoqda'}
       </div>
 
       <AnimatePresence mode="wait">
@@ -221,8 +221,8 @@ export default function LivePlayer() {
 
             <form onSubmit={handleJoin} className="w-full space-y-6">
               <div>
-                <p className="text-xs uppercase tracking-[0.3em] text-gray-500 mb-2 pl-2">Pin Kod</p>
-                <input
+                <label htmlFor="live-pin" className="block text-xs uppercase tracking-[0.3em] text-gray-500 mb-2 pl-2">PIN kod</label>
+                <input id="live-pin"
                   type="text"
                   inputMode="numeric"
                   value={pin}
@@ -236,8 +236,8 @@ export default function LivePlayer() {
               </div>
 
               <div>
-                <p className="text-xs uppercase tracking-[0.3em] text-gray-500 mb-2 pl-2">Ismingiz</p>
-                <input
+                <label htmlFor="live-name" className="block text-xs uppercase tracking-[0.3em] text-gray-500 mb-2 pl-2">Ismingiz</label>
+                <input id="live-name"
                   type="text"
                   value={name}
                   onChange={e => setName(e.target.value)}
@@ -280,7 +280,7 @@ export default function LivePlayer() {
               {joinDataRef.current?.name || name}
             </h2>
             <p className="text-sm text-gray-500 mb-12">O'qituvchi o'yinni boshlagunini kuting...</p>
-            <Loader2 className="animate-spin text-gray-400" size={32} />
+            <Loader2 className="animate-spin text-gray-500" size={32} />
           </motion.div>
         )}
 

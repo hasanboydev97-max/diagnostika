@@ -36,7 +36,7 @@ export default function QuestionResultTable({ results = {}, blueprint }: Props) 
             <tbody className="divide-y divide-border text-neutral-main text-[11px] md:text-sm">
               {displayQuestions.map((q) => (
                 <tr key={q.id} className={`transition-colors ${q.correct ? 'hover:bg-slate-50' : 'bg-amber-50 hover:bg-amber-100/50 border-l-2 md:border-l-4 border-l-warning'}`}>
-                  <td className="px-2 py-3 md:px-6 md:py-4 font-medium text-slate-400">{String(q.id).padStart(2, '0')}</td>
+                  <td className="px-2 py-3 md:px-6 md:py-4 font-medium text-slate-500">{String(q.id).padStart(2, '0')}</td>
                   <td className="px-2 py-3 md:px-6 md:py-4 font-medium min-w-[120px]">
                     <div className="line-clamp-2"><FormattedText content={q.topic} /></div>
                     {/* Show skill on mobile inside topic column */}

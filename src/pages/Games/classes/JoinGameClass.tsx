@@ -100,7 +100,7 @@ export default function JoinGameClass() {
   };
 
   if (checking) {
-    return <div className="flex min-h-screen items-center justify-center bg-slate-50"><Loader2 className="h-6 w-6 animate-spin text-slate-400" /></div>;
+    return <div className="flex min-h-screen items-center justify-center bg-slate-50"><Loader2 className="h-6 w-6 animate-spin text-slate-500" /></div>;
   }
 
   const needsName = Boolean(picked || codeParam || (classParam && !teacherParam));
@@ -132,7 +132,7 @@ export default function JoinGameClass() {
               <span className="block truncate font-semibold text-slate-900">{saved.name}</span>
               <span className="block truncate text-sm text-slate-500">{saved.className} sinfi{saved.schoolName ? ` · ${saved.schoolName}` : ''}</span>
             </span>
-            {busy ? <Loader2 className="h-5 w-5 animate-spin text-slate-400" /> : <span className="text-sm font-semibold text-emerald-700">Davom etish</span>}
+            {busy ? <Loader2 className="h-5 w-5 animate-spin text-slate-500" /> : <span className="text-sm font-semibold text-emerald-700">Davom etish</span>}
           </button>
         )}
 
@@ -158,7 +158,7 @@ export default function JoinGameClass() {
             <>
               {!teacherParam && (
                 <label className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 focus-within:border-emerald-400 focus-within:bg-white">
-                  <Search className="h-4 w-4 shrink-0 text-slate-400" />
+                  <Search className="h-4 w-4 shrink-0 text-slate-500" />
                   <input
                     value={query}
                     onChange={e => setQuery(e.target.value)}
@@ -170,7 +170,7 @@ export default function JoinGameClass() {
               )}
 
               <div className="mt-3 space-y-1.5">
-                {loadingList && <Loader2 className="mx-auto my-4 h-5 w-5 animate-spin text-slate-400" />}
+                {loadingList && <Loader2 className="mx-auto my-4 h-5 w-5 animate-spin text-slate-500" />}
                 {!loadingList && classes.map(c => (
                   <button
                     key={c.id}
@@ -184,7 +184,7 @@ export default function JoinGameClass() {
                         <Users className="h-3 w-3" /> {c.teacherName}{c.schoolName ? ` · ${c.schoolName}` : ''}
                       </span>
                     </span>
-                    <ChevronRight className="h-4 w-4 text-slate-400" />
+                    <ChevronRight className="h-4 w-4 text-slate-500" />
                   </button>
                 ))}
                 {!loadingList && !classes.length && (teacherParam || query.trim().length >= 2) && (
@@ -201,7 +201,7 @@ export default function JoinGameClass() {
             <form onSubmit={submit} className="space-y-4">
               {picked && (
                 <button type="button" onClick={() => setPicked(null)} className="flex w-full items-center gap-2 rounded-xl bg-slate-50 px-3 py-2.5 text-left text-sm cursor-pointer">
-                  <ArrowLeft className="h-4 w-4 text-slate-400" />
+                  <ArrowLeft className="h-4 w-4 text-slate-500" />
                   <span className="min-w-0 flex-1 truncate"><b>{picked.name}</b> sinfi · {picked.teacherName}</span>
                   <span className="text-xs font-semibold text-emerald-700">O'zgartirish</span>
                 </button>

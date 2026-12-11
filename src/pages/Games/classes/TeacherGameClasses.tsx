@@ -116,7 +116,7 @@ export default function TeacherGameClasses() {
           </section>
         )}
 
-        {loading ? <Loader2 className="w-6 h-6 animate-spin mx-auto text-zinc-400" /> : classes.length === 0 ? (
+        {loading ? <Loader2 className="w-6 h-6 animate-spin mx-auto text-zinc-500" /> : classes.length === 0 ? (
           <p className="text-center text-sm text-zinc-500 py-8">Hali sinf yo'q. Birinchi sinfingizni yarating va kodini o'quvchilarga bering.</p>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -147,8 +147,8 @@ export default function TeacherGameClasses() {
             <ol className="divide-y divide-zinc-100 text-sm">
               {school.rows.slice(0, 20).map(r => (
                 <li key={`${r.rank}-${r.name}-${r.className}`} className="py-2 flex items-center gap-3">
-                  <span className="w-6 text-right font-mono text-zinc-400">{r.rank}</span>
-                  <span className="flex-1 truncate">{r.name} <span className="text-zinc-400">· {r.className}</span></span>
+                  <span className="w-6 text-right font-mono text-zinc-500">{r.rank}</span>
+                  <span className="flex-1 truncate">{r.name} <span className="text-zinc-500">· {r.className}</span></span>
                   <span className="font-semibold">{r.correct}</span>
                   <span className="w-12 text-right text-zinc-500">{r.accuracy}%</span>
                 </li>
@@ -176,7 +176,7 @@ function ClassReport({ classId, onClose }: { classId: string; onClose: () => voi
   }, [classId, days]);
 
   if (error) return <p className="text-sm text-rose-600">{error}</p>;
-  if (!report) return <Loader2 className="w-6 h-6 animate-spin mx-auto text-zinc-400" />;
+  if (!report) return <Loader2 className="w-6 h-6 animate-spin mx-auto text-zinc-500" />;
 
   const maxWrong = Math.max(1, ...report.topics.map(t => t.wrong));
 
@@ -217,7 +217,7 @@ function ClassReport({ classId, onClose }: { classId: string; onClose: () => voi
               <tbody className="divide-y divide-zinc-100">
                 {report.students.map(s => (
                   <tr key={s.name}>
-                    <td className="py-2 font-mono text-zinc-400">{s.rank}</td>
+                    <td className="py-2 font-mono text-zinc-500">{s.rank}</td>
                     <td className="font-medium">{s.name}</td>
                     <td className="text-right">{s.correct}/{s.answers}</td>
                     <td className={`text-right ${s.accuracy < 50 ? 'text-rose-600' : s.accuracy >= 80 ? 'text-emerald-700' : ''}`}>{s.accuracy}%</td>

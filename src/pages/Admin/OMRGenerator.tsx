@@ -106,7 +106,7 @@ export default function OMRGenerator() {
 
             <div className="space-y-4">
               <div>
-                <label className="block text-[10px] font-bold uppercase tracking-widest text-neutral-400 mb-1.5">
+                <label className="block text-[10px] font-bold uppercase tracking-widest text-neutral-500 mb-1.5">
                   Muassasa / Maktab Nomi
                 </label>
                 <input 
@@ -119,7 +119,7 @@ export default function OMRGenerator() {
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold uppercase tracking-widest text-neutral-400 mb-1.5">
+                <label className="block text-[10px] font-bold uppercase tracking-widest text-neutral-500 mb-1.5">
                   Test Sarlavhasi / Mavzusi
                 </label>
                 <input 
@@ -133,8 +133,8 @@ export default function OMRGenerator() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[10px] font-bold uppercase tracking-widest text-neutral-400 mb-1.5">Fan</label>
-                  <input 
+                  <label htmlFor="omrgenerator-field-1" className="block text-[10px] font-bold uppercase tracking-widest text-neutral-500 mb-1.5">Fan</label>
+                  <input id="omrgenerator-field-1" 
                     type="text" 
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
@@ -143,7 +143,7 @@ export default function OMRGenerator() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold uppercase tracking-widest text-neutral-400 mb-1.5">Variant</label>
+                  <label className="block text-[10px] font-bold uppercase tracking-widest text-neutral-500 mb-1.5">Variant</label>
                   <div className="grid grid-cols-4 gap-1 bg-neutral-50 p-1 rounded-2xl border border-black/10">
                     {['A', 'B', 'C', 'D'].map(v => (
                       <button
@@ -161,7 +161,7 @@ export default function OMRGenerator() {
 
               <div className="grid grid-cols-2 gap-3 pt-1">
                 <div>
-                  <label className="block text-[10px] font-bold uppercase tracking-widest text-neutral-400 mb-1.5">Savollar soni</label>
+                  <label className="block text-[10px] font-bold uppercase tracking-widest text-neutral-500 mb-1.5">Savollar soni</label>
                   <div className="flex items-center border border-black/10 rounded-2xl overflow-hidden bg-neutral-50">
                     <button onClick={() => setQuestionCount(Math.max(5, questionCount - 5))} className="p-2.5 text-neutral-500 hover:bg-neutral-200 transition-colors">
                       <Minus size={13} />
@@ -174,7 +174,7 @@ export default function OMRGenerator() {
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-bold uppercase tracking-widest text-neutral-400 mb-1.5">Variantlar</label>
+                  <label className="block text-[10px] font-bold uppercase tracking-widest text-neutral-500 mb-1.5">Variantlar</label>
                   <div className="flex items-center border border-black/10 rounded-2xl overflow-hidden bg-neutral-50">
                     <button onClick={() => setOptionsCount(Math.max(3, optionsCount - 1))} className="p-2.5 text-neutral-500 hover:bg-neutral-200 transition-colors">
                       <Minus size={13} />
@@ -203,7 +203,7 @@ export default function OMRGenerator() {
                   </>
                 )}
               </button>
-              <p className="text-center text-[11px] text-neutral-400 font-medium mt-3">
+              <p className="text-center text-[11px] text-neutral-500 font-medium mt-3">
                 * Minimalist standart: yuqori aniqlikdagi optik skanerlash uchun moslangan.
               </p>
             </div>
@@ -216,10 +216,10 @@ export default function OMRGenerator() {
             className="lg:col-span-7 flex flex-col items-center"
           >
             <div className="w-full flex items-center justify-between mb-3 px-2">
-              <span className="text-[11px] font-bold uppercase tracking-widest text-neutral-400">
+              <span className="text-[11px] font-bold uppercase tracking-widest text-neutral-500">
                 A4 Varaqa Ko'rinishi (Preview)
               </span>
-              <span className="text-[11px] font-mono font-bold text-neutral-400">210 × 297 mm</span>
+              <span className="text-[11px] font-mono font-bold text-neutral-500">210 × 297 mm</span>
             </div>
 
             {/* A4 Paper Sheet Minimalist Mockup */}
@@ -239,7 +239,7 @@ export default function OMRGenerator() {
                 
                 {/* 1. Clean Header */}
                 <div className="relative text-center pb-2">
-                  <div className="text-[8px] font-bold uppercase tracking-widest text-neutral-400">
+                  <div className="text-[8px] font-bold uppercase tracking-widest text-neutral-500">
                     {schoolName || 'MAKTAB NOMI'}
                   </div>
                   <div className="text-lg font-bold text-neutral-900 tracking-tight leading-tight mt-0.5">
@@ -251,7 +251,7 @@ export default function OMRGenerator() {
 
                   {/* Variant Pill (Right) */}
                   <div className="absolute right-0 top-0 border border-neutral-200 bg-neutral-50 px-2.5 py-1 rounded-md text-center">
-                    <div className="text-[6px] font-bold text-neutral-400 uppercase tracking-widest">VARIANT</div>
+                    <div className="text-[6px] font-bold text-neutral-500 uppercase tracking-widest">VARIANT</div>
                     <div className="text-xs font-black text-neutral-900 leading-none">{variant}</div>
                   </div>
                 </div>
@@ -278,7 +278,7 @@ export default function OMRGenerator() {
                   </div>
                   
                   {/* Subtle Instructions Line */}
-                  <div className="pt-1 border-t border-neutral-100 text-[7px] text-neutral-400 flex items-center justify-center gap-3 font-medium">
+                  <div className="pt-1 border-t border-neutral-100 text-[7px] text-neutral-500 flex items-center justify-center gap-3 font-medium">
                     <span>Ko'rsatma: To'g'ri javobni qora ruchkada to'liq bo'yang:</span>
                     <span className="flex items-center gap-1 text-neutral-800 font-bold">
                       <span className="w-2 h-2 rounded-full bg-neutral-900 inline-block"></span> ( ● ) To'g'ri
@@ -332,7 +332,7 @@ export default function OMRGenerator() {
                 </div>
 
                 {/* 4. Minimalist Clean Footer */}
-                <div className="text-center pt-1 text-[6.5px] text-neutral-400 font-medium">
+                <div className="text-center pt-1 text-[6.5px] text-neutral-500 font-medium">
                   HB DIAGNOSTIKA • OPTIK JAVOBLAR VARAQASI • STANDART A4
                 </div>
 

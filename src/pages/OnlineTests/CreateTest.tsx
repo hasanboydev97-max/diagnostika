@@ -500,8 +500,8 @@ export default function CreateTest() {
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-5">
             <div>
-              <label className="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Test Nomi</label>
-              <input 
+              <label htmlFor="createtest-field-1" className="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Test Nomi</label>
+              <input id="createtest-field-1" 
                 type="text" 
                 value={title}
                 onChange={e => setTitle(e.target.value)}
@@ -510,8 +510,8 @@ export default function CreateTest() {
               />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Fan</label>
-              <input 
+              <label htmlFor="createtest-field-2" className="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Fan</label>
+              <input id="createtest-field-2" 
                 type="text" 
                 value={subject}
                 disabled
@@ -519,8 +519,8 @@ export default function CreateTest() {
               />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Vaqt Limiti (daqiqa)</label>
-              <input 
+              <label htmlFor="createtest-field-3" className="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Vaqt Limiti (daqiqa)</label>
+              <input id="createtest-field-3" 
                 type="number"
                 min="1"
                 max="600"
@@ -547,8 +547,8 @@ export default function CreateTest() {
             {hasTimeLimit && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3 bg-zinc-50/50 p-4 border border-zinc-200 rounded-md">
                 <div>
-                  <label className="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Boshlanish</label>
-                  <input 
+                  <label htmlFor="createtest-field-4" className="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Boshlanish</label>
+                  <input id="createtest-field-4" 
                     type="datetime-local" 
                     value={startTime}
                     onChange={e => setStartTime(e.target.value)}
@@ -556,8 +556,8 @@ export default function CreateTest() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Tugash</label>
-                  <input 
+                  <label htmlFor="createtest-field-5" className="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Tugash</label>
+                  <input id="createtest-field-5" 
                     type="datetime-local" 
                     value={endTime}
                     onChange={e => setEndTime(e.target.value)}
@@ -677,8 +677,8 @@ export default function CreateTest() {
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
               <div>
-                <label className="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Aniq mavzu (Ixtiyoriy)</label>
-                <input 
+                <label htmlFor="createtest-field-6" className="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Aniq mavzu (Ixtiyoriy)</label>
+                <input id="createtest-field-6" 
                   type="text" 
                   value={topic}
                   onChange={e => setTopic(e.target.value)}
@@ -687,8 +687,8 @@ export default function CreateTest() {
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Savollar soni</label>
-                <input 
+                <label htmlFor="createtest-field-7" className="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Savollar soni</label>
+                <input id="createtest-field-7" 
                   type="number" 
                   min="1" max="100"
                   value={questionCount}
@@ -700,8 +700,8 @@ export default function CreateTest() {
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Sinf (Ixtiyoriy)</label>
-                <select 
+                <label htmlFor="createtest-field-8" className="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Sinf (Ixtiyoriy)</label>
+                <select id="createtest-field-8" 
                   value={grade}
                   onChange={e => setGrade(e.target.value)}
                   className="w-full px-4 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-sm focus:outline-none focus:border-zinc-400 focus:bg-white transition-colors"
@@ -713,8 +713,8 @@ export default function CreateTest() {
                 </select>
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Qiyinlik darajasi</label>
-                <select 
+                <label htmlFor="createtest-field-9" className="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Qiyinlik darajasi</label>
+                <select id="createtest-field-9" 
                   value={difficulty}
                   onChange={e => setDifficulty(e.target.value)}
                   className="w-full px-4 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-sm focus:outline-none focus:border-zinc-400 focus:bg-white transition-colors"
@@ -727,8 +727,8 @@ export default function CreateTest() {
                 </select>
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Savol Uslubi (Format)</label>
-                <select 
+                <label htmlFor="createtest-field-10" className="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Savol Uslubi (Format)</label>
+                <select id="createtest-field-10" 
                   value={questionStyle}
                   onChange={e => setQuestionStyle(e.target.value)}
                   className="w-full px-4 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-sm focus:outline-none focus:border-zinc-400 focus:bg-white transition-colors"
@@ -741,8 +741,8 @@ export default function CreateTest() {
                 </select>
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Test Tili</label>
-                <select 
+                <label htmlFor="createtest-field-11" className="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Test Tili</label>
+                <select id="createtest-field-11" 
                   value={language}
                   onChange={e => setLanguage(e.target.value)}
                   className="w-full px-4 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-sm focus:outline-none focus:border-zinc-400 focus:bg-white transition-colors"
@@ -886,14 +886,14 @@ export default function CreateTest() {
                   <button
                     onClick={() => handleRegenerateQuestion(qIndex)}
                     disabled={regeneratingIndex !== null || generating}
-                    className="p-2 text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100 rounded-lg transition-colors mt-1 disabled:opacity-40 cursor-pointer"
+                    className="p-2 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 rounded-lg transition-colors mt-1 disabled:opacity-40 cursor-pointer"
                     title="AI bilan qayta yaratish (kunlik AI limitidan 1 ta sarflanadi)"
                   >
                     <RefreshCw size={16} className={regeneratingIndex === qIndex ? 'animate-spin' : ''} />
                   </button>
                   <button
                     onClick={() => setQuestions(prev => prev.filter((_, i) => i !== qIndex))}
-                    className="p-2 text-zinc-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors mt-1"
+                    className="p-2 text-zinc-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors mt-1"
                     title="O'chirish"
                   >
                     <Trash2 size={16} />

@@ -125,7 +125,7 @@ export default function LiveHost() {
   if (!test) {
     return (
       <div className="min-h-screen bg-[#fdfdfd] flex items-center justify-center">
-        <Loader2 className="animate-spin text-gray-400" size={24} />
+        <Loader2 className="animate-spin text-gray-500" size={24} />
       </div>
     );
   }
@@ -169,7 +169,7 @@ export default function LiveHost() {
                     className="flex flex-wrap gap-2 max-h-48 overflow-y-auto"
                   >
                     {players.length === 0 ? (
-                      <span className="text-gray-400 text-sm italic">O'quvchilar kutilmoqda...</span>
+                      <span className="text-gray-500 text-sm italic">O'quvchilar kutilmoqda...</span>
                     ) : (
                       players.map((p, i) => (
                         <motion.span 
@@ -228,7 +228,7 @@ export default function LiveHost() {
                 <Trophy size={14} /> Eng yuqori natijalar
               </p>
               {players.length === 0 ? (
-                <p className="text-gray-400 italic">Hozircha natijalar yo'q...</p>
+                <p className="text-gray-500 italic">Hozircha natijalar yo'q...</p>
               ) : (
                 players.map((p, i) => (
                   <motion.div 
@@ -239,7 +239,7 @@ export default function LiveHost() {
                     className="flex items-center justify-between py-6 px-8 border border-black/10 bg-white shadow-sm rounded-lg"
                   >
                     <div className="flex items-center gap-6">
-                      <div className={`w-12 h-12 flex items-center justify-center rounded-full font-mono text-xl ${i === 0 ? 'bg-amber-100 text-amber-700' : i === 1 ? 'bg-zinc-200 text-zinc-700' : i === 2 ? 'bg-orange-100 text-orange-700' : 'bg-gray-50 text-gray-400'}`}>
+                      <div className={`w-12 h-12 flex items-center justify-center rounded-full font-mono text-xl ${i === 0 ? 'bg-amber-100 text-amber-700' : i === 1 ? 'bg-zinc-200 text-zinc-700' : i === 2 ? 'bg-orange-100 text-orange-700' : 'bg-gray-50 text-gray-500'}`}>
                         #{i+1}
                       </div>
                       <span className="font-medium text-2xl">{p.name}</span>

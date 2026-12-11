@@ -21,7 +21,7 @@ const CustomTooltip = ({ active, payload }: any) => {
         <div className="text-xs text-slate-500 mb-2">{data.sub}</div>
         <div className="flex items-center gap-2">
           <span className="font-black" style={{ color: data.color }}>{data.value}%</span>
-          <span className="text-xs font-medium text-slate-400">({data.correct}/{data.total} to'g'ri)</span>
+          <span className="text-xs font-medium text-slate-500">({data.correct}/{data.total} to'g'ri)</span>
         </div>
       </div>
     );

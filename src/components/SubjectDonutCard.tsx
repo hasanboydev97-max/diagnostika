@@ -87,14 +87,14 @@ export default function SubjectDonutCard({ results = {}, blueprint }: Props) {
                   <span className="text-[22px] font-black leading-none" style={{ color: card.color }}>
                     {card.value}
                   </span>
-                  <span className="text-[10px] font-bold text-slate-400 leading-none mt-1">%</span>
+                  <span className="text-[10px] font-bold text-slate-500 leading-none mt-1">%</span>
                 </div>
               </div>
 
               <div className="text-[10px] font-black uppercase tracking-widest text-neutral-main text-center leading-tight min-h-[24px] flex items-center group-hover:text-black transition-colors">
                 {card.label}
               </div>
-              <div className="text-[9px] font-bold text-slate-400 mt-2">
+              <div className="text-[9px] font-bold text-slate-500 mt-2">
                 {card.correct}/{card.total} ta savol
               </div>
 

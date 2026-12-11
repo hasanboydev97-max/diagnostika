@@ -292,8 +292,8 @@ export const MathNinja = () => {
 
               {/* Name Input */}
               <div className="mb-8 max-w-md mx-auto">
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">O'quvchi Ismi:</label>
-                <input
+                <label htmlFor="mathninja-field-1" className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">O'quvchi Ismi:</label>
+                <input id="mathninja-field-1"
                   type="text"
                   value={playerName}
                   onChange={e => setPlayerName(e.target.value)}
@@ -319,7 +319,7 @@ export const MathNinja = () => {
                     >
                       <div className="flex min-w-0 flex-1 items-center gap-3">
                         <div className={`w-11 h-11 sm:w-12 sm:h-12 shrink-0 rounded-2xl flex items-center justify-center font-black text-lg ${
-                          isUnlocked ? 'bg-gradient-to-tr from-amber-400 to-yellow-500 text-slate-950 shadow-md shadow-amber-400/25' : 'bg-slate-200 text-slate-400'
+                          isUnlocked ? 'bg-gradient-to-tr from-amber-400 to-yellow-500 text-slate-950 shadow-md shadow-amber-400/25' : 'bg-slate-200 text-slate-500'
                         }`}>
                           {isUnlocked ? stage.level : <Lock className="w-5 h-5" />}
                         </div>
@@ -351,8 +351,8 @@ export const MathNinja = () => {
                           onClick={() => startStage(stage.level)}
                           className={`px-3.5 sm:px-5 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all flex items-center gap-2 border-b-4 ${
                             isUnlocked
-                              ? 'bg-emerald-500 hover:bg-emerald-600 text-white border-emerald-700 active:border-b-0 active:translate-y-1 cursor-pointer shadow-md shadow-emerald-500/20'
-                              : 'bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed'
+                              ? 'bg-emerald-700 hover:bg-emerald-800 text-white border-emerald-900 active:border-b-0 active:translate-y-1 cursor-pointer shadow-md shadow-emerald-500/20'
+                              : 'bg-slate-200 text-slate-500 border-slate-300 cursor-not-allowed'
                           }`}
                         >
                           <Play className="w-3.5 h-3.5 fill-white" /> O'ynash
@@ -452,7 +452,7 @@ export const MathNinja = () => {
                     : 'border-amber-100 shadow-amber-100/40'
                 }`}
               >
-                <span className="text-[11px] font-black uppercase tracking-widest text-slate-400 mb-1">MISOLNI YECHING</span>
+                <span className="text-[11px] font-black uppercase tracking-widest text-slate-500 mb-1">MISOLNI YECHING</span>
                 <div className="font-sans font-black text-5xl md:text-6xl text-slate-900 tracking-tight">
                   {currentQuestion.text} = ?
                 </div>
@@ -473,7 +473,7 @@ export const MathNinja = () => {
                       onClick={() => handleOptionClick(option)}
                       className={`w-full py-6 rounded-2xl text-2xl font-black font-sans transition-all duration-150 border-b-6 cursor-pointer text-center active:border-b-0 active:translate-y-2 shadow-lg ${
                         isCorrectAnswer
-                          ? 'bg-emerald-500 text-white border-emerald-700 shadow-emerald-500/30'
+                          ? 'bg-emerald-700 text-white border-emerald-900 shadow-emerald-500/30'
                           : isWrongAnswer
                           ? 'bg-rose-500 text-white border-rose-700 shadow-rose-500/30'
                           : `${colorScheme.bg} ${colorScheme.hover} ${colorScheme.text} ${colorScheme.border}`

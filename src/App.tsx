@@ -1,6 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useState, Suspense, lazy } from 'react';
-import CustomCursor from './components/CustomCursor';
 import InitialLoader from './components/InitialLoader';
 import { Toaster } from 'sonner';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -56,7 +55,6 @@ function App() {
 
   return (
     <BrowserRouter>
-      <CustomCursor />
       <PwaInstallPrompt />
       <ErrorBoundary>
         <Suspense fallback={<RouteLoader />}>

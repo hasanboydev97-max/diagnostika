@@ -13,6 +13,7 @@ import { tts } from '../../utils/textToSpeech';
 import { db } from '../../lib/db';
 import { generateDiagnosticSummary } from '../../lib/gemini';
 import { isAnswerCorrect } from '../../utils/scoring';
+import { formatDateTime } from '../../utils/formatDate';
 
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
@@ -735,7 +736,7 @@ export default function TakeTest() {
         <div className="bg-[#fdfdfd] shadow-2xl rounded-[2.5rem] p-12 max-w-sm w-full text-center relative z-10">
           <h1 className="text-xl font-medium text-black mb-2 tracking-tight">Test hali ochilmagan</h1>
           <p className="text-gray-500 text-sm mb-8 leading-relaxed">
-            Ushbu test <strong>{new Date(test.startTime).toLocaleString('uz-UZ')}</strong> sanasida ochiladi.
+            Ushbu test <strong>{formatDateTime(test.startTime)}</strong> sanasida ochiladi.
           </p>
           <button onClick={() => navigate('/online-tests')} className="text-[10px] font-bold uppercase tracking-[0.2em] text-black border-b border-black pb-1 hover:text-gray-500 transition-colors">
             Ortga qaytish
@@ -776,14 +777,20 @@ export default function TakeTest() {
             <ArrowLeft size={14} /> Ortga
           </button>
           <h1 className="text-3xl font-medium text-black mb-4 tracking-tight leading-tight">{test.title}</h1>
-          <div className="flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.2em] text-gray-600 mb-8">
+          <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-gray-600 mb-8">
             <span className="px-2 py-1 bg-white/50 border border-white/50 rounded-md">{test.subject}</span>
-            <span className="text-black/20">•</span>
+            <span aria-hidden="true" className="text-black/30">•</span>
             <span>{test.questions.length} savol</span>
+            {Number(test.durationMinutes) > 0 && (
+              <>
+                <span aria-hidden="true" className="text-black/30">•</span>
+                <span>{test.durationMinutes} daqiqa</span>
+              </>
+            )}
           </div>
           <div className="bg-white/40 border border-white/50 rounded-xl p-5 mb-8 text-xs text-gray-600 leading-relaxed shadow-sm">
-            <strong className="text-black block mb-2 text-[10px] uppercase tracking-[0.2em]">Qat'iy ogohlantirish</strong>
-            Testni boshlagach, boshqa oynaga o'tish qat'iyan man etiladi.
+            <strong className="text-black block mb-2 text-xs font-semibold">Test davomida</strong>
+            Test tugaguncha shu oynada qoling. Boshqa oyna yoki ilovaga o'tish qayd etiladi.
           </div>
           <div className="space-y-6">
             {savedProgress ? (
@@ -811,8 +818,8 @@ export default function TakeTest() {
             ) : (
               <>
                 <div>
-                  <label className="block text-[10px] font-bold text-gray-600 uppercase tracking-[0.2em] mb-3">To'liq ismingizni kiriting</label>
-                  <input type="text" value={studentName} onChange={e => setStudentName(e.target.value)}
+                  <label htmlFor="taketest-field-1" className="block text-[10px] font-bold text-gray-600 uppercase tracking-[0.2em] mb-3">To'liq ismingizni kiriting</label>
+                  <input id="taketest-field-1" type="text" value={studentName} onChange={e => setStudentName(e.target.value)}
                     onKeyDown={e => e.key === 'Enter' && handleStart()}
                     onMouseEnter={() => setIsHovering(true)} onMouseLeave={() => setIsHovering(false)}
                     className="w-full px-5 py-4 bg-white/50 border border-white/50 rounded-xl text-sm placeholder-gray-400 focus:outline-none focus:bg-white/80 focus:border-black/20 transition-colors shadow-sm"
@@ -833,7 +840,7 @@ export default function TakeTest() {
                         }
                         navigate('/duel', { state: { testId, title: test.title, isCreator: true, studentName } });
                       }}
-                      label="Duyel Yaratish (1v1)"
+                      label="Duel yaratish (1v1)"
                       icon={<Swords />}
                       variant="danger"
                       className="w-full sm:w-auto"
@@ -864,7 +871,7 @@ export default function TakeTest() {
       {offlinePending && (
         <div className="fixed inset-0 z-50 bg-white/90 backdrop-blur-sm flex items-center justify-center p-6">
           <div className="max-w-sm text-center">
-            <Loader2 className="mx-auto mb-4 animate-spin text-zinc-400" size={32} />
+            <Loader2 className="mx-auto mb-4 animate-spin text-zinc-500" size={32} />
             <h2 className="text-lg font-semibold text-zinc-900 mb-2">Internet aloqasi kutilmoqda</h2>
             <p className="text-sm text-zinc-500 leading-relaxed">
               Javoblaringiz saqlandi. Aloqa tiklanishi bilan ular avtomatik yuboriladi — sahifani yopmang.
@@ -930,7 +937,7 @@ export default function TakeTest() {
                 } else if (isAnswered) {
                   btnClass += "border-zinc-900 bg-zinc-50 text-zinc-900";
                 } else {
-                  btnClass += "border-zinc-200 bg-white text-zinc-400 hover:border-zinc-400";
+                  btnClass += "border-zinc-200 bg-white text-zinc-500 hover:border-zinc-400";
                 }
 
                 return (
@@ -945,7 +952,7 @@ export default function TakeTest() {
                 );
               })}
             </div>
-            <p className="hidden md:block mt-3 pt-3 border-t border-zinc-100 text-[10px] leading-relaxed text-zinc-400">
+            <p className="hidden md:block mt-3 pt-3 border-t border-zinc-100 text-[10px] leading-relaxed text-zinc-500">
               Klaviatura: <b>A–D</b> javob, <b>←</b> <b>→</b> savollar, <b>F</b> belgi
             </p>
           </div>
@@ -955,7 +962,7 @@ export default function TakeTest() {
         <div className="flex-1 flex flex-col max-w-2xl order-1 lg:order-2 lg:pt-4">
           <div className="mb-8">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">
+              <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">
                 {currentQIndex + 1}-Savol
               </span>
               <div className="flex items-center gap-1.5">

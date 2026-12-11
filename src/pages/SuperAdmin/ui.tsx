@@ -11,7 +11,7 @@ export function SectionHeader({ title, hint, children }: { title: string; hint?:
     <div className="flex flex-col md:flex-row md:items-end justify-between border-b border-black/10 pb-6 mb-6 gap-6">
       <div>
         <h2 className="text-xs font-semibold tracking-[0.3em] uppercase text-gray-500">{title}</h2>
-        {hint && <p className="text-xs text-gray-400 leading-relaxed max-w-sm mt-2">{hint}</p>}
+        {hint && <p className="text-xs text-gray-500 leading-relaxed max-w-sm mt-2">{hint}</p>}
       </div>
       {children}
     </div>
@@ -66,7 +66,7 @@ export function EmptyState({ message }: { message: string }) {
   return (
     <div className="flex flex-col items-center justify-center py-16 md:py-20 px-4 text-center">
       <div className="w-12 h-12 rounded-full border border-black/10 flex items-center justify-center mb-5">
-        <Search className="w-5 h-5 text-gray-400" strokeWidth={1.5} />
+        <Search className="w-5 h-5 text-gray-500" strokeWidth={1.5} />
       </div>
       <p className="text-gray-500">{message}</p>
     </div>
@@ -91,7 +91,7 @@ export function TableSkeleton({ rows = 6 }: { rows?: number }) {
 
 export function Th({ children, align = 'left' }: { children: ReactNode; align?: 'left' | 'right' }) {
   return (
-    <th className={`py-3 border-b border-black/10 text-[10px] font-semibold text-gray-400 uppercase tracking-widest ${align === 'right' ? 'text-right pr-2' : 'pr-6'}`}>
+    <th className={`py-3 border-b border-black/10 text-[10px] font-semibold text-gray-500 uppercase tracking-widest ${align === 'right' ? 'text-right pr-2' : 'pr-6'}`}>
       {children}
     </th>
   );
@@ -104,7 +104,7 @@ export function PlanBadge({ plan }: { plan: Plan }) {
     ? 'text-white bg-black border-black'
     : plan === 'standard'
       ? 'text-black border-black/60 bg-black/5'
-      : 'text-gray-400 border-black/10';
+      : 'text-gray-500 border-black/10';
   return (
     <span className={`inline-block text-[10px] uppercase tracking-[0.2em] font-bold px-3 py-1 rounded-full border ${cls}`}>
       {PLAN_LABEL[plan] || plan}
@@ -118,7 +118,7 @@ const STATE: Record<SubState, { label: string; cls: string }> = {
   active: { label: 'Faol', cls: 'text-emerald-700 border-emerald-600/30 bg-emerald-500/10' },
   expiring: { label: 'Tugayapti', cls: 'text-orange-700 border-orange-500/40 bg-orange-500/10' },
   expired: { label: 'Tugagan', cls: 'text-rose-700 border-rose-500/30 bg-rose-500/10' },
-  free: { label: 'Bepul', cls: 'text-gray-400 border-black/10' },
+  free: { label: 'Bepul', cls: 'text-gray-500 border-black/10' },
 };
 
 export function StateBadge({ state }: { state: SubState }) {
@@ -133,7 +133,7 @@ export function StateBadge({ state }: { state: SubState }) {
 export function ShowMore({ hasMore, onClick, shown, total }: { hasMore: boolean; onClick: () => void; shown: number; total: number }) {
   if (total === 0) return null;
   return (
-    <div className="flex items-center justify-between pt-6 text-xs text-gray-400">
+    <div className="flex items-center justify-between pt-6 text-xs text-gray-500">
       <span>{shown} / {total} ko'rsatilmoqda</span>
       {hasMore && (
         <button onClick={onClick} className="font-semibold uppercase tracking-wider text-black border-b border-black pb-0.5 hover:text-gray-500 hover:border-gray-500">

@@ -87,8 +87,8 @@ export default function ClassResultsTelegramModal({ open, onClose, testTitle, re
           Botni ota-onalar guruhiga qo'shing va guruh ID sini kiriting (odatda <code>-100</code> bilan boshlanadi).
         </p>
 
-        <label className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">Chat / guruh ID</label>
-        <input
+        <label htmlFor="classresultstelegrammodal-field-1" className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">Chat / guruh ID</label>
+        <input id="classresultstelegrammodal-field-1"
           value={chatId}
           onChange={e => setChatId(e.target.value)}
           placeholder="-1001234567890"

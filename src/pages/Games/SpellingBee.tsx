@@ -306,8 +306,8 @@ export const SpellingBee = () => {
               </div>
 
               <div className="mb-8 max-w-md mx-auto">
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">O'quvchi Ismi:</label>
-                <input
+                <label htmlFor="spellingbee-field-1" className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">O'quvchi Ismi:</label>
+                <input id="spellingbee-field-1"
                   type="text"
                   value={playerName}
                   onChange={e => setPlayerName(e.target.value)}

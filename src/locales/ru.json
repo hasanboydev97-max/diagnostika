@@ -24,7 +24,9 @@
     "settings_mesh": "Сетка Градиентов",
     "settings_minimal": "Минимальный (Чистый)",
     "settings_colors": "Цвета",
-    "settings_language": "Язык"
+    "settings_language": "Язык",
+    "cta_teacher": "Войти как учитель",
+    "cta_student": "Мои результаты"
   },
   "login": {
     "load_step1": "Подключение личных данных...",

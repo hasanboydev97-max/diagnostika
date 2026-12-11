@@ -276,7 +276,7 @@ export default function AiTestCreatorModal({ initialGrade, blueprint, onClose, t
               <button 
                 onClick={onClose} 
                 className="p-2 md:p-3 text-gray-400 hover:text-black transition-colors border border-transparent hover:border-black/10 rounded-none focus:outline-none"
-              >
+               aria-label="Yopish">
                 <X className="w-6 h-6" strokeWidth={1.5} />
               </button>
             </div>
@@ -321,14 +321,14 @@ export default function AiTestCreatorModal({ initialGrade, blueprint, onClose, t
                   <Check className="w-6 h-6" strokeWidth={2} />
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold tracking-[0.3em] uppercase text-gray-400 block mb-2">MUVAFFAQIYATLI YARATILDI</span>
+                  <span className="text-[10px] font-bold tracking-[0.3em] uppercase text-gray-500 block mb-2">MUVAFFAQIYATLI YARATILDI</span>
                   <h3 className="text-3xl font-medium tracking-tight text-[#111111]">Test Tayyor</h3>
                   <p className="text-xs text-gray-500 mt-2 leading-relaxed">O'quvchiga quyidagi 6 xonali test kodini taqdim eting</p>
                 </div>
 
                 <div className="p-8 bg-white border border-black/10 max-w-sm mx-auto flex items-center justify-between shadow-sm">
                   <div>
-                    <div className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.3em]">TEST KODI</div>
+                    <div className="text-[10px] font-bold text-gray-500 uppercase tracking-[0.3em]">TEST KODI</div>
                     <div className="text-4xl font-medium tracking-widest text-[#111111] mt-2 select-all font-mono">{createdTestId}</div>
                   </div>
                   <button
@@ -375,7 +375,7 @@ export default function AiTestCreatorModal({ initialGrade, blueprint, onClose, t
                   <div className="space-y-8">
                     {/* Sinf Selector */}
                     <div>
-                      <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-[0.3em] mb-4">Sinf Tanlang</label>
+                      <label className="block text-[10px] font-bold text-gray-500 uppercase tracking-[0.3em] mb-4">Sinf Tanlang</label>
                   <div className="flex flex-wrap gap-2">
                     {['5', '6', '7', '8', '9', '10', '11'].map(g => (
                       <button
@@ -396,8 +396,8 @@ export default function AiTestCreatorModal({ initialGrade, blueprint, onClose, t
 
                 {/* Til Selector */}
                 <div>
-                  <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-[0.3em] mb-2">Test Tili</label>
-                  <select
+                  <label htmlFor="aitestcreatormodal-field-1" className="block text-[10px] font-bold text-gray-500 uppercase tracking-[0.3em] mb-2">Test Tili</label>
+                  <select id="aitestcreatormodal-field-1"
                     value={language}
                     onChange={e => setLanguage(e.target.value)}
                     className="w-full bg-transparent border-b border-black/20 pb-3 text-base text-black focus:outline-none focus:border-black transition-colors"
@@ -413,7 +413,7 @@ export default function AiTestCreatorModal({ initialGrade, blueprint, onClose, t
                 {/* Multi-subject selection */}
                 <div className="space-y-4">
                   <div className="flex items-center justify-between border-b border-black/10 pb-3">
-                    <label className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.3em]">
+                    <label className="text-[10px] font-bold text-gray-500 uppercase tracking-[0.3em]">
                       Fanlarni Tanlang va Savollar Sonini Belgilang
                     </label>
                     <button
@@ -484,7 +484,7 @@ export default function AiTestCreatorModal({ initialGrade, blueprint, onClose, t
                               }}
                               className="w-14 text-center border-b border-black/30 bg-transparent py-1 text-xs font-mono font-bold text-black focus:outline-none focus:border-black"
                             />
-                            <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">ta</span>
+                            <span className="text-[10px] text-gray-500 font-bold uppercase tracking-wider">ta</span>
                           </div>
                         )}
                       </div>
@@ -512,7 +512,7 @@ export default function AiTestCreatorModal({ initialGrade, blueprint, onClose, t
                 {/* Fine-grained Difficulty Distribution */}
                 <div className="space-y-4">
                   <div className="flex items-center justify-between border-b border-black/10 pb-3">
-                    <label className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.3em]">
+                    <label className="text-[10px] font-bold text-gray-500 uppercase tracking-[0.3em]">
                       Qiyinchilik Darajalari Taqsimoti
                     </label>
                     <button
@@ -537,7 +537,7 @@ export default function AiTestCreatorModal({ initialGrade, blueprint, onClose, t
                           onChange={e => setDifficultyBreakdown(prev => ({ ...prev, oson: Math.max(0, parseInt(e.target.value) || 0) }))}
                           className="w-16 text-center border-b border-black/30 bg-transparent py-1 text-xl font-mono font-bold text-black focus:outline-none focus:border-black"
                         />
-                        <span className="text-[10px] font-bold text-gray-400 uppercase">ta</span>
+                        <span className="text-[10px] font-bold text-gray-500 uppercase">ta</span>
                       </div>
                     </div>
 
@@ -553,7 +553,7 @@ export default function AiTestCreatorModal({ initialGrade, blueprint, onClose, t
                           onChange={e => setDifficultyBreakdown(prev => ({ ...prev, orta: Math.max(0, parseInt(e.target.value) || 0) }))}
                           className="w-16 text-center border-b border-black/30 bg-transparent py-1 text-xl font-mono font-bold text-black focus:outline-none focus:border-black"
                         />
-                        <span className="text-[10px] font-bold text-gray-400 uppercase">ta</span>
+                        <span className="text-[10px] font-bold text-gray-500 uppercase">ta</span>
                       </div>
                     </div>
 
@@ -569,7 +569,7 @@ export default function AiTestCreatorModal({ initialGrade, blueprint, onClose, t
                           onChange={e => setDifficultyBreakdown(prev => ({ ...prev, qiyin: Math.max(0, parseInt(e.target.value) || 0) }))}
                           className="w-16 text-center border-b border-black/30 bg-transparent py-1 text-xl font-mono font-bold text-black focus:outline-none focus:border-black"
                         />
-                        <span className="text-[10px] font-bold text-gray-400 uppercase">ta</span>
+                        <span className="text-[10px] font-bold text-gray-500 uppercase">ta</span>
                       </div>
                     </div>
                   </div>
@@ -592,7 +592,7 @@ export default function AiTestCreatorModal({ initialGrade, blueprint, onClose, t
 
                 {/* Mavzu Yo'nalishi */}
                 <div>
-                  <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-[0.3em] mb-2">
+                  <label className="block text-[10px] font-bold text-gray-500 uppercase tracking-[0.3em] mb-2">
                     Maxsus Mavzu Yo'nalishi <span className="text-gray-300 font-normal lowercase">(ixtiyoriy)</span>
                   </label>
                   <input
@@ -609,8 +609,8 @@ export default function AiTestCreatorModal({ initialGrade, blueprint, onClose, t
               <div className="space-y-8">
                 {/* Fan / Subject */}
                 <div>
-                  <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-[0.3em] mb-2">Fan / Kategoriya</label>
-                  <select
+                  <label htmlFor="aitestcreatormodal-field-2" className="block text-[10px] font-bold text-gray-500 uppercase tracking-[0.3em] mb-2">Fan / Kategoriya</label>
+                  <select id="aitestcreatormodal-field-2"
                     value={simpleSubject}
                     onChange={e => setSimpleSubject(e.target.value)}
                     className="w-full bg-transparent border-b border-black/20 pb-3 text-base text-black focus:outline-none focus:border-black transition-colors"
@@ -625,8 +625,8 @@ export default function AiTestCreatorModal({ initialGrade, blueprint, onClose, t
                 {/* Sinf, Til & Savollar Soni Grid */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
                   <div>
-                    <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-[0.3em] mb-2">Sinf</label>
-                    <select
+                    <label htmlFor="aitestcreatormodal-field-3" className="block text-[10px] font-bold text-gray-500 uppercase tracking-[0.3em] mb-2">Sinf</label>
+                    <select id="aitestcreatormodal-field-3"
                       value={grade}
                       onChange={e => setGrade(e.target.value)}
                       className="w-full bg-transparent border-b border-black/20 pb-3 text-base text-black focus:outline-none focus:border-black transition-colors"
@@ -638,8 +638,8 @@ export default function AiTestCreatorModal({ initialGrade, blueprint, onClose, t
                   </div>
 
                   <div>
-                    <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-[0.3em] mb-2">Til</label>
-                    <select
+                    <label htmlFor="aitestcreatormodal-field-4" className="block text-[10px] font-bold text-gray-500 uppercase tracking-[0.3em] mb-2">Til</label>
+                    <select id="aitestcreatormodal-field-4"
                       value={language}
                       onChange={e => setLanguage(e.target.value)}
                       className="w-full bg-transparent border-b border-black/20 pb-3 text-base text-black focus:outline-none focus:border-black transition-colors"
@@ -653,8 +653,8 @@ export default function AiTestCreatorModal({ initialGrade, blueprint, onClose, t
                   </div>
 
                   <div>
-                    <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-[0.3em] mb-2">Savollar soni</label>
-                    <select
+                    <label htmlFor="aitestcreatormodal-field-5" className="block text-[10px] font-bold text-gray-500 uppercase tracking-[0.3em] mb-2">Savollar soni</label>
+                    <select id="aitestcreatormodal-field-5"
                       value={simpleQuestionCount}
                       onChange={e => setSimpleQuestionCount(Number(e.target.value))}
                       className="w-full bg-transparent border-b border-black/20 pb-3 text-base text-black focus:outline-none focus:border-black transition-colors"
@@ -670,7 +670,7 @@ export default function AiTestCreatorModal({ initialGrade, blueprint, onClose, t
 
                 {/* Qiyinlik darajasi */}
                 <div>
-                  <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-[0.3em] mb-4">Qiyinlik Darajasi</label>
+                  <label className="block text-[10px] font-bold text-gray-500 uppercase tracking-[0.3em] mb-4">Qiyinlik Darajasi</label>
                   <div className="grid grid-cols-4 gap-2">
                     {['Aralash', 'Oson', "O'rta", 'Qiyin'].map(d => (
                       <button
@@ -691,7 +691,7 @@ export default function AiTestCreatorModal({ initialGrade, blueprint, onClose, t
 
                 {/* Kontekst / Mavzu (Optional) */}
                 <div>
-                  <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-[0.3em] mb-2">
+                  <label className="block text-[10px] font-bold text-gray-500 uppercase tracking-[0.3em] mb-2">
                     Mavzu yoki Maxsus Yo'nalish <span className="text-gray-300 font-normal lowercase">(ixtiyoriy)</span>
                   </label>
                   <input
@@ -711,7 +711,7 @@ export default function AiTestCreatorModal({ initialGrade, blueprint, onClose, t
           {/* Footer */}
           {!createdTestId && (
             <div className="p-[15px] sm:p-6 border-t border-black/10 bg-white flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
-              <div className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] text-center sm:text-left">
+              <div className="text-[10px] font-bold text-gray-500 uppercase tracking-[0.2em] text-center sm:text-left">
                 {activeMode === 'matrix' ? (
                   <span>Jami: <strong className="text-black font-mono">{totalSubjectQuestions} ta</strong> savol</span>
                 ) : (

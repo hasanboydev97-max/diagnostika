@@ -90,14 +90,14 @@ export default function SubscriptionsTab({ teachers, filter, onFilterChange, onU
                   <tr key={t._id} className={`border-b border-black/10 hover:bg-black/[0.02] ${state === 'pending' ? 'bg-amber-500/[0.04]' : ''}`}>
                     <td className="py-4 pr-6">
                       <div className="font-medium text-base">{t.name}</div>
-                      <div className="text-xs font-mono text-gray-400">{t.email}</div>
+                      <div className="text-xs font-mono text-gray-500">{t.email}</div>
                     </td>
                     <td className="py-4 pr-6"><PlanBadge plan={t.plan} /></td>
                     <td className="py-4 pr-6 text-sm tabular-nums">
                       {t.plan === 'free' || !t.planExpiresAt ? <span className="text-gray-300">—</span> : (
                         <>
                           <div>{formatDate(t.planExpiresAt)}</div>
-                          <div className={`text-xs ${left !== null && left < 0 ? 'text-rose-600' : left !== null && left <= 7 ? 'text-orange-600' : 'text-gray-400'}`}>
+                          <div className={`text-xs ${left !== null && left < 0 ? 'text-rose-600' : left !== null && left <= 7 ? 'text-orange-600' : 'text-gray-500'}`}>
                             {left === null ? '' : left < 0 ? `${-left} kun oldin tugagan` : `${left} kun qoldi`}
                           </div>
                         </>
@@ -207,7 +207,7 @@ function PlanForm({ teacher, onClose, onSubmit }: { teacher: AdminTeacher; onClo
     >
       <div className="mb-6">
         <div className="font-medium">{teacher.name}</div>
-        <div className="text-xs font-mono text-gray-400">{teacher.email}</div>
+        <div className="text-xs font-mono text-gray-500">{teacher.email}</div>
         {teacher.paymentNote && (
           <div className="mt-3 text-xs bg-black/[0.03] border border-black/10 rounded-lg px-3 py-2">
             <span className="text-gray-400">Chek: </span><span className="font-mono">{teacher.paymentNote}</span>

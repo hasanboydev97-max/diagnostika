@@ -118,8 +118,9 @@ export default function PracticeMistakes() {
   if (!initial || round.length === 0) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-6 text-center">
-        <p className="text-zinc-500">Mashq qilish uchun savollar topilmadi.</p>
-        <button onClick={() => navigate('/')} className="text-sm font-semibold underline cursor-pointer">Bosh sahifaga</button>
+        <h1 className="text-lg font-semibold text-zinc-900">Hozircha mashq uchun savol yo'q</h1>
+        <p className="max-w-sm text-zinc-600">Test topshirgach, natija sahifasidagi «Xatolar ustida ishlash» bo'limida «Mashqni boshlash» tugmasini bosing. Xato qilgan savollaringiz shu yerda qayta beriladi.</p>
+        <button onClick={() => navigate('/')} className="rounded-xl bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-black cursor-pointer">Bosh sahifaga</button>
       </div>
     );
   }
@@ -131,7 +132,7 @@ export default function PracticeMistakes() {
           <ArrowLeft size={16} /> Natijaga qaytish
         </button>
         <div className="text-right">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Xatolar ustida ishlash</p>
+          <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">Xatolar ustida ishlash</p>
           <p className="text-xs font-semibold truncate max-w-[50vw]">{initial.title}</p>
         </div>
       </header>
@@ -161,7 +162,7 @@ export default function PracticeMistakes() {
           <div className="h-1 w-full bg-zinc-100 rounded mb-6">
             <div className="h-full bg-zinc-900 rounded transition-all" style={{ width: `${((index + (selected ? 1 : 0)) / round.length) * 100}%` }} />
           </div>
-          <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-2">{index + 1} / {round.length}</p>
+          <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-2">{index + 1} / {round.length}</p>
           <h2 className="text-lg font-medium leading-relaxed mb-6"><FormattedText content={q.questionText} /></h2>
 
           <div className="space-y-2">

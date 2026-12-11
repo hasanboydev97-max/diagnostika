@@ -76,7 +76,7 @@ export default function TeacherAuth() {
       >
         <button 
           onClick={() => navigate('/')} 
-          className="absolute top-0 -left-12 hidden md:flex items-center justify-center p-2 text-neutral-400 hover:text-black bg-transparent transition-all hover:-translate-x-1"
+          className="absolute top-0 -left-12 hidden md:flex items-center justify-center p-2 text-neutral-500 hover:text-black bg-transparent transition-all hover:-translate-x-1"
           title="Bosh sahifaga qaytish"
         >
           <ArrowLeft className="w-5 h-5" strokeWidth={1.5} />
@@ -117,7 +117,7 @@ export default function TeacherAuth() {
                   </label>
                   <div className="relative">
                     <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
-                      <User className="h-4 w-4 text-gray-400" strokeWidth={1.5} />
+                      <User className="h-4 w-4 text-gray-500" strokeWidth={1.5} />
                     </div>
                     <input
                       type="text"
@@ -138,7 +138,7 @@ export default function TeacherAuth() {
               </label>
               <div className="relative">
                 <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
-                  <Mail className="h-4 w-4 text-gray-400" strokeWidth={1.5} />
+                  <Mail className="h-4 w-4 text-gray-500" strokeWidth={1.5} />
                 </div>
                 <input
                   type="email"
@@ -165,7 +165,7 @@ export default function TeacherAuth() {
                   </label>
                   <div className="relative flex items-center">
                     <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 z-10">
-                      <BookOpen className="h-4 w-4 text-gray-400" strokeWidth={1.5} />
+                      <BookOpen className="h-4 w-4 text-gray-500" strokeWidth={1.5} />
                     </div>
                     <select
                       required
@@ -178,7 +178,7 @@ export default function TeacherAuth() {
                       ))}
                     </select>
                     <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5">
-                      <ChevronDown className="h-4 w-4 text-gray-400" strokeWidth={1.5} />
+                      <ChevronDown className="h-4 w-4 text-gray-500" strokeWidth={1.5} />
                     </div>
                   </div>
                 </motion.div>
@@ -191,7 +191,7 @@ export default function TeacherAuth() {
               </label>
               <div className="relative">
                 <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
-                  <Lock className="h-4 w-4 text-gray-400" strokeWidth={1.5} />
+                  <Lock className="h-4 w-4 text-gray-500" strokeWidth={1.5} />
                 </div>
                 <input
                   type={showPassword ? "text" : "password"}
@@ -204,7 +204,9 @@ export default function TeacherAuth() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-gray-400 hover:text-gray-600 transition-colors"
+                  aria-label={showPassword ? 'Parolni yashirish' : "Parolni ko'rsatish"}
+                  aria-pressed={showPassword}
+                  className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-gray-500 hover:text-gray-600 transition-colors"
                 >
                   {showPassword ? (
                     <EyeOff className="h-4 w-4" strokeWidth={1.5} />
@@ -234,7 +236,7 @@ export default function TeacherAuth() {
                 <div className="w-full border-t border-black/10" />
               </div>
               <div className="relative flex justify-center text-[10px] font-bold uppercase tracking-widest">
-                <span className="px-3 bg-white/80 backdrop-blur-md rounded-full border border-neutral-200/80 py-0.5 text-gray-400">
+                <span className="px-3 bg-white/80 backdrop-blur-md rounded-full border border-neutral-200/80 py-0.5 text-gray-500">
                   {isLogin ? "Akkauntingiz yo'qmi?" : "Akkauntingiz bormi?"}
                 </span>
               </div>
@@ -264,7 +266,7 @@ export default function TeacherAuth() {
       </motion.div>
       
       <div className="mt-auto pb-6 text-center z-10 pt-8">
-        <p className="text-[10px] font-semibold tracking-[0.2em] uppercase text-gray-400">&copy; {new Date().getFullYear()} HB Ta'lim Diagnostikasi. Barcha huquqlar himoyalangan.</p>
+        <p className="text-[10px] font-semibold tracking-[0.2em] uppercase text-gray-500">&copy; {new Date().getFullYear()} HB Ta'lim Diagnostikasi. Barcha huquqlar himoyalangan.</p>
       </div>
     </div>
   );

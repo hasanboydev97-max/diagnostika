@@ -113,7 +113,7 @@ export default function StudentDashboard() {
               <Award className="w-5 h-5" />
               <span className="text-[10px] font-bold uppercase tracking-widest">Eng Yuqori Ball</span>
             </div>
-            <div className="text-4xl font-bold">{bestScore} <span className="text-xl text-gray-400 font-medium">/100</span></div>
+            <div className="text-4xl font-bold">{bestScore} <span className="text-xl text-gray-500 font-medium">/100</span></div>
           </motion.div>
 
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.1 }} className="bg-white/80 backdrop-blur-xl border border-black/10 p-6 rounded-3xl shadow-sm">
@@ -121,7 +121,7 @@ export default function StudentDashboard() {
               <TrendingUp className="w-5 h-5" />
               <span className="text-[10px] font-bold uppercase tracking-widest">O'rtacha Ball</span>
             </div>
-            <div className="text-4xl font-bold">{avgScore} <span className="text-xl text-gray-400 font-medium">/100</span></div>
+            <div className="text-4xl font-bold">{avgScore} <span className="text-xl text-gray-500 font-medium">/100</span></div>
           </motion.div>
 
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.2 }} className="bg-white/80 backdrop-blur-xl border border-black/10 p-6 rounded-3xl shadow-sm">
@@ -129,7 +129,7 @@ export default function StudentDashboard() {
               <Calendar className="w-5 h-5" />
               <span className="text-[10px] font-bold uppercase tracking-widest">Jami Testlar</span>
             </div>
-            <div className="text-4xl font-bold">{results.length} <span className="text-xl text-gray-400 font-medium">ta</span></div>
+            <div className="text-4xl font-bold">{results.length} <span className="text-xl text-gray-500 font-medium">ta</span></div>
           </motion.div>
         </div>
 
@@ -172,7 +172,7 @@ export default function StudentDashboard() {
                   <div className="text-3xl mb-2" aria-hidden>{a.emoji}</div>
                   <p className="text-xs font-bold text-gray-900">{a.title}</p>
                   <p className="text-[10px] text-gray-500 mt-1 leading-snug">{a.description}</p>
-                  {!a.earned && a.progress && <p className="text-[10px] font-mono text-gray-400 mt-1">{a.progress}</p>}
+                  {!a.earned && a.progress && <p className="text-[10px] font-mono text-gray-500 mt-1">{a.progress}</p>}
                 </div>
               ))}
             </div>
@@ -238,7 +238,7 @@ export default function StudentDashboard() {
                           </div>
                         </td>
                         <td className="px-6 py-5 text-right">
-                          <button className="p-2 rounded-full hover:bg-black hover:text-white transition-colors border border-black/10">
+                          <button className="p-2 rounded-full hover:bg-black hover:text-white transition-colors border border-black/10" aria-label="Natijani ochish">
                             <ChevronRight className="w-4 h-4" />
                           </button>
                         </td>

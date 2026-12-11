@@ -148,14 +148,14 @@ export default function SuperAdmin() {
           {/* ─── Yon panel ─────────────────────────────────────────────── */}
           <aside className="lg:col-span-3 lg:sticky lg:top-12 h-fit flex flex-col gap-6">
             <div>
-              <button onClick={() => navigate('/online-tests')} className="text-[10px] font-semibold tracking-[0.2em] uppercase text-gray-400 hover:text-black flex items-center gap-1.5 mb-6">
+              <button onClick={() => navigate('/online-tests')} className="text-[10px] font-semibold tracking-[0.2em] uppercase text-gray-500 hover:text-black flex items-center gap-1.5 mb-6">
                 <ArrowLeft className="w-3.5 h-3.5" /> Panelga qaytish
               </button>
               <span className="text-[10px] font-semibold tracking-[0.3em] uppercase text-gray-500 flex items-center gap-2 mb-3">
                 <ShieldAlert className="w-3.5 h-3.5" /> Boshqaruv
               </span>
               <h1 className="text-3xl md:text-4xl font-medium tracking-tight">Super Admin</h1>
-              {currentUser.name && <p className="text-xs text-gray-400 mt-2">{currentUser.name} · {currentUser.email}</p>}
+              {currentUser.name && <p className="text-xs text-gray-500 mt-2">{currentUser.name} · {currentUser.email}</p>}
             </div>
 
             <nav aria-label="Bo'limlar" className="flex lg:flex-col gap-1 lg:gap-0 overflow-x-auto lg:overflow-visible -mx-4 px-4 lg:mx-0 lg:px-0 lg:border-t border-black/10">
@@ -185,7 +185,7 @@ export default function SuperAdmin() {
               })}
               <button
                 onClick={logout}
-                className="shrink-0 flex items-center gap-3 rounded-full lg:rounded-none border lg:border-0 lg:border-b border-black/10 px-4 lg:px-0 py-2.5 lg:py-5 text-xs lg:text-sm font-semibold tracking-[0.08em] uppercase text-gray-400 hover:text-rose-600 transition-colors whitespace-nowrap"
+                className="shrink-0 flex items-center gap-3 rounded-full lg:rounded-none border lg:border-0 lg:border-b border-black/10 px-4 lg:px-0 py-2.5 lg:py-5 text-xs lg:text-sm font-semibold tracking-[0.08em] uppercase text-gray-500 hover:text-rose-600 transition-colors whitespace-nowrap"
               >
                 <LogOut className="w-4 h-4" strokeWidth={1.5} /> Chiqish
               </button>
@@ -194,7 +194,7 @@ export default function SuperAdmin() {
 
           {/* ─── Kontent ───────────────────────────────────────────────── */}
           <main className="lg:col-span-9 min-w-0">
-            <div className="flex items-center justify-end gap-3 mb-6 text-xs text-gray-400">
+            <div className="flex items-center justify-end gap-3 mb-6 text-xs text-gray-500">
               {updatedAt && <span className="tabular-nums">Yangilandi: {updatedAt.toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' })}</span>}
               <button
                 onClick={loadAll}

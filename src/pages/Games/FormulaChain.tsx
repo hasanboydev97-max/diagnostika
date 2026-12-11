@@ -354,7 +354,7 @@ const FormulaChain = () => {
               <div className={`w-full min-h-[110px] p-5 rounded-2xl border-2 transition-all flex flex-wrap items-center justify-center gap-2.5 relative shadow-xs
                 ${feedback === 'correct' ? 'bg-emerald-50 border-emerald-500' : feedback === 'wrong' ? 'bg-rose-50 border-rose-500' : 'bg-indigo-50/30 border-dashed border-indigo-200'}`}>
                 {selectedBlocks.length === 0 ? (
-                  <span className="text-zinc-400 text-xs font-medium uppercase tracking-wider">
+                  <span className="text-zinc-500 text-xs font-medium uppercase tracking-wider">
                     Pastdagi bloklarni bosib zanjirni shakllantiring...
                   </span>
                 ) : (
@@ -376,7 +376,7 @@ const FormulaChain = () => {
 
               {/* Available Blocks Pool */}
               <div className="w-full bg-white rounded-2xl border border-zinc-200/80 p-5 md:p-6 shadow-xs">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-4 text-center">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 mb-4 text-center">
                   Mavjud Bloklar
                 </div>
                 <div className="flex flex-wrap items-center justify-center gap-2.5 md:gap-3 min-h-[70px]">

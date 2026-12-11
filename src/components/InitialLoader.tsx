@@ -70,7 +70,7 @@ export default function InitialLoader({ onComplete }: { onComplete: () => void }
               HB
             </motion.h1>
             
-            <p className="text-[11px] font-semibold tracking-[0.25em] text-neutral-400 uppercase mb-6">
+            <p className="text-[11px] font-semibold tracking-[0.25em] text-neutral-500 uppercase mb-6">
               Loading...
             </p>
             
@@ -84,7 +84,7 @@ export default function InitialLoader({ onComplete }: { onComplete: () => void }
             </div>
             
             <div className="flex justify-center w-full">
-              <span className="text-[10px] font-bold tracking-[0.2em] text-neutral-400 font-mono">
+              <span className="text-[10px] font-bold tracking-[0.2em] text-neutral-500 font-mono">
                 {progress}%
               </span>
             </div>

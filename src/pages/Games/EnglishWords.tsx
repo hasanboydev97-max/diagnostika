@@ -384,7 +384,7 @@ const EnglishWords = () => {
                 
                 <div className="w-full bg-indigo-50/50 rounded-2xl py-6 mb-6 border border-indigo-100 flex flex-col items-center relative">
                   {score > highestRecord && score > 0 && (
-                    <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-amber-500 text-white px-3.5 py-0.5 rounded-full font-bold uppercase tracking-wider text-[10px] shadow-xs">
+                    <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-amber-700 text-white px-3.5 py-0.5 rounded-full font-bold uppercase tracking-wider text-[10px] shadow-xs">
                       Yangi Rekord 🏆
                     </div>
                   )}

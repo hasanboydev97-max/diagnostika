@@ -125,7 +125,7 @@ export default function TopicProgressList({ results = {}, blueprint }: Props) {
             {/* Right Content Panel */}
             <div className="p-5 flex-1 bg-white">
               {t.items.length === 0 ? (
-                <div className="h-full min-h-[60px] flex items-center justify-center md:justify-start text-sm text-slate-400/80 italic font-medium">
+                <div className="h-full min-h-[60px] flex items-center justify-center md:justify-start text-sm text-slate-500/80 italic font-medium">
                   Ushbu toifaga kiruvchi mavzular yo'q
                 </div>
               ) : (

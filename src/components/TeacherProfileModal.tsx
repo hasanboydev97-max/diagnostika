@@ -14,6 +14,7 @@ import { toast } from 'sonner';
 import { getAuthHeaders, setTeacher, logout } from '../lib/auth';
 import { useNavigate } from 'react-router-dom';
 import { SUBJECTS } from '../pages/OnlineTests/TeacherAuth';
+import { formatDate } from '../utils/formatDate';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
@@ -191,7 +192,7 @@ export default function TeacherProfileModal({
             <button
               onClick={onClose}
               className="w-9 h-9 rounded-full border border-black/10 flex items-center justify-center text-gray-500 hover:text-black hover:border-black transition-colors"
-            >
+             aria-label="Yopish">
               <X size={16} />
             </button>
           </div>
@@ -291,7 +292,7 @@ export default function TeacherProfileModal({
 
               {/* Status footer & Logout */}
               <div className="pt-4 border-t border-black/10 flex flex-col gap-3">
-                <div className="text-[10px] tracking-[0.2em] uppercase text-gray-400">
+                <div className="text-[10px] tracking-[0.2em] uppercase text-gray-500">
                   STATUS: <span className="text-black font-bold">FAOL SESSYA</span>
                 </div>
                 <button
@@ -317,7 +318,7 @@ export default function TeacherProfileModal({
               {activeTab === 'profile' && (
                 <form onSubmit={handleSaveProfile} className="space-y-6">
                   <div>
-                    <span className="text-[10px] font-bold tracking-[0.3em] uppercase text-gray-400 block mb-1">
+                    <span className="text-[10px] font-bold tracking-[0.3em] uppercase text-gray-500 block mb-1">
                       SECTION 01
                     </span>
                     <h3 className="text-lg font-medium tracking-tight text-[#111111] mb-6">
@@ -378,7 +379,7 @@ export default function TeacherProfileModal({
                         type="email"
                         value={teacher?.email || ''}
                         disabled
-                        className="w-full bg-transparent border-b border-black/10 py-2.5 text-sm text-gray-400 font-medium cursor-not-allowed"
+                        className="w-full bg-transparent border-b border-black/10 py-2.5 text-sm text-gray-500 font-medium cursor-not-allowed"
                       />
                     </div>
                   </div>
@@ -400,7 +401,7 @@ export default function TeacherProfileModal({
               {activeTab === 'subscription' && (
                 <div className="space-y-6">
                   <div>
-                    <span className="text-[10px] font-bold tracking-[0.3em] uppercase text-gray-400 block mb-1">
+                    <span className="text-[10px] font-bold tracking-[0.3em] uppercase text-gray-500 block mb-1">
                       SECTION 02
                     </span>
                     <h3 className="text-lg font-medium tracking-tight text-[#111111] mb-6">
@@ -444,7 +445,7 @@ export default function TeacherProfileModal({
 
                     {teacher?.planExpiresAt && (
                       <div className="mt-4 pt-4 border-t border-white/10 text-[10px] tracking-[0.2em] uppercase text-gray-400">
-                        MUDDATI: {new Date(teacher.planExpiresAt).toLocaleDateString()} GACHA
+                        MUDDATI: {formatDate(teacher.planExpiresAt)} GACHA
                       </div>
                     )}
                   </div>
@@ -461,7 +462,7 @@ export default function TeacherProfileModal({
                         style={{ width: `${aiProgressPercent}%` }}
                       ></div>
                     </div>
-                    <p className="text-[10px] text-gray-400 tracking-wider uppercase mt-2">
+                    <p className="text-[10px] text-gray-500 tracking-wider uppercase mt-2">
                       Limitlar har kuni 00:00 da yangilanadi.
                     </p>
                   </div>
@@ -472,7 +473,7 @@ export default function TeacherProfileModal({
               {activeTab === 'security' && (
                 <form onSubmit={handleChangePassword} className="space-y-6">
                   <div>
-                    <span className="text-[10px] font-bold tracking-[0.3em] uppercase text-gray-400 block mb-1">
+                    <span className="text-[10px] font-bold tracking-[0.3em] uppercase text-gray-500 block mb-1">
                       SECTION 03
                     </span>
                     <h3 className="text-lg font-medium tracking-tight text-[#111111] mb-6">
@@ -541,7 +542,7 @@ export default function TeacherProfileModal({
               {activeTab === 'branding' && (
                 <form onSubmit={handleSaveProfile} className="space-y-6">
                   <div>
-                    <span className="text-[10px] font-bold tracking-[0.3em] uppercase text-gray-400 block mb-1">
+                    <span className="text-[10px] font-bold tracking-[0.3em] uppercase text-gray-500 block mb-1">
                       SECTION 04
                     </span>
                     <h3 className="text-lg font-medium tracking-tight text-[#111111] mb-6">
@@ -572,7 +573,7 @@ export default function TeacherProfileModal({
                           {schoolLogo ? (
                             <img src={schoolLogo} alt="Logo" className="w-full h-full object-contain" />
                           ) : (
-                            <span className="text-[9px] text-gray-400 uppercase tracking-widest">Logo</span>
+                            <span className="text-[9px] text-gray-500 uppercase tracking-widest">Logo</span>
                           )}
                         </div>
                         <label className="cursor-pointer px-5 py-2.5 rounded-full border border-black/20 hover:border-black text-xs font-semibold uppercase tracking-[0.2em] text-[#111111] transition-colors flex items-center gap-2">

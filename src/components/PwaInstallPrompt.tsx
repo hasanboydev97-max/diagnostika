@@ -71,7 +71,7 @@ export default function PwaInstallPrompt() {
             </button>
             <button
               onClick={handleDismiss}
-              className="text-neutral-400 hover:text-neutral-900 p-1.5 rounded-lg hover:bg-black/5 transition-colors"
+              className="text-neutral-500 hover:text-neutral-900 p-1.5 rounded-lg hover:bg-black/5 transition-colors"
               title="Yopish"
             >
               <X className="w-4 h-4" />

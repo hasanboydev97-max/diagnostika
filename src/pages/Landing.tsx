@@ -27,6 +27,10 @@ const itemVariants: any = {
 
 export default function Landing() {
   const navigate = useNavigate();
+  /** Klaviaturadan ochish: Enter yoki Probel */
+  const onActivate = (path: string) => (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate(path); }
+  };
   const { t, i18n } = useTranslation();
   const [activeFaq, setActiveFaq] = useState<number | null>(null);
 
@@ -66,19 +70,51 @@ export default function Landing() {
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1 }} className="flex items-center gap-3 mb-8 md:mb-0">
               <img src="/logo.png" alt="HB Diagnostikasi" className="w-10 h-10 rounded-xl object-contain bg-white border border-black/10 p-1 shadow-sm" />
               <span className="font-display font-extrabold text-lg tracking-tight text-neutral-900">HB Diagnostikasi</span>
+              <div role="group" aria-label={t('landing.settings_language')} className="ml-auto md:ml-4 flex rounded-lg border border-black/10 bg-white/80 p-0.5 pointer-events-auto">
+                {(['uz', 'ru', 'en'] as const).map(lang => {
+                  const active = (i18n.resolvedLanguage || 'uz') === lang;
+                  return (
+                    <button
+                      key={lang}
+                      type="button"
+                      onClick={() => i18n.changeLanguage(lang)}
+                      aria-pressed={active}
+                      className={`rounded-md px-2 py-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-black ${active ? 'bg-neutral-900 text-white' : 'text-neutral-600 hover:text-black'}`}
+                    >
+                      {lang.toUpperCase()}
+                    </button>
+                  );
+                })}
+              </div>
             </motion.div>
           </div>
           <div className="md:col-span-8">
             <motion.div variants={containerVariants} initial="hidden" animate="show">
               <motion.h1 variants={itemVariants} className="text-3xl md:text-6xl font-medium tracking-tight mb-8 leading-[1.1] relative">
-                <span className="block mb-6 text-xs font-semibold tracking-[0.2em] uppercase text-gray-400 bg-white border border-gray-200 rounded-full px-4 py-1.5 w-fit shadow-sm">
+                <span className="block mb-6 text-xs font-semibold tracking-[0.2em] uppercase text-neutral-600 bg-white border border-gray-200 rounded-full px-4 py-1.5 w-fit shadow-sm">
                   {t('landing.badge')}
                 </span>
                 {t('landing.title_1')} <span className="italic text-black/70">{t('landing.title_2')}</span>
               </motion.h1>
-              <motion.p variants={itemVariants} className="text-lg md:text-xl text-gray-500 leading-relaxed max-w-2xl mb-12">
+              <motion.p variants={itemVariants} className="text-lg md:text-xl text-neutral-600 leading-relaxed max-w-2xl mb-10">
                 {t('landing.subtitle')}
               </motion.p>
+              <motion.div variants={itemVariants} className="flex flex-col sm:flex-row gap-3 pointer-events-auto mb-4">
+                <button
+                  type="button"
+                  onClick={() => navigate('/teacher/login')}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-neutral-900 px-6 py-3.5 text-base font-semibold text-white transition-colors hover:bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+                >
+                  {t('landing.cta_teacher')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate('/login')}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-black/15 bg-white px-6 py-3.5 text-base font-semibold text-neutral-900 transition-colors hover:border-black/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+                >
+                  {t('landing.cta_student')}
+                </button>
+              </motion.div>
             </motion.div>
           </div>
         </section>
@@ -98,7 +134,10 @@ export default function Landing() {
             <motion.div 
               initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.8 }}
               onClick={() => navigate('/login')}
-              className="relative group cursor-pointer border-b border-black/10 py-6 md:py-10 px-6 -mx-6 flex flex-col md:flex-row md:items-end justify-between gap-6 pointer-events-auto overflow-hidden"
+              role="link"
+              tabIndex={0}
+              onKeyDown={onActivate('/login')}
+              className="relative group cursor-pointer border-b border-black/10 py-6 md:py-10 px-6 -mx-6 outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 rounded-xl flex flex-col md:flex-row md:items-end justify-between gap-6 pointer-events-auto overflow-hidden"
             >
               <div className="absolute inset-0 bg-neutral-100 origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500 ease-[cubic-bezier(0.87,0,0.13,1)] z-0 rounded-xl" />
               
@@ -120,7 +159,10 @@ export default function Landing() {
             <motion.div 
               initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.8, delay: 0.1 }}
               onClick={() => navigate('/duel')}
-              className="relative group cursor-pointer border-b border-black/10 py-6 md:py-10 px-6 -mx-6 flex flex-col md:flex-row md:items-end justify-between gap-6 pointer-events-auto overflow-hidden"
+              role="link"
+              tabIndex={0}
+              onKeyDown={onActivate('/duel')}
+              className="relative group cursor-pointer border-b border-black/10 py-6 md:py-10 px-6 -mx-6 outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 rounded-xl flex flex-col md:flex-row md:items-end justify-between gap-6 pointer-events-auto overflow-hidden"
             >
               <div className="absolute inset-0 bg-neutral-100 origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500 ease-[cubic-bezier(0.87,0,0.13,1)] z-0 rounded-xl" />
               
@@ -138,11 +180,14 @@ export default function Landing() {
               <ArrowRight className="relative z-10 w-6 h-6 transform -rotate-45 group-hover:rotate-0 group-hover:translate-x-2 group-hover:text-black transition-all duration-500" strokeWidth={1.5} />
             </motion.div>
 
-            {/* O'yinlar Portali — o'qituvchi o'yinlar ro'yxatiga, o'quvchi sinf kodi bilan kirish sahifasiga tushadi */}
+            {/* O'yinlar Portali — o'qituvchi o'yinlar ro'yxatiga, o'quvchi sinfini tanlab kirish sahifasiga tushadi */}
             <motion.div
               initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.8, delay: 0.1 }}
               onClick={() => navigate('/games')}
-              className="relative group cursor-pointer border-b border-black/10 py-6 md:py-10 px-6 -mx-6 flex flex-col md:flex-row md:items-end justify-between gap-6 pointer-events-auto overflow-hidden"
+              role="link"
+              tabIndex={0}
+              onKeyDown={onActivate('/games')}
+              className="relative group cursor-pointer border-b border-black/10 py-6 md:py-10 px-6 -mx-6 outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 rounded-xl flex flex-col md:flex-row md:items-end justify-between gap-6 pointer-events-auto overflow-hidden"
             >
               <div className="absolute inset-0 bg-emerald-50/70 origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500 ease-[cubic-bezier(0.87,0,0.13,1)] z-0 rounded-xl" />
 
@@ -158,7 +203,7 @@ export default function Landing() {
                     </span>
                   </div>
                   <p className="text-neutral-500 leading-relaxed max-w-md transition-all duration-300 delay-75 group-hover:translate-x-1">
-                    So'zlar, bayroqlar, shashka va boshqa ta'limiy o'yinlar. O'quvchilar o'qituvchi bergan sinf kodi bilan kiradi.
+                    So'zlar, bayroqlar, shashka va boshqa ta'limiy o'yinlar. O'quvchi sinfini tanlab, ismini yozib kiradi.
                   </p>
                 </div>
               </div>
@@ -169,7 +214,10 @@ export default function Landing() {
             <motion.div
               initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.8 }}
               onClick={() => navigate('/online-tests')}
-              className="relative group cursor-pointer border-b border-black/10 py-6 md:py-10 px-6 -mx-6 flex flex-col md:flex-row md:items-end justify-between gap-6 pointer-events-auto overflow-hidden"
+              role="link"
+              tabIndex={0}
+              onKeyDown={onActivate('/online-tests')}
+              className="relative group cursor-pointer border-b border-black/10 py-6 md:py-10 px-6 -mx-6 outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 rounded-xl flex flex-col md:flex-row md:items-end justify-between gap-6 pointer-events-auto overflow-hidden"
             >
               <div className="absolute inset-0 bg-neutral-100 origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500 ease-[cubic-bezier(0.87,0,0.13,1)] z-0 rounded-xl" />
 
@@ -191,7 +239,10 @@ export default function Landing() {
             <motion.div 
               initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.8, delay: 0.05 }}
               onClick={() => navigate('/admin/omr-scanner')}
-              className="relative group cursor-pointer border-b border-black/10 py-6 md:py-10 px-6 -mx-6 flex flex-col md:flex-row md:items-end justify-between gap-6 pointer-events-auto overflow-hidden"
+              role="link"
+              tabIndex={0}
+              onKeyDown={onActivate('/admin/omr-scanner')}
+              className="relative group cursor-pointer border-b border-black/10 py-6 md:py-10 px-6 -mx-6 outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 rounded-xl flex flex-col md:flex-row md:items-end justify-between gap-6 pointer-events-auto overflow-hidden"
             >
               <div className="absolute inset-0 bg-indigo-50/70 origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500 ease-[cubic-bezier(0.87,0,0.13,1)] z-0 rounded-xl" />
 
@@ -218,7 +269,10 @@ export default function Landing() {
             <motion.div 
               initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.8 }}
               onClick={() => navigate('/superadmin')}
-              className="relative group cursor-pointer border-b border-black/10 py-6 md:py-10 px-6 -mx-6 flex flex-col md:flex-row md:items-end justify-between gap-6 pointer-events-auto overflow-hidden"
+              role="link"
+              tabIndex={0}
+              onKeyDown={onActivate('/superadmin')}
+              className="relative group cursor-pointer border-b border-black/10 py-6 md:py-10 px-6 -mx-6 outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 rounded-xl flex flex-col md:flex-row md:items-end justify-between gap-6 pointer-events-auto overflow-hidden"
             >
               <div className="absolute inset-0 bg-neutral-100 origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500 ease-[cubic-bezier(0.87,0,0.13,1)] z-0 rounded-xl" />
 
@@ -273,7 +327,7 @@ export default function Landing() {
                   }`}
                 >
                   <span>Yillik</span>
-                  <span className="bg-emerald-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider">
+                  <span className="bg-emerald-700 text-white text-[9px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider">
                     -20%
                   </span>
                 </button>
@@ -299,7 +353,7 @@ export default function Landing() {
               <div className="relative z-10 flex flex-col md:flex-row md:items-start justify-between gap-6">
                 <div>
                   <div className="flex items-center gap-3 mb-2">
-                    <span className="text-[10px] font-semibold tracking-[0.3em] uppercase text-gray-400">BOSHLANG'ICH</span>
+                    <span className="text-[10px] font-semibold tracking-[0.3em] uppercase text-gray-500">BOSHLANG'ICH</span>
                   </div>
                   <h3 className="text-2xl md:text-3xl font-medium tracking-tight mb-2 group-hover:translate-x-1 transition-transform duration-300">
                     Free (Bepul)
@@ -326,7 +380,7 @@ export default function Landing() {
 
                 <div className="flex flex-col md:items-end justify-between shrink-0">
                   <div className="text-3xl md:text-4xl font-medium tracking-tight text-neutral-900 mb-6">
-                    0 <span className="text-xs text-gray-400 font-normal tracking-normal">so'm / abadiy</span>
+                    0 <span className="text-xs text-gray-500 font-normal tracking-normal">so'm / abadiy</span>
                   </div>
 
                   <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-black group-hover:translate-x-1 transition-transform">
@@ -392,7 +446,7 @@ export default function Landing() {
                 <div className="flex flex-col md:items-end justify-between shrink-0">
                   <div className="text-3xl md:text-4xl font-medium tracking-tight text-neutral-900 group-hover:text-white mb-6 transition-colors">
                     {billingCycle === 'monthly' ? '49,000' : '470,000'}
-                    <span className="text-xs text-gray-400 group-hover:text-neutral-400 font-normal tracking-normal ml-1">
+                    <span className="text-xs text-gray-500 group-hover:text-neutral-500 font-normal tracking-normal ml-1">
                       so'm / {billingCycle === 'monthly' ? 'oy' : 'yil'}
                     </span>
                   </div>
@@ -433,7 +487,7 @@ export default function Landing() {
                   <h3 className="text-2xl md:text-3xl font-medium tracking-tight mb-2 group-hover:translate-x-1 transition-transform duration-300">
                     Premium (Maktab)
                   </h3>
-                  <p className="text-sm text-neutral-400 leading-relaxed max-w-sm mb-6 group-hover:translate-x-1 transition-transform duration-300 delay-75">
+                  <p className="text-sm text-neutral-500 leading-relaxed max-w-sm mb-6 group-hover:translate-x-1 transition-transform duration-300 delay-75">
                     Maktablar, litseylar va o'quv markazlari uchun cheksiz imkoniyatlar.
                   </p>
 

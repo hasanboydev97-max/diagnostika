@@ -1,4 +1,5 @@
 import type { ClassAnalysisResult, StudentAnalysis, CurriculumTopicInsight } from './gemini';
+import { formatDate } from '../utils/formatDate';
 
 /**
  * ====================================================================
@@ -17,7 +18,7 @@ export function openClassReportPrintWindow(
 
   /* ─────────────── helpers ─────────────── */
   const todayFull  = new Date().toLocaleDateString('uz-UZ', { year:'numeric', month:'long', day:'numeric' });
-  const todayShort = new Date().toLocaleDateString('uz-UZ');
+  const todayShort = formatDate(new Date());
 
   const LEVELS: Record<string, { bg:string; border:string; text:string; badge:string; label:string }> = {
     yuqori:  { bg:'#f0fdf4', border:'#4ade80', text:'#166534', badge:'#dcfce7', label:"A'LO"   },

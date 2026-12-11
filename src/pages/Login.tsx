@@ -131,7 +131,7 @@ export default function Login() {
       >
         <button 
           onClick={() => navigate('/')} 
-          className="absolute top-0 -left-12 hidden md:flex items-center justify-center p-2 text-neutral-400 hover:text-black bg-transparent transition-all hover:-translate-x-1"
+          className="absolute top-0 -left-12 hidden md:flex items-center justify-center p-2 text-neutral-500 hover:text-black bg-transparent transition-all hover:-translate-x-1"
           title={t('login.back_home')}
         >
           <ArrowLeft className="w-5 h-5" strokeWidth={1.5} />
@@ -163,7 +163,7 @@ export default function Login() {
               </label>
               <div className="mt-2 relative">
                 <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
-                  <Search className="h-4 w-4 text-gray-400" strokeWidth={1.5} aria-hidden="true" />
+                  <Search className="h-4 w-4 text-gray-500" strokeWidth={1.5} aria-hidden="true" />
                 </div>
                 <input
                   id="id"
@@ -183,7 +183,7 @@ export default function Login() {
               </label>
               <div className="mt-2 relative">
                 <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
-                  <Lock className="h-4 w-4 text-gray-400" strokeWidth={1.5} aria-hidden="true" />
+                  <Lock className="h-4 w-4 text-gray-500" strokeWidth={1.5} aria-hidden="true" />
                 </div>
                 <input
                   id="pin"
@@ -197,7 +197,9 @@ export default function Login() {
                 <button
                   type="button"
                   onClick={() => setShowPin(!showPin)}
-                  className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-gray-400 hover:text-gray-600 transition-colors"
+                  aria-label={showPin ? 'PIN kodni yashirish' : "PIN kodni ko'rsatish"}
+                  aria-pressed={showPin}
+                  className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-gray-500 hover:text-gray-600 transition-colors"
                 >
                   {showPin ? (
                     <EyeOff className="h-4 w-4" strokeWidth={1.5} />
@@ -244,7 +246,7 @@ export default function Login() {
       </motion.div>
       
       <div className="mt-auto pb-6 text-center z-10 pt-8">
-        <p className="text-[10px] font-semibold tracking-[0.2em] uppercase text-gray-400">&copy; {new Date().getFullYear()} {t('login.footer')}</p>
+        <p className="text-[10px] font-semibold tracking-[0.2em] uppercase text-gray-500">&copy; {new Date().getFullYear()} {t('login.footer')}</p>
       </div>
     </div>
   );

@@ -245,8 +245,8 @@ export const GlobalTrivia = () => {
               </div>
 
               <div className="mb-8 max-w-md mx-auto">
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">O'quvchi Ismi:</label>
-                <input
+                <label htmlFor="globaltrivia-field-1" className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">O'quvchi Ismi:</label>
+                <input id="globaltrivia-field-1"
                   type="text"
                   value={playerName}
                   onChange={e => setPlayerName(e.target.value)}
@@ -288,7 +288,7 @@ export const GlobalTrivia = () => {
                         <button
                           disabled={!isUnlocked}
                           onClick={() => startStage(stage.level)}
-                          className={`px-3.5 sm:px-5 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all flex items-center gap-2 border-b-4 ${isUnlocked ? 'bg-emerald-500 hover:bg-emerald-600 text-white border-emerald-700 active:border-b-0 active:translate-y-1 cursor-pointer shadow-md shadow-emerald-500/20' : 'bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed'}`}
+                          className={`px-3.5 sm:px-5 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all flex items-center gap-2 border-b-4 ${isUnlocked ? 'bg-emerald-700 hover:bg-emerald-800 text-white border-emerald-900 active:border-b-0 active:translate-y-1 cursor-pointer shadow-md shadow-emerald-500/20' : 'bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed'}`}
                         >
                           <Play className="w-3.5 h-3.5 fill-white" /> O'ynash
                         </button>
@@ -368,7 +368,7 @@ export const GlobalTrivia = () => {
                       disabled={feedback !== null}
                       onClick={() => handleOptionClick(opt)}
                       className={`w-full py-5 px-6 rounded-2xl text-base font-extrabold font-sans transition-all duration-150 border-b-6 cursor-pointer text-left active:border-b-0 active:translate-y-2 shadow-lg ${
-                        isCorrectAnswer ? 'bg-emerald-500 text-white border-emerald-700 shadow-emerald-500/30' : isWrongAnswer ? 'bg-rose-500 text-white border-rose-700 shadow-rose-500/30' : `${colorScheme.bg} ${colorScheme.hover} ${colorScheme.text} ${colorScheme.border}`
+                        isCorrectAnswer ? 'bg-emerald-700 text-white border-emerald-900 shadow-emerald-500/30' : isWrongAnswer ? 'bg-rose-500 text-white border-rose-700 shadow-rose-500/30' : `${colorScheme.bg} ${colorScheme.hover} ${colorScheme.text} ${colorScheme.border}`
                       }`}
                     >
                       {opt}

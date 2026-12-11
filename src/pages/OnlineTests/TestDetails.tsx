@@ -22,6 +22,7 @@ import { generateClassAnalysis, type StudentAnalysis, type CurriculumTopicInsigh
 import { openClassReportPrintWindow } from '../../lib/classReportPdfGenerator';
 import { sendTelegramMessage, getSavedChatId, escapeTelegramHtml, splitTelegramMessage } from '../../lib/telegram';
 import ClassResultsTelegramModal from '../../components/ClassResultsTelegramModal';
+import { formatDate } from '../../utils/formatDate';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
@@ -660,9 +661,9 @@ export default function TestDetails() {
                   <span className="text-[10px] font-bold uppercase tracking-[0.2em] px-3 py-1 rounded-full bg-white border border-black/10 text-neutral-800 shadow-xs">
                     {test.subject || 'FAN'}
                   </span>
-                  <span className="text-xs text-neutral-400 font-medium flex items-center gap-1.5">
+                  <span className="text-xs text-neutral-500 font-medium flex items-center gap-1.5">
                     <Calendar size={13} /> 
-                    {new Date(test.createdAt).toLocaleDateString('uz-UZ')}
+                    {formatDate(test.createdAt)}
                   </span>
                 </div>
                 <h1 className="text-2xl md:text-3xl font-medium tracking-tight text-neutral-900 leading-tight">
@@ -788,13 +789,13 @@ export default function TestDetails() {
             {/* Quick Metrics */}
             <div className="bg-white/80 backdrop-blur-md p-4 md:p-6 rounded-3xl border border-black/10 shadow-[0_8px_30px_rgb(0,0,0,0.03)] grid grid-cols-2 gap-4 divide-x divide-black/10">
                <div className="pr-4">
-                 <p className="text-[10px] font-bold uppercase tracking-widest text-neutral-400 mb-1 flex items-center gap-1.5">
+                 <p className="text-[10px] font-bold uppercase tracking-widest text-neutral-500 mb-1 flex items-center gap-1.5">
                    <Users size={13} className="text-neutral-500"/> Qatnashuvchilar
                  </p>
                  <p className="text-3xl font-medium tracking-tight text-neutral-900">{results.length}</p>
                </div>
                <div className="pl-6">
-                 <p className="text-[10px] font-bold uppercase tracking-widest text-neutral-400 mb-1 flex items-center gap-1.5">
+                 <p className="text-[10px] font-bold uppercase tracking-widest text-neutral-500 mb-1 flex items-center gap-1.5">
                    <BrainCircuit size={13} className="text-neutral-500"/> O'rtacha foiz
                  </p>
                  <p className="text-3xl font-medium tracking-tight text-neutral-900">{averagePercentage}%</p>
@@ -815,7 +816,7 @@ export default function TestDetails() {
                 <button
                   onClick={() => setIsLive(v => !v)}
                   className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[10px] font-bold uppercase tracking-wider cursor-pointer transition-colors ${
-                    isLive ? 'border-emerald-300 bg-emerald-50 text-emerald-700' : 'border-black/10 bg-white text-neutral-400'
+                    isLive ? 'border-emerald-300 bg-emerald-50 text-emerald-700' : 'border-black/10 bg-white text-neutral-500'
                   }`}
                   title={isLive ? "Jonli yangilanish yoqilgan (har 10 soniyada)" : "Jonli yangilanishni yoqish"}
                 >
@@ -825,19 +826,19 @@ export default function TestDetails() {
               </div>
 
               {results.length === 0 ? (
-                <div className="p-20 text-center text-neutral-400 flex flex-col items-center justify-center">
+                <div className="p-20 text-center text-neutral-500 flex flex-col items-center justify-center">
                   <div className="w-14 h-14 rounded-full bg-neutral-100 flex items-center justify-center mb-4 border border-black/5">
-                    <Scan size={26} strokeWidth={1.5} className="text-neutral-400" />
+                    <Scan size={26} strokeWidth={1.5} className="text-neutral-500" />
                   </div>
                   <p className="text-sm font-semibold text-neutral-700">Hozircha natijalar mavjud emas</p>
-                  <p className="text-xs text-neutral-400 max-w-sm mt-1.5 leading-relaxed">
+                  <p className="text-xs text-neutral-500 max-w-sm mt-1.5 leading-relaxed">
                     O'quvchilar onlayn test yechishi yoki siz qog'ozdagi javoblarini kamera skanneri orqali kiritishingiz mumkin.
                   </p>
                 </div>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-sm whitespace-nowrap">
-                    <thead className="bg-neutral-50/70 border-b border-black/5 text-[10px] uppercase font-bold text-neutral-400 tracking-widest">
+                    <thead className="bg-neutral-50/70 border-b border-black/5 text-[10px] uppercase font-bold text-neutral-500 tracking-widest">
                       <tr>
                         <th className="px-8 py-4">O'quvchi</th>
                         <th className="px-6 py-4">Natija</th>
@@ -870,7 +871,7 @@ export default function TestDetails() {
                                 </span>
                               </div>
                             </td>
-                            <td className="px-6 py-4 text-xs text-neutral-400 font-medium">
+                            <td className="px-6 py-4 text-xs text-neutral-500 font-medium">
                               {new Date(r.createdAt).toLocaleString('uz-UZ', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                             </td>
                             <td className="px-8 py-4 text-right flex items-center justify-end gap-2">
@@ -882,7 +883,7 @@ export default function TestDetails() {
                               </button>
                               <button
                                 onClick={() => handleDeleteResult(r._id || r.id || '', r.studentName)}
-                                className="w-8 h-8 flex items-center justify-center rounded-xl bg-white hover:bg-rose-50 border border-black/10 text-neutral-400 hover:text-rose-500 hover:border-rose-200 transition-all shadow-xs cursor-pointer"
+                                className="w-8 h-8 flex items-center justify-center rounded-xl bg-white hover:bg-rose-50 border border-black/10 text-neutral-500 hover:text-rose-500 hover:border-rose-200 transition-all shadow-xs cursor-pointer"
                                 title="Natijani o'chirish"
                               >
                                 <Trash2 size={14} />
@@ -1085,14 +1086,14 @@ export default function TestDetails() {
                               </div>
                               <div>
                                 <h4 className="font-bold text-sm text-neutral-900 leading-tight">To'g'ri: {omrResult.correctCount} / {test.questions.length}</h4>
-                                <span className="text-[10px] text-neutral-400 uppercase font-semibold">Gemini Vision AI</span>
+                                <span className="text-[10px] text-neutral-500 uppercase font-semibold">Gemini Vision AI</span>
                               </div>
                             </div>
                           </div>
 
                           <div>
-                            <label className="text-[10px] font-bold uppercase tracking-widest text-neutral-500 mb-1 block">O'quvchi F.I.Sh</label>
-                            <input
+                            <label htmlFor="testdetails-field-1" className="text-[10px] font-bold uppercase tracking-widest text-neutral-500 mb-1 block">O'quvchi F.I.Sh</label>
+                            <input id="testdetails-field-1"
                               type="text"
                               value={omrStudentName}
                               onChange={e => setOmrStudentName(e.target.value)}
@@ -1109,7 +1110,7 @@ export default function TestDetails() {
 
                           {/* Question Pills */}
                           <div>
-                            <span className="text-[10px] font-bold uppercase tracking-widest text-neutral-400 mb-2 block">Savollar tahlili:</span>
+                            <span className="text-[10px] font-bold uppercase tracking-widest text-neutral-500 mb-2 block">Savollar tahlili:</span>
                             <div className="grid grid-cols-5 gap-1.5 max-h-36 overflow-y-auto pr-1">
                               {omrResult.answers.map(a => (
                                 <div key={a.q} className={`p-1.5 rounded-xl text-center text-[10px] font-bold border ${
@@ -1131,12 +1132,12 @@ export default function TestDetails() {
                           </button>
                         </div>
                       ) : (
-                        <div className="bg-neutral-50/70 rounded-3xl p-8 border-2 border-dashed border-black/10 flex flex-col items-center justify-center text-center text-neutral-400 h-[340px]">
+                        <div className="bg-neutral-50/70 rounded-3xl p-8 border-2 border-dashed border-black/10 flex flex-col items-center justify-center text-center text-neutral-500 h-[340px]">
                           <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center mb-3 border border-black/5">
-                            <Scan size={24} className="text-neutral-400" />
+                            <Scan size={24} className="text-neutral-500" />
                           </div>
                           <p className="text-xs font-bold text-neutral-700">Varaqani Skaner Qiling</p>
-                          <p className="text-[11px] text-neutral-400 max-w-xs mt-1.5 leading-relaxed">
+                          <p className="text-[11px] text-neutral-500 max-w-xs mt-1.5 leading-relaxed">
                             Kamerani to'g'rilab oq tugmani bosing. Natijalar avtomatik o'qilib, shu test jadvaliga qo'shiladi.
                           </p>
                         </div>
@@ -1389,7 +1390,7 @@ export default function TestDetails() {
                         className={`flex items-center gap-1.5 px-4 py-2.5 rounded-t-xl text-[10px] sm:text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap shrink-0 border-b-2 ${
                           activeAnalysisTab === tab.key
                             ? 'border-b-black text-neutral-900 bg-neutral-50 shadow-xs'
-                            : 'border-b-transparent text-neutral-400 hover:text-neutral-700 hover:bg-neutral-50/50'
+                            : 'border-b-transparent text-neutral-500 hover:text-neutral-700 hover:bg-neutral-50/50'
                         }`}
                       >
                         <span>{tab.icon}</span> {tab.label}
@@ -1437,7 +1438,7 @@ export default function TestDetails() {
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                           {analysisResult.classOverview.topPerformer && (
                             <div className="bg-gradient-to-br from-emerald-50 to-white border border-emerald-100 rounded-2xl p-4 flex items-center gap-3">
-                              <div className="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center text-lg font-black shadow-md shadow-emerald-500/20 shrink-0">🏆</div>
+                              <div className="w-10 h-10 rounded-xl bg-emerald-700 text-white flex items-center justify-center text-lg font-black shadow-md shadow-emerald-500/20 shrink-0">🏆</div>
                               <div>
                                 <div className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider mb-0.5">Eng yuqori natija</div>
                                 <div className="font-bold text-neutral-900 text-sm">{analysisResult.classOverview.topPerformer}</div>
@@ -1463,7 +1464,7 @@ export default function TestDetails() {
                             <ul className="space-y-2">
                               {(analysisResult.classOverview.classStrengths || []).map((s: string, i: number) => (
                                 <li key={i} className="flex items-start gap-2 text-xs text-emerald-800 font-medium leading-relaxed">
-                                  <span className="mt-0.5 w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[9px] font-black shrink-0">{i + 1}</span>
+                                  <span className="mt-0.5 w-4 h-4 rounded-full bg-emerald-700 text-white flex items-center justify-center text-[9px] font-black shrink-0">{i + 1}</span>
                                   {s}
                                 </li>
                               ))}
@@ -1612,7 +1613,7 @@ export default function TestDetails() {
                                     </div>
                                     <div>
                                       <div className="font-bold text-neutral-900 text-sm leading-tight">{st.name}</div>
-                                      <div className="text-[10px] text-neutral-400 font-medium">{st.scoreRaw}</div>
+                                      <div className="text-[10px] text-neutral-500 font-medium">{st.scoreRaw}</div>
                                     </div>
                                   </div>
                                   <div className={`px-2.5 py-1 rounded-full text-[10px] font-bold border ${lc.bg} ${lc.text} ${lc.border} whitespace-nowrap`}>
@@ -1626,7 +1627,7 @@ export default function TestDetails() {
                                 {st.weaknesses?.[0] && (
                                   <p className="text-[10px] text-neutral-500 mt-2 leading-relaxed line-clamp-2">⚡ {st.weaknesses[0]}</p>
                                 )}
-                                <div className="mt-3 text-[10px] font-bold text-neutral-400 group-hover:text-neutral-600 flex items-center gap-1 transition-colors">
+                                <div className="mt-3 text-[10px] font-bold text-neutral-500 group-hover:text-neutral-600 flex items-center gap-1 transition-colors">
                                   To'liq tahlilni ko'rish →
                                 </div>
                               </button>
@@ -1782,7 +1783,7 @@ export default function TestDetails() {
                             <div className="absolute top-0 left-0 bottom-0 w-1.5 bg-gradient-to-b from-neutral-800 to-neutral-600" />
                             <div className="pl-3">
                               <p className="text-sm font-semibold text-neutral-900 leading-relaxed mb-3">
-                                <span className="text-neutral-400 mr-2 text-xs">{idx + 1}.</span>{hb.question}
+                                <span className="text-neutral-500 mr-2 text-xs">{idx + 1}.</span>{hb.question}
                               </p>
                               <div className="flex flex-col sm:flex-row gap-2.5">
                                 <div className="flex-1 bg-emerald-50 text-emerald-800 border border-emerald-100 rounded-xl p-3 text-xs font-bold flex items-start gap-2">

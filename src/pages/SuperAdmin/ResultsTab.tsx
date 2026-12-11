@@ -62,7 +62,7 @@ export default function ResultsTab({ results }: { results: AdminResult[] | null 
                     </td>
                     <td className="py-4 pr-6">
                       <div className="text-sm font-medium max-w-[280px] truncate" title={r.test?.title}>{r.test?.title || 'Onlayn test'}</div>
-                      <div className="text-[11px] font-mono text-gray-400 uppercase">
+                      <div className="text-[11px] font-mono text-gray-500 uppercase">
                         {r.type === 'diagnostic' ? 'Diagnostika' : 'Onlayn'} · #{r.testId || r.id}
                       </div>
                     </td>
@@ -70,7 +70,7 @@ export default function ResultsTab({ results }: { results: AdminResult[] | null 
                     <td className="py-4 pr-6 text-sm text-gray-500 tabular-nums">{formatDate(r.createdAt)}</td>
                     <td className="py-4 pr-2 text-right">
                       <span className={`text-2xl font-medium tracking-tight tabular-nums ${r.percent >= 70 ? 'text-black' : r.percent >= 50 ? 'text-gray-500' : 'text-rose-500'}`}>
-                        {r.percent}<span className="text-sm font-normal text-gray-400 ml-0.5">%</span>
+                        {r.percent}<span className="text-sm font-normal text-gray-500 ml-0.5">%</span>
                       </span>
                     </td>
                   </tr>

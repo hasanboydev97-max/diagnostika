@@ -42,12 +42,15 @@ export default function MagicButton({
 
   return (
     <button
+      // Harflar animatsiya uchun bo'laklarga ajratilgan: ekran o'quvchisi butun so'zni o'qisin
+      aria-label={displayText}
+      aria-busy={loading || undefined}
       {...rest}
       disabled={disabled || loading}
       className={`magic-btn magic-btn--${variant}${fullWidth ? ' magic-btn--full' : ''} ${className}`}
     >
       {/* Left: label */}
-      <span className="magic-btn-label">
+      <span className="magic-btn-label" aria-hidden="true">
         <AnimatedLetters text={displayText} />
       </span>
 

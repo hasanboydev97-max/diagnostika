@@ -66,14 +66,14 @@ export default function TeachersTab({ teachers, currentUserId, onDelete }: Props
                       <div className="font-medium text-base flex items-center gap-2">
                         {t.name}
                         {t.role === 'admin' && <span className="text-[9px] uppercase tracking-widest font-bold bg-black text-white px-1.5 py-0.5 rounded">Admin</span>}
-                        {isSelf && <span className="text-[9px] uppercase tracking-widest text-gray-400">(siz)</span>}
+                        {isSelf && <span className="text-[9px] uppercase tracking-widest text-gray-500">(siz)</span>}
                       </div>
-                      <div className="text-xs font-mono text-gray-400">{t.email}</div>
-                      {t.phone && <div className="text-xs text-gray-400 tabular-nums">{t.phone}</div>}
+                      <div className="text-xs font-mono text-gray-500">{t.email}</div>
+                      {t.phone && <div className="text-xs text-gray-500 tabular-nums">{t.phone}</div>}
                     </td>
                     <td className="py-4 pr-6 text-sm">
                       <div className="text-gray-700">{t.subject || '—'}</div>
-                      {t.schoolName && <div className="text-xs text-gray-400 max-w-[200px] truncate">{t.schoolName}</div>}
+                      {t.schoolName && <div className="text-xs text-gray-500 max-w-[200px] truncate">{t.schoolName}</div>}
                     </td>
                     <td className="py-4 pr-6">
                       <div className="flex items-center gap-2">

@@ -63,7 +63,7 @@ export default function TelegramSendModal({ result, onClose }: Props) {
             <button
               onClick={onClose}
               className="p-1.5 text-gray-400 hover:text-black hover:bg-slate-100 rounded-lg transition-colors"
-            >
+             aria-label="Yopish">
               <X className="w-5 h-5" strokeWidth={1.5} />
             </button>
           </div>

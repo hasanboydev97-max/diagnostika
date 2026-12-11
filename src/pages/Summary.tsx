@@ -303,10 +303,10 @@ export default function Summary() {
           <div className="bg-white/70 backdrop-blur-md rounded-2xl shadow-sm border border-white/50 p-4 sm:p-6 md:p-10">
             {/* Mobile: big score top, then 2-col grid below */}
             <div className="md:hidden flex flex-col items-center text-center pb-4 mb-4 border-b border-slate-100">
-              <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-1">Umumiy natija</div>
+              <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 mb-1">Umumiy natija</div>
               <div className="flex items-baseline gap-1 mb-2">
                 <span className="text-5xl font-black text-primary">{totalScore}</span>
-                <span className="text-xl text-slate-400 font-medium">/100</span>
+                <span className="text-xl text-slate-500 font-medium">/100</span>
               </div>
               <div className={`text-white text-[10px] px-3.5 py-1 rounded-full font-black tracking-widest uppercase ${isPass ? 'bg-success' : 'bg-danger'}`}>
                 {isPass ? "O'TDI" : 'YIQILDI'}
@@ -314,11 +314,11 @@ export default function Summary() {
             </div>
             <div className="md:hidden grid grid-cols-2 gap-2.5 text-center">
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
-                <div className="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-1">Diapazon</div>
+                <div className="text-[9px] font-black uppercase tracking-widest text-slate-500 mb-1">Diapazon</div>
                 <div className="text-xl font-black text-neutral-main">{minRange}–{maxRange}</div>
               </div>
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
-                <div className="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-1">Sinf o'rtachasi</div>
+                <div className="text-[9px] font-black uppercase tracking-widest text-slate-500 mb-1">Sinf o'rtachasi</div>
                 <div className="text-xl font-black text-neutral-main">{cohortAverage !== null ? `${cohortAverage}` : 'N/A'}</div>
               </div>
             </div>

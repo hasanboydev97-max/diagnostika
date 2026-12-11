@@ -155,7 +155,7 @@ const GamesList = () => {
                 {classBoard.length === 0 && <li className="py-2 text-zinc-500">Hali natijalar yo'q — birinchi bo'ling!</li>}
                 {classBoard.slice(0, 10).map(r => (
                   <li key={`${r.rank}-${r.name}`} className={`py-1.5 flex items-center gap-3 ${r.me ? 'font-semibold text-indigo-700' : ''}`}>
-                    <span className="w-6 text-right font-mono text-zinc-400">{r.rank}</span>
+                    <span className="w-6 text-right font-mono text-zinc-500">{r.rank}</span>
                     <span className="flex-1 truncate">{r.name}</span>
                     <span>{r.correct} to'g'ri</span>
                     <span className="w-12 text-right text-zinc-500">{r.accuracy}%</span>
@@ -198,7 +198,7 @@ const GamesList = () => {
             </p>
             <button
               onClick={() => navigate('/')}
-              className="bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs uppercase tracking-wider px-8 py-3.5 rounded-xl transition-all shadow-sm shadow-amber-500/20 w-full"
+              className="bg-amber-700 hover:bg-amber-800 text-white font-bold text-xs uppercase tracking-wider px-8 py-3.5 rounded-xl transition-all shadow-sm shadow-amber-500/20 w-full"
             >
               Tarifni O'zgartirish
             </button>

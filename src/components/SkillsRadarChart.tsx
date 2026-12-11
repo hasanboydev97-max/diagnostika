@@ -77,7 +77,7 @@ export default function SkillsRadarChart({ results = {}, blueprint }: Props) {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Left: Score rows — same on all screens */}
         <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
-          <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-1">Fikrlash darajalari</div>
+          <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 mb-1">Fikrlash darajalari</div>
           <div className="divide-y divide-slate-100">
             {bars.map((bar) => (
               <div key={bar.name} className="py-3.5 flex items-center gap-4">
@@ -93,7 +93,7 @@ export default function SkillsRadarChart({ results = {}, blueprint }: Props) {
                 </div>
                 <div className="shrink-0 text-right">
                   <span className="text-3xl font-black leading-none" style={{ color: bar.color }}>{bar.value}</span>
-                  <span className="text-xs font-bold text-slate-400 ml-0.5">%</span>
+                  <span className="text-xs font-bold text-slate-500 ml-0.5">%</span>
                 </div>
               </div>
             ))}
@@ -102,7 +102,7 @@ export default function SkillsRadarChart({ results = {}, blueprint }: Props) {
 
         {/* Right: Radar chart — responsive visual bonus */}
         <div className="flex bg-white rounded-2xl border border-slate-100 shadow-sm p-4 md:p-5 flex-col">
-          <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-1">Fikrlash xaritasi</div>
+          <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 mb-1">Fikrlash xaritasi</div>
           <div className="w-full h-[220px] sm:h-[260px] md:h-full min-h-[220px]">
             <ResponsiveContainer width="100%" height="100%">
               <RadarChart cx="50%" cy="50%" outerRadius="65%" data={data}>

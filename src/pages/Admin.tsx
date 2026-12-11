@@ -10,6 +10,7 @@ import BlueprintEditorModal from '../components/BlueprintEditorModal';
 import MeshGradient from '../components/ui/MeshGradient';
 
 import { getToken } from '../lib/auth';
+import { formatDate } from '../utils/formatDate';
 
 export default function Admin() {
   const navigate = useNavigate();
@@ -237,7 +238,7 @@ export default function Admin() {
         {activeTab === 'dashboard' ? (
           <div className="space-y-4">
             {allResults.length === 0 ? (
-              <div className="text-center py-16 text-[10px] tracking-widest uppercase font-semibold text-gray-400 border-b border-black/10">Hozircha natijalar yo'q.</div>
+              <div className="text-center py-16 text-[10px] tracking-widest uppercase font-semibold text-gray-500 border-b border-black/10">Hozircha natijalar yo'q.</div>
             ) : (
               <>
                 {/* Mobile Cards View */}
@@ -247,19 +248,19 @@ export default function Admin() {
                       <div className="flex justify-between items-start">
                         <div>
                           <div className="text-lg font-medium">{r.studentName}</div>
-                          <div className="text-xs text-gray-500 tracking-wider uppercase mt-1">{new Date(r.createdAt).toLocaleDateString()} &bull; {r.grade}-sinf</div>
+                          <div className="text-xs text-gray-500 tracking-wider uppercase mt-1">{formatDate(r.createdAt)} &bull; {r.grade}-sinf</div>
                         </div>
-                        <span className={`text-xl font-medium ${r.totalScore >= 50 ? 'text-black' : 'text-gray-400'}`}>
+                        <span className={`text-xl font-medium ${r.totalScore >= 50 ? 'text-black' : 'text-gray-500'}`}>
                           {r.totalScore}%
                         </span>
                       </div>
                       <div className="flex justify-between items-center bg-white/50 backdrop-blur-sm p-4 rounded-xl border border-white/50">
                         <div>
-                          <div className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">ID / LOGIN</div>
+                          <div className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-1">ID / LOGIN</div>
                           <div className="font-mono text-sm tracking-wider text-black">{r.id}</div>
                         </div>
                         <div className="text-right">
-                          <div className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">PAROL (PIN)</div>
+                          <div className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-1">PAROL (PIN)</div>
                           <div className="font-mono text-sm tracking-wider text-black">{r.pin || '---'}</div>
                         </div>
                       </div>
@@ -275,12 +276,12 @@ export default function Admin() {
                   <table className="w-full text-left whitespace-nowrap border-collapse">
                     <thead>
                       <tr>
-                        <th className="py-4 border-b border-black/10 text-[10px] font-semibold text-gray-400 uppercase tracking-widest">O'quvchi</th>
-                        <th className="py-4 border-b border-black/10 text-[10px] font-semibold text-gray-400 uppercase tracking-widest pl-6">Sinf / Sana</th>
-                        <th className="py-4 border-b border-black/10 text-[10px] font-semibold text-gray-400 uppercase tracking-widest pl-6">Natija</th>
-                        <th className="py-4 border-b border-black/10 text-[10px] font-semibold text-gray-400 uppercase tracking-widest pl-6">Login (ID)</th>
-                        <th className="py-4 border-b border-black/10 text-[10px] font-semibold text-gray-400 uppercase tracking-widest pl-6">Parol (PIN)</th>
-                        <th className="py-4 border-b border-black/10 text-[10px] font-semibold text-gray-400 uppercase tracking-widest text-right">Amallar</th>
+                        <th className="py-4 border-b border-black/10 text-[10px] font-semibold text-gray-500 uppercase tracking-widest">O'quvchi</th>
+                        <th className="py-4 border-b border-black/10 text-[10px] font-semibold text-gray-500 uppercase tracking-widest pl-6">Sinf / Sana</th>
+                        <th className="py-4 border-b border-black/10 text-[10px] font-semibold text-gray-500 uppercase tracking-widest pl-6">Natija</th>
+                        <th className="py-4 border-b border-black/10 text-[10px] font-semibold text-gray-500 uppercase tracking-widest pl-6">Login (ID)</th>
+                        <th className="py-4 border-b border-black/10 text-[10px] font-semibold text-gray-500 uppercase tracking-widest pl-6">Parol (PIN)</th>
+                        <th className="py-4 border-b border-black/10 text-[10px] font-semibold text-gray-500 uppercase tracking-widest text-right">Amallar</th>
                       </tr>
                     </thead>
                     <motion.tbody
@@ -305,11 +306,11 @@ export default function Admin() {
                           </td>
                           <td className="py-6 pl-6">
                             <div className="text-base text-black">{r.grade}-sinf</div>
-                            <div className="text-xs text-gray-500 mt-1 tracking-wider uppercase">{new Date(r.createdAt).toLocaleDateString()}</div>
+                            <div className="text-xs text-gray-500 mt-1 tracking-wider uppercase">{formatDate(r.createdAt)}</div>
                           </td>
                           <td className="py-6 pl-6">
-                            <span className={`text-2xl font-medium tracking-tight ${r.totalScore >= 50 ? 'text-black' : 'text-gray-400'}`}>
-                              {r.totalScore}<span className="text-sm font-normal text-gray-400 ml-1">%</span>
+                            <span className={`text-2xl font-medium tracking-tight ${r.totalScore >= 50 ? 'text-black' : 'text-gray-500'}`}>
+                              {r.totalScore}<span className="text-sm font-normal text-gray-500 ml-1">%</span>
                             </span>
                           </td>
                           <td className="py-6 pl-6 font-mono text-sm tracking-widest text-black">{r.id}</td>
@@ -377,8 +378,8 @@ export default function Admin() {
                 </div>
                 <div className="md:col-span-8 flex flex-col md:flex-row gap-8 md:gap-12">
                   <div className="flex-1">
-                    <label className="block text-[10px] font-bold tracking-[0.2em] uppercase text-gray-400 mb-4">Ism-familiya</label>
-                    <input 
+                    <label htmlFor="admin-field-1" className="block text-[10px] font-bold tracking-[0.2em] uppercase text-gray-500 mb-4">Ism-familiya</label>
+                    <input id="admin-field-1" 
                       type="text" 
                       value={studentName}
                       onChange={e => setStudentName(e.target.value)}
@@ -388,7 +389,7 @@ export default function Admin() {
                     />
                   </div>
                   <div className="w-full md:w-48 relative">
-                    <label className="block text-[10px] font-bold tracking-[0.2em] uppercase text-gray-400 mb-4">Sinf</label>
+                    <label className="block text-[10px] font-bold tracking-[0.2em] uppercase text-gray-500 mb-4">Sinf</label>
                     <div 
                       onClick={() => setIsSelectOpen(!isSelectOpen)}
                       className="w-full border-b border-black/20 pb-3 bg-transparent text-lg md:text-xl cursor-pointer flex justify-between items-center transition-colors hover:border-black"
@@ -434,7 +435,7 @@ export default function Admin() {
                           currentBlueprint.forEach(q => all[q.id] = true);
                           setQuestionResults(all);
                         }}
-                        className="w-full text-left py-3 border-b border-black/10 text-xs font-bold uppercase tracking-[0.2em] hover:pl-2 hover:border-black transition-all text-gray-400 hover:text-black"
+                        className="w-full text-left py-3 border-b border-black/10 text-xs font-bold uppercase tracking-[0.2em] hover:pl-2 hover:border-black transition-all text-gray-500 hover:text-black"
                       >
                         Barchasini belgilash
                       </button>
@@ -445,21 +446,21 @@ export default function Admin() {
                           currentBlueprint.forEach(q => none[q.id] = false);
                           setQuestionResults(none);
                         }}
-                        className="w-full text-left py-3 border-b border-black/10 text-xs font-bold uppercase tracking-[0.2em] hover:pl-2 hover:border-black transition-all text-gray-400 hover:text-black"
+                        className="w-full text-left py-3 border-b border-black/10 text-xs font-bold uppercase tracking-[0.2em] hover:pl-2 hover:border-black transition-all text-gray-500 hover:text-black"
                       >
                         Barchasini tozalash
                       </button>
                       <button 
                         type="button"
                         onClick={() => setFastMode(!fastMode)}
-                        className={`w-full text-left py-3 border-b border-black/10 text-xs font-bold uppercase tracking-[0.2em] transition-all flex items-center justify-between mt-4 ${fastMode ? 'text-black border-black' : 'text-gray-400 hover:text-black hover:pl-2 hover:border-black'}`}
+                        className={`w-full text-left py-3 border-b border-black/10 text-xs font-bold uppercase tracking-[0.2em] transition-all flex items-center justify-between mt-4 ${fastMode ? 'text-black border-black' : 'text-gray-500 hover:text-black hover:pl-2 hover:border-black'}`}
                       >
                         <span>Tezkor kiritish {fastMode && '(ON)'}</span>
                       </button>
                       <button 
                         type="button"
                         onClick={() => setIsEditorOpen(true)}
-                        className="w-full text-left py-3 border-b border-black/10 text-xs font-bold uppercase tracking-[0.2em] hover:pl-2 hover:border-black transition-all text-gray-400 hover:text-black flex items-center justify-between mt-4"
+                        className="w-full text-left py-3 border-b border-black/10 text-xs font-bold uppercase tracking-[0.2em] hover:pl-2 hover:border-black transition-all text-gray-500 hover:text-black flex items-center justify-between mt-4"
                       >
                         <span>Shablonni o'zgartirish</span>
                         <Settings2 className="w-4 h-4" />
@@ -534,10 +535,10 @@ export default function Admin() {
                                   {q.topic}
                                 </div>
                                 <div className="flex items-center gap-3 mt-auto pt-4">
-                                  <span className={`text-[9px] uppercase tracking-[0.2em] font-bold ${isCorrect ? 'text-gray-400' : 'text-gray-500'}`}>
+                                  <span className={`text-[9px] uppercase tracking-[0.2em] font-bold ${isCorrect ? 'text-gray-500' : 'text-gray-500'}`}>
                                     {q.difficulty}
                                   </span>
-                                  <span className={`text-[9px] uppercase tracking-[0.2em] font-bold truncate max-w-[150px] ${isCorrect ? 'text-gray-400' : 'text-gray-500'}`}>
+                                  <span className={`text-[9px] uppercase tracking-[0.2em] font-bold truncate max-w-[150px] ${isCorrect ? 'text-gray-500' : 'text-gray-500'}`}>
                                     {q.skill}
                                   </span>
                                 </div>

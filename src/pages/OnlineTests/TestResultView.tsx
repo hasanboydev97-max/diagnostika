@@ -194,7 +194,7 @@ export default function TestResultView() {
   if (loading && !result) return (
     <div className="min-h-screen relative overflow-hidden bg-[#fdfdfd] flex items-center justify-center">
       <MeshGradient />
-      <Loader2 className="animate-spin text-gray-400 relative z-10" size={32} />
+      <Loader2 className="animate-spin text-gray-500 relative z-10" size={32} />
     </div>
   );
 
@@ -319,12 +319,12 @@ export default function TestResultView() {
                   >
                     {displayedScore}%
                   </motion.span>
-                  <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Foiz</span>
+                  <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Foiz</span>
                 </div>
                 <div className="w-px h-10 bg-gray-200 mx-2"></div>
                 <div className="text-center">
                   <span className="block text-xl font-bold text-gray-800">{result.score} / {result.totalScore}</span>
-                  <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">To'g'ri</span>
+                  <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">To'g'ri</span>
                 </div>
               </div>
             </div>
@@ -352,7 +352,7 @@ export default function TestResultView() {
             
             <div className="flex-1 w-full overflow-y-auto pr-2 space-y-6 custom-scrollbar">
               {chartData.length === 0 ? (
-                <p className="text-sm text-gray-400 italic">Ma'lumot yo'q</p>
+                <p className="text-sm text-gray-500 italic">Ma'lumot yo'q</p>
               ) : (
                 chartData.map((entry, index) => {
                   const color = entry.Olashtirish < 50 ? 'bg-red-500' : entry.Olashtirish < 80 ? 'bg-yellow-500' : 'bg-green-500';
@@ -501,7 +501,7 @@ export default function TestResultView() {
                         }
                       </motion.div>
                       <div>
-                        <span className="text-[10px] font-bold tracking-wider uppercase text-gray-400 mb-1 block">
+                        <span className="text-[10px] font-bold tracking-wider uppercase text-gray-500 mb-1 block">
                           {q.subtopic || 'Umumiy'}
                         </span>
                         <h4 className="text-base font-sans font-medium text-gray-900 leading-snug">

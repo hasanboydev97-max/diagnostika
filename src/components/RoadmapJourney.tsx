@@ -184,7 +184,7 @@ export default function RoadmapJourney({ data, score = 50 }: { data?: RoadmapSte
                     initial={{ opacity: 0, x: isLeft ? -20 : 20 }}
                     whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true }}
-                    className={`text-xs font-bold uppercase tracking-widest ${isActive ? 'text-black font-extrabold' : 'text-slate-400'}`}
+                    className={`text-xs font-bold uppercase tracking-widest ${isActive ? 'text-black font-extrabold' : 'text-slate-500'}`}
                   >
                     {step.time}
                   </motion.div>
@@ -245,7 +245,7 @@ export default function RoadmapJourney({ data, score = 50 }: { data?: RoadmapSte
                           >
                             <div className="pt-4 mt-4 border-t border-slate-100 space-y-4">
                               <div>
-                                <div className="text-[10px] font-bold uppercase tracking-widest text-slate-400 flex items-center gap-2 mb-3">
+                                <div className="text-[10px] font-bold uppercase tracking-widest text-slate-500 flex items-center gap-2 mb-3">
                                   <Target size={13} className="text-black" /> Rejadagi amaliyotlar
                                 </div>
                                 <ul className="space-y-2">
@@ -265,7 +265,7 @@ export default function RoadmapJourney({ data, score = 50 }: { data?: RoadmapSte
                               <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-100 flex items-center gap-3">
                                 <CheckCircle2 size={20} className="text-emerald-600 shrink-0" />
                                 <div>
-                                  <div className="text-[9px] font-bold uppercase tracking-widest text-slate-400 mb-0.5">Kutilayotgan natija</div>
+                                  <div className="text-[9px] font-bold uppercase tracking-widest text-slate-500 mb-0.5">Kutilayotgan natija</div>
                                   <div className="text-xs md:text-sm font-bold text-neutral-900">
                                     <FormattedText content={step.outcome} />
                                   </div>

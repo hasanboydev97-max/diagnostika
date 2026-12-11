@@ -24,7 +24,9 @@
     "settings_mesh": "Mesh Gradient",
     "settings_minimal": "Minimal (Pure)",
     "settings_colors": "Colors",
-    "settings_language": "Language"
+    "settings_language": "Language",
+    "cta_teacher": "Sign in as a teacher",
+    "cta_student": "See my results"
   },
   "login": {
     "load_step1": "Connecting personal data...",

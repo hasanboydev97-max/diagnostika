@@ -29,7 +29,7 @@ function Kpi({ label, value, sub, onClick, highlight }: {
         {onClick && <ArrowRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity" />}
       </span>
       <span className="text-3xl md:text-4xl font-medium tracking-tight tabular-nums">{value}</span>
-      {sub && <span className="text-xs text-gray-400">{sub}</span>}
+      {sub && <span className="text-xs text-gray-500">{sub}</span>}
     </Comp>
   );
 }
@@ -94,7 +94,7 @@ function ActivityChart({ data }: { data: AdminOverview['activity'] }) {
         )}
 
         {/* X o'qi: faqat har 2-kun yorlig'i */}
-        <div className="absolute inset-x-0 bottom-0 flex gap-[2px] text-[10px] text-gray-400 tabular-nums">
+        <div className="absolute inset-x-0 bottom-0 flex gap-[2px] text-[10px] text-gray-500 tabular-nums">
           {data.map((d, i) => (
             <span key={d.date} className="flex-1 text-center">{i % 2 === 1 || i === data.length - 1 ? label(d.date) : ''}</span>
           ))}
@@ -199,10 +199,10 @@ function RecentList({ title, items, empty, onMore }: {
     <div>
       <div className="flex items-center justify-between border-b border-black/10 pb-3">
         <h3 className="text-[10px] font-semibold tracking-[0.3em] uppercase text-gray-500">{title}</h3>
-        <button onClick={onMore} className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 hover:text-black">Barchasi →</button>
+        <button onClick={onMore} className="text-[10px] font-semibold uppercase tracking-wider text-gray-500 hover:text-black">Barchasi →</button>
       </div>
       {items.length === 0 ? (
-        <p className="text-gray-400 py-8 text-sm">{empty}</p>
+        <p className="text-gray-500 py-8 text-sm">{empty}</p>
       ) : (
         items.map(i => (
           <div key={i.key} className="border-b border-black/10 py-4 flex justify-between items-center gap-4">
@@ -210,7 +210,7 @@ function RecentList({ title, items, empty, onMore }: {
               <div className="font-medium truncate">{i.primary}</div>
               <div className="text-xs text-gray-500 truncate">{i.secondary}</div>
             </div>
-            <span className="text-xs text-gray-400 whitespace-nowrap tabular-nums">{i.meta}</span>
+            <span className="text-xs text-gray-500 whitespace-nowrap tabular-nums">{i.meta}</span>
           </div>
         ))
       )}

@@ -182,7 +182,7 @@ export const QuestLevelMap = () => {
                     ? 'bg-gradient-to-tr from-amber-400 via-yellow-400 to-amber-500 border-white text-slate-950 ring-6 ring-amber-400/40 shadow-amber-400/40'
                     : isUnlocked
                     ? 'bg-gradient-to-tr from-indigo-500 to-purple-600 border-white text-white hover:border-amber-300 shadow-indigo-400/25'
-                    : 'bg-slate-100 border-slate-300 text-slate-400 cursor-not-allowed shadow-xs'
+                    : 'bg-slate-100 border-slate-300 text-slate-500 cursor-not-allowed shadow-xs'
                 } ${isSelected ? 'ring-4 ring-indigo-500' : ''}`}
               >
                 {isUnlocked ? (
@@ -194,7 +194,7 @@ export const QuestLevelMap = () => {
                     })()}
                   </>
                 ) : (
-                  <Lock className="w-6 h-6 text-slate-400" />
+                  <Lock className="w-6 h-6 text-slate-500" />
                 )}
 
                 {/* Stars Display on Node */}
