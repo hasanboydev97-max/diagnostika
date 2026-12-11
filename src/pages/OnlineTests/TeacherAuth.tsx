@@ -83,7 +83,7 @@ export default function TeacherAuth() {
         </button>
 
         <div className="flex justify-center mb-6">
-          <img src="/logo.png" alt="HB Ta'lim Diagnostikasi" className="h-14 md:h-18 w-auto object-contain mx-auto mb-6 md:mb-8" />
+          <img src="/logo.png" alt="HB Diagnostikasi" className="h-14 md:h-18 w-auto object-contain mx-auto mb-6 md:mb-8" />
         </div>
 
         <h2 className="mt-2 text-center text-3xl font-medium tracking-tight text-black">
@@ -266,7 +266,7 @@ export default function TeacherAuth() {
       </motion.div>
       
       <div className="mt-auto pb-6 text-center z-10 pt-8">
-        <p className="text-xs font-semibold tracking-[0.2em] uppercase text-gray-500">&copy; {new Date().getFullYear()} HB Ta'lim Diagnostikasi. Barcha huquqlar himoyalangan.</p>
+        <p className="text-xs text-muted">&copy; {new Date().getFullYear()} HB Diagnostikasi. Barcha huquqlar himoyalangan.</p>
       </div>
     </div>
   );

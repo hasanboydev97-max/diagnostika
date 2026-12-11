@@ -47,12 +47,12 @@
     "err_system": "Tizimda xatolik yuz berdi. Iltimos qayta urinib ko'ring.",
     "analyzing": "Tahlil qilinmoqda",
     "back_home": "Bosh sahifaga qaytish",
-    "title": "Maktab Diagnostikasi",
+    "title": "HB Diagnostikasi",
     "subtitle": "O'quvchi natijalarini ko'rish uchun tizimga kiring",
     "label_id": "Login (ID)",
     "placeholder_id": "6 xonali raqam",
     "label_pin": "Parol (PIN)",
     "continue": "Davom etish",
-    "footer": "Maktab Diagnostikasi. Barcha huquqlar himoyalangan."
+    "footer": "HB Diagnostikasi. Barcha huquqlar himoyalangan."
   }
 }

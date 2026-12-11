@@ -143,7 +143,7 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 0.85em 1.4em;
-  border-radius: 0.625rem;    /* modern senior-level rounded corners */
+  border-radius: var(--radius-control);
   border: 1px solid rgba(255,255,255,0.12);
   cursor: pointer;
   user-select: none;
@@ -361,11 +361,12 @@
    ================================================================ */
 
 /* Primary — jet slate (default) */
+/* Primary — «siyoh»: har bir ekrandagi asosiy harakat */
 .magic-btn--primary {
-  --mbg: #0f172a;
+  --mbg: var(--color-ink);
 }
 .magic-btn--primary:hover {
-  background: #020617;
+  background: var(--color-ink-hover);
 }
 
 /* Indigo — vibrant primary brand color */
@@ -503,4 +504,14 @@
   border-bottom-width: 1px !important;
   border-bottom-style: solid !important;
   border-bottom-color: currentColor !important;
+}
+
+/* Katak daftar to'ri (5 mm ga yaqin katak), pastga qarab so'nadi */
+.notebook-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--color-line) 45%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--color-line) 45%, transparent) 1px, transparent 1px);
+  background-size: 24px 24px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
 }

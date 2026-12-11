@@ -8,6 +8,7 @@ import { isAnswerCorrect, computeScore } from '../utils/scoring.js';
 import { stripTestAnswers, gradeSubmission } from '../utils/answerKey.js';
 import { getOptionalUser } from '../middleware/auth.js';
 import { processQuestionBatch } from '../utils/mathSanitizer.js';
+import { summarizeResults } from '../utils/teacherSummary.js';
 import pLimit from 'p-limit';
 import xlsx from 'xlsx';
 import { executeResilientQuestionGen, executeResilientVisionOCR, executeResilientTextGen } from '../services/aiOrchestrator.js';
@@ -80,6 +81,28 @@ export const getTests = async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 };
+/**
+ * O'qituvchi paneli xulosasi: bugun va 7 kunda nechta o'quvchi ishladi, o'rtacha natija,
+ * har bir test bo'yicha ishtirokchilar soni. Faqat shu o'qituvchining testlari; oxirgi 90 kun.
+ */
+export const getTeacherSummary = async (req, res) => {
+  try {
+    const tests = await OnlineTest.find({ teacherId: req.teacherId }).select('id').lean();
+    const ids = tests.map(t => t.id).filter(Boolean);
+    if (!ids.length) return res.json(summarizeResults([]));
+    const since = new Date(Date.now() - 90 * 24 * 3600 * 1000);
+    const rows = await OnlineTestResult.find({ testId: { $in: ids }, createdAt: { $gte: since } })
+      .select('testId score totalScore createdAt')
+      .sort({ createdAt: -1 })
+      .limit(20000)
+      .lean();
+    res.json(summarizeResults(rows));
+  } catch (error) {
+    console.error('[summary]', error);
+    res.status(500).json({ error: "Xulosani hisoblab bo'lmadi" });
+  }
+};
+
 export const getTestById = async (req, res) => {
   try {
     const { id } = req.params;

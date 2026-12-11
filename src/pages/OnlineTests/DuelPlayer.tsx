@@ -6,6 +6,7 @@ import { Loader2, Copy, Play } from 'lucide-react';
 import FormattedText from '../../components/FormattedText';
 import { toast } from 'sonner';
 import { isAnswerCorrect } from '../../utils/scoring';
+import PinJoinForm from '../../components/ui/PinJoinForm';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 const SOCKET_URL = import.meta.env.VITE_API_URL ? import.meta.env.VITE_API_URL.replace('/api', '') : 'http://localhost:5000';
@@ -293,41 +294,17 @@ export default function DuelPlayer() {
             initial="initial" animate="animate" exit="exit" variants={fadeUp}
             className="flex-1 flex flex-col items-center justify-center p-6 w-full max-w-md mx-auto"
           >
-            <div className="text-center mb-12">
-              <p className="text-xs uppercase tracking-[0.3em] text-gray-500 mb-4">1v1 Duel</p>
-              <h1 className="text-3xl font-medium tracking-tight">Jangga qo'shilish</h1>
-            </div>
-            
-            <form onSubmit={handleJoin} className="w-full space-y-6">
-              <div>
-                <label htmlFor="duel-pin" className="block text-xs uppercase tracking-[0.3em] text-gray-500 mb-2 pl-2">PIN kod</label>
-                <input id="duel-pin" 
-                  type="text" 
-                  value={pin}
-                  onChange={e => setPin(e.target.value)}
-                  className="w-full bg-white border border-black/10 px-6 py-4 text-center text-2xl font-mono tracking-widest focus:outline-none focus:border-black transition-colors"
-                  maxLength={6}
-                />
-              </div>
-              
-              <div>
-                <label htmlFor="duel-name" className="block text-xs uppercase tracking-[0.3em] text-gray-500 mb-2 pl-2">Ismingiz</label>
-                <input id="duel-name" 
-                  type="text" 
-                  value={name}
-                  onChange={e => setName(e.target.value)}
-                  className="w-full bg-white border border-black/10 px-6 py-4 text-center text-lg focus:outline-none focus:border-black transition-colors"
-                  required
-                />
-              </div>
-              
-              <button 
-                type="submit"
-                className="w-full bg-[#111111] text-[#fdfdfd] py-5 mt-4 hover:bg-black transition-colors flex items-center justify-center gap-4"
-              >
-                <span className="text-xs uppercase tracking-[0.2em]">Kirish</span>
-              </button>
-            </form>
+            <PinJoinForm
+              idPrefix="duel"
+              eyebrow="Duel (1v1)"
+              title="Duelga qo'shilish"
+              pin={pin}
+              onPinChange={setPin}
+              name={name}
+              onNameChange={setName}
+              onSubmit={handleJoin}
+              submitLabel="Duelga kirish"
+            />
           </motion.div>
         )}
 

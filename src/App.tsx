@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { useState, Suspense, lazy } from 'react';
 import InitialLoader from './components/InitialLoader';
 import { Toaster } from 'sonner';
@@ -42,6 +42,7 @@ const TeacherGameClasses = lazy(() => import('./pages/Games/classes/TeacherGameC
 const OMRGenerator = lazy(() => import('./pages/Admin/OMRGenerator'));
 const OMRScanner = lazy(() => import('./pages/Admin/OMRScanner'));
 const PracticeMistakes = lazy(() => import('./pages/OnlineTests/PracticeMistakes'));
+const NotFound = lazy(() => import('./pages/NotFound'));
 
 import PwaInstallPrompt from './components/PwaInstallPrompt';
 
@@ -104,7 +105,7 @@ function App() {
             <Route path="/games/shashka" element={<Shashka />} />
             
             {/* Catch-all route to prevent blank screens */}
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
       </ErrorBoundary>

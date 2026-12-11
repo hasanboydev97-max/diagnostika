@@ -39,12 +39,12 @@
     "err_system": "A system error occurred. Please try again.",
     "analyzing": "Analyzing",
     "back_home": "Back to Home",
-    "title": "School Diagnostics",
+    "title": "HB Diagnostikasi",
     "subtitle": "Log in to the system to view student results",
     "label_id": "Login (ID)",
     "placeholder_id": "6-digit number",
     "label_pin": "Password (PIN)",
     "continue": "Continue",
-    "footer": "School Diagnostics. All rights reserved."
+    "footer": "HB Diagnostikasi. All rights reserved."
   }
 }

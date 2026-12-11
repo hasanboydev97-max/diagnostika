@@ -9,9 +9,17 @@ import TeacherProfileModal from '../../components/TeacherProfileModal';
 import AiTestCreatorModal from '../../components/AiTestCreatorModal';
 import MagicButton from '../../components/MagicButton';
 import { formatDate } from '../../utils/formatDate';
-import { Badge } from '../../components/ui';
+import { Badge, Card } from '../../components/ui';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+
+/** Panel xulosasi: GET /online-tests/summary */
+interface TeacherSummary {
+  today: number;
+  week: number;
+  weekAvgPercent: number | null;
+  tests: Record<string, { count: number; avgPercent: number | null; lastAt: string | null }>;
+}
 
 interface OnlineTest {
   id: string;
@@ -25,6 +33,7 @@ interface OnlineTest {
 export default function OnlineTestsDashboard() {
   const [tests, setTests] = useState<OnlineTest[]>([]);
   const [loading, setLoading] = useState(true);
+  const [summary, setSummary] = useState<TeacherSummary | null>(null);
   const [isAiModalOpen, setIsAiModalOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [isProfileOpen, setIsProfileOpen] = useState(false);
@@ -37,6 +46,7 @@ export default function OnlineTestsDashboard() {
       return;
     }
     fetchTests();
+    fetchSummary();
     fetchCurrentTeacher().then(fresh => {
       if (fresh) setTeacher(fresh);
     });
@@ -56,6 +66,15 @@ export default function OnlineTestsDashboard() {
       toast.error('Testlarni yuklashda xatolik yuz berdi');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchSummary = async () => {
+    try {
+      const res = await fetch(`${API_URL}/online-tests/summary`, { headers: getAuthHeaders() });
+      if (res.ok) setSummary(await res.json());
+    } catch {
+      // Xulosa ixtiyoriy: yuklanmasa panel odatdagidek ishlaydi
     }
   };
 
@@ -189,6 +208,22 @@ export default function OnlineTestsDashboard() {
               </div>
             </div>
           </div>
+        )}
+
+        {/* Bugungi xulosa — bir qarashda o'qiladigan bitta gap */}
+        {summary && tests.length > 0 && (
+          <Card className="mb-6 px-5 py-4" aria-live="polite">
+            {summary.week > 0 ? (
+              <p className="text-base text-graphite">
+                Bugun <b>{summary.today}</b> ta natija keldi, oxirgi 7 kunda <b>{summary.week}</b> ta
+                {summary.weekAvgPercent !== null && <>. O'rtacha natija <b>{summary.weekAvgPercent}%</b></>}.
+              </p>
+            ) : (
+              <p className="text-base text-muted">
+                Bu hafta hali hech kim test topshirmadi. Test havolasini o'quvchilaringizga yuboring.
+              </p>
+            )}
+          </Card>
         )}
 
         {/* Test Creation Hub */}
@@ -362,8 +397,15 @@ export default function OnlineTestsDashboard() {
                         <FileText size={14} strokeWidth={1.5} />
                         <span>{test?.questions?.length || 0} savol</span>
                       </div>
-                      <span className="w-1 h-1 rounded-full bg-zinc-300"></span>
-                      <span>{formatDate(test.createdAt)}</span>
+                      <span className="w-1 h-1 rounded-full bg-zinc-300" aria-hidden="true"></span>
+                      {summary?.tests[test.id]?.count ? (
+                        <span>
+                          {summary.tests[test.id].count} ishtirokchi
+                          {summary.tests[test.id].avgPercent !== null && <>, o'rtacha {summary.tests[test.id].avgPercent}%</>}
+                        </span>
+                      ) : (
+                        <span>{formatDate(test.createdAt)}</span>
+                      )}
                     </div>
                     <div className={`w-8 h-8 rounded-xl flex items-center justify-center transition-colors ${
                       test.isDiagnostic ? 'bg-zinc-100 group-hover:bg-black group-hover:text-white' : 'bg-zinc-50 group-hover:bg-zinc-900 group-hover:text-white'

@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Loader2, CheckCircle2, XCircle, Trophy, Wifi, WifiOff } from 'lucide-react';
 import FormattedText from '../../components/FormattedText';
 import { toast } from 'sonner';
+import PinJoinForm from '../../components/ui/PinJoinForm';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 const SOCKET_URL = import.meta.env.VITE_API_URL ? import.meta.env.VITE_API_URL.replace('/api', '') : 'http://localhost:5000';
@@ -129,10 +130,6 @@ export default function LivePlayer() {
     socket.emit('join_room', { pin: trimPin, name: trimName });
   }, [pin, name, isJoining]);
 
-  const handlePinChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setPin(e.target.value.replace(/\D/g, '').slice(0, 6));
-  };
-
   const handleAnswer = (optionIndex: number) => {
     if (hasAnswered || !test) return;
     setHasAnswered(true);
@@ -214,57 +211,18 @@ export default function LivePlayer() {
             initial="initial" animate="animate" exit="exit" variants={fadeUp}
             className="flex-1 flex flex-col items-center justify-center p-6 w-full max-w-md mx-auto"
           >
-            <div className="text-center mb-12">
-              <p className="text-xs uppercase tracking-[0.3em] text-gray-500 mb-4">Jonli Test</p>
-              <h1 className="text-3xl font-medium tracking-tight">O'yinga ulanish</h1>
-            </div>
-
-            <form onSubmit={handleJoin} className="w-full space-y-6">
-              <div>
-                <label htmlFor="live-pin" className="block text-xs uppercase tracking-[0.3em] text-gray-500 mb-2 pl-2">PIN kod</label>
-                <input id="live-pin"
-                  type="text"
-                  inputMode="numeric"
-                  value={pin}
-                  onChange={handlePinChange}
-                  disabled={isJoining}
-                  className="w-full bg-white border border-black/10 px-6 py-4 text-center text-2xl font-mono tracking-widest focus:outline-none focus:border-black transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                  maxLength={6}
-                  placeholder="000000"
-                  autoFocus
-                />
-              </div>
-
-              <div>
-                <label htmlFor="live-name" className="block text-xs uppercase tracking-[0.3em] text-gray-500 mb-2 pl-2">Ismingiz</label>
-                <input id="live-name"
-                  type="text"
-                  value={name}
-                  onChange={e => setName(e.target.value)}
-                  disabled={isJoining}
-                  className="w-full bg-white border border-black/10 px-6 py-4 text-center text-lg focus:outline-none focus:border-black transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                  placeholder="Ism Familiya"
-                  maxLength={40}
-                  onKeyDown={e => e.key === 'Enter' && handleJoin(e as any)}
-                />
-              </div>
-
-              {/* ✅ Tugma — isJoining paytida disabled + spinner ko'rsatiladi */}
-              <button
-                type="submit"
-                disabled={isJoining || !pin.trim() || !name.trim()}
-                className="w-full bg-[#111111] text-[#fdfdfd] py-5 mt-4 hover:bg-black transition-colors disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-3"
-              >
-                {isJoining ? (
-                  <>
-                    <Loader2 size={16} className="animate-spin" />
-                    <span className="text-xs uppercase tracking-[0.2em]">Ulanmoqda...</span>
-                  </>
-                ) : (
-                  <span className="text-xs uppercase tracking-[0.2em]">Ulanish</span>
-                )}
-              </button>
-            </form>
+            <PinJoinForm
+              idPrefix="live"
+              eyebrow="Jonli test"
+              title="Testga ulanish"
+              pin={pin}
+              onPinChange={setPin}
+              name={name}
+              onNameChange={setName}
+              onSubmit={handleJoin}
+              busy={isJoining}
+              submitLabel="Ulanish"
+            />
           </motion.div>
         )}
 

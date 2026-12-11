@@ -3,6 +3,7 @@ import { authMiddleware } from '../middleware/auth.js';
 import { validate, serverSchemas } from '../middleware/validate.js';
 import {
   getTests,
+  getTeacherSummary,
   getTestById,
   getTestResults,
   exportToPdf,
@@ -24,6 +25,7 @@ const resultsRouter = express.Router();
 
 // --- /api/online-tests ---
 router.get('/', authMiddleware, getTests);
+router.get('/summary', authMiddleware, getTeacherSummary); // '/:id' dan oldin turishi shart
 router.post('/', authMiddleware, validate(serverSchemas.createTest), createTest);
 router.post('/generate', authMiddleware, generateAITest);
 router.post('/generate-ocr', authMiddleware, generateOcrTest);

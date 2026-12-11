@@ -9,6 +9,7 @@ import MistakeExplainerModal from '../../components/MistakeExplainerModal';
 import { generateCertificatePrintWindow } from '../../lib/certificatePdfGenerator';
 // ✅ 11. DRY: isAnswerCorrect umumiy moduldan import qilinadi — takrorlanmaydi
 import { isAnswerCorrect, isEqual } from '../../utils/scoring';
+import PenMark from '../../components/ui/PenMark';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
@@ -109,11 +110,11 @@ export default function TestResultView() {
     confettiFired.current = true;
     const pct = Math.round((result.score / (result.totalScore || 1)) * 100);
     if (pct >= 90) {
-      confetti({ particleCount: 200, spread: 100, origin: { y: 0.5 }, colors: ['#000', '#333', '#666'] });
-      setTimeout(() => confetti({ particleCount: 80, spread: 120, origin: { y: 0.4, x: 0.15 }, colors: ['#000', '#555'] }), 500);
-      setTimeout(() => confetti({ particleCount: 80, spread: 120, origin: { y: 0.4, x: 0.85 }, colors: ['#000', '#555'] }), 900);
+      confetti({ particleCount: 200, spread: 100, origin: { y: 0.5 }, colors: ['#1F3A93', '#C8312B', '#1E7A46'], disableForReducedMotion: true });
+      setTimeout(() => confetti({ particleCount: 80, spread: 120, origin: { y: 0.4, x: 0.15 }, colors: ['#1F3A93', '#C8312B'], disableForReducedMotion: true }), 500);
+      setTimeout(() => confetti({ particleCount: 80, spread: 120, origin: { y: 0.4, x: 0.85 }, colors: ['#1F3A93', '#C8312B'], disableForReducedMotion: true }), 900);
     } else if (pct >= 70) {
-      confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 }, colors: ['#000', '#333', '#666'] });
+      confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 }, colors: ['#1F3A93', '#C8312B', '#1E7A46'], disableForReducedMotion: true });
     }
   }, [result]);
 
@@ -317,7 +318,7 @@ export default function TestResultView() {
                     animate={{ scale: 1, opacity: 1 }}
                     transition={{ type: "spring", stiffness: 200, damping: 15, delay: 0.2 }}
                   >
-                    {displayedScore}%
+                    <PenMark good={percentage >= 70}>{displayedScore}%</PenMark>
                   </motion.span>
                   <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Foiz</span>
                 </div>
