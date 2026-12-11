@@ -116,7 +116,7 @@ const GamesList = () => {
               }`}
             >
               <Map className="w-3.5 h-3.5" />
-              <span>Sarguzasht Xaritasi</span>
+              <span className="whitespace-nowrap"><span className="sm:hidden">Xarita</span><span className="hidden sm:inline">Sarguzasht Xaritasi</span></span>
             </button>
             <button
               onClick={() => setViewMode('grid')}
@@ -127,7 +127,7 @@ const GamesList = () => {
               }`}
             >
               <Grid className="w-3.5 h-3.5" />
-              <span>Barcha O'yinlar</span>
+              <span className="whitespace-nowrap">Barcha o'yinlar</span>
             </button>
           </div>
         </div>
@@ -137,7 +137,7 @@ const GamesList = () => {
       {student && (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
           <div className="bg-white border border-indigo-100 rounded-2xl p-3 sm:p-4 flex flex-wrap items-center gap-3">
-            <div className="flex-1 min-w-0">
+            <div className="min-w-0 basis-full sm:basis-0 sm:flex-1">
               <p className="text-sm font-semibold truncate">{student.name}</p>
               <p className="text-xs text-zinc-500">{student.className} sinfi · javoblaringiz o'qituvchingizga ko'rinadi</p>
             </div>
@@ -171,7 +171,7 @@ const GamesList = () => {
       {guest && !student && (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
           <div className="bg-white border border-indigo-100 rounded-2xl p-3 sm:p-4 flex flex-wrap items-center gap-3">
-            <div className="flex-1 min-w-0">
+            <div className="min-w-0 basis-full sm:basis-0 sm:flex-1">
               <p className="text-sm font-semibold truncate">{guest}</p>
               <p className="text-xs text-zinc-500">Sinfsiz o'yinchi · natijalaringiz faqat shu telefonda</p>
             </div>

@@ -9,6 +9,8 @@ const channel = process.env.PW_CHANNEL || undefined;
 
 export default defineConfig({
   testDir: 'e2e',
+  // Qo'lda ko'rib chiqish skriptlari CI da ishlamaydi
+  testIgnore: process.env.REVIEW ? [] : ['**/review/**'],
   timeout: 45_000,
   fullyParallel: true,
   forbidOnly: !!process.env.CI,

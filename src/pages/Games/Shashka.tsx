@@ -279,22 +279,22 @@ export default function Shashka() {
                   const open = st.level <= progress.unlocked;
                   const stars = progress.stars[st.level] || 0;
                   return (
-                    <li key={st.level} className={`flex items-center gap-4 rounded-2xl border p-3.5 transition ${open ? 'border-slate-200 bg-white hover:border-orange-200 hover:shadow-sm' : 'border-slate-100 bg-slate-50/70 opacity-60'}`}>
-                      <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-sm font-semibold ${open ? 'bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-sm' : 'bg-slate-200 text-slate-400'}`}>
+                    <li key={st.level} className={`flex items-center gap-3 sm:gap-4 rounded-2xl border p-3 sm:p-3.5 transition ${open ? 'border-slate-200 bg-white hover:border-orange-200 hover:shadow-sm' : 'border-slate-100 bg-slate-50/70 opacity-60'}`}>
+                      <div className={`flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl text-sm font-semibold ${open ? 'bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-sm' : 'bg-slate-200 text-slate-400'}`}>
                         {open ? st.level : <Lock className="h-4 w-4" />}
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="font-semibold text-slate-900">{st.name}</p>
-                        <p className="truncate text-xs text-slate-500">{st.description}</p>
+                        <p className="line-clamp-2 text-xs text-slate-500">{st.description}</p>
                       </div>
                       {open && (
                         <div className="hidden gap-0.5 sm:flex" aria-label={`${stars} yulduz`}>
                           {[1, 2, 3].map(i => <Star key={i} className={`h-4 w-4 ${i <= stars ? 'fill-amber-400 text-amber-400' : 'fill-slate-200 text-slate-200'}`} />)}
                         </div>
                       )}
-                      <button disabled={!open} onClick={() => startStage(st.level)}
-                        className="flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-black disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 cursor-pointer">
-                        <Play className="h-3.5 w-3.5 fill-current" /> O'ynash
+                      <button disabled={!open} onClick={() => startStage(st.level)} aria-label={`${st.name}: o'ynash`}
+                        className="flex h-11 w-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-slate-900 text-xs font-semibold text-white transition hover:bg-black disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 cursor-pointer sm:h-auto sm:w-auto sm:px-4 sm:py-2.5">
+                        <Play className="h-4 w-4 fill-current sm:h-3.5 sm:w-3.5" aria-hidden="true" /> <span className="hidden sm:inline">O'ynash</span>
                       </button>
                     </li>
                   );

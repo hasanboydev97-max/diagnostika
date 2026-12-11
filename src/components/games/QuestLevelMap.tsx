@@ -105,14 +105,14 @@ export const QuestLevelMap = () => {
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 mt-2 sm:mt-0">
-          <div className="bg-amber-50 border border-amber-200/90 px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 text-amber-900 font-bold text-xs shadow-xs">
+        <div className="flex flex-wrap items-center gap-2 mt-2 sm:mt-0">
+          <div className="bg-amber-50 border border-amber-200/90 px-3 py-1.5 rounded-xl flex items-center gap-1.5 whitespace-nowrap text-amber-900 font-bold text-xs shadow-xs">
             <Star className="w-4 h-4 text-amber-500 fill-amber-500" />
-            <span>{totalStars} / {STAGES.length * 3} YULDUZ</span>
+            <span>{totalStars}/{STAGES.length * 3} yulduz</span>
           </div>
-          <div className="bg-indigo-50 border border-indigo-200/90 px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 text-indigo-900 font-bold text-xs shadow-xs">
+          <div className="bg-indigo-50 border border-indigo-200/90 px-3 py-1.5 rounded-xl flex items-center gap-1.5 whitespace-nowrap text-indigo-900 font-bold text-xs shadow-xs">
             <Trophy className="w-4 h-4 text-indigo-600" />
-            <span>BOSQICH {unlockedLevel}/{STAGES.length}</span>
+            <span>Bosqich {unlockedLevel}/{STAGES.length}</span>
           </div>
         </div>
       </div>
@@ -159,7 +159,7 @@ export const QuestLevelMap = () => {
                   transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
                   className="absolute -top-14 z-20 flex flex-col items-center"
                 >
-                  <div className="bg-gradient-to-r from-amber-400 to-yellow-400 text-slate-950 px-3 py-1 rounded-full font-black text-xs uppercase tracking-wider shadow-md flex items-center gap-1 border-2 border-white">
+                  <div className="bg-gradient-to-r from-amber-400 to-yellow-400 text-slate-950 px-3 py-1 rounded-full font-bold text-xs whitespace-nowrap shadow-md flex items-center gap-1 border-2 border-white">
                     <span>Siz shu yerdasiz</span>
                     <MapPin className="w-3.5 h-3.5 fill-slate-950" />
                   </div>
@@ -236,14 +236,14 @@ export const QuestLevelMap = () => {
             exit={{ y: 100, opacity: 0 }}
             className="sticky bottom-4 z-30 max-w-xl mx-auto bg-white/95 backdrop-blur-2xl border-2 border-indigo-200 rounded-3xl p-5 shadow-2xl shadow-indigo-100/70 flex flex-col sm:flex-row items-center justify-between gap-4 mt-8"
           >
-            <div className="flex items-center gap-4">
+            <div className="flex w-full items-start gap-4 sm:w-auto">
               <GameIcon gameId={selectedStage.gameId} size="md" />
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="bg-amber-400 text-slate-950 text-xs font-black uppercase px-2 py-0.5 rounded-md">
-                    BOSQICH {selectedStage.id}
+              <div className="min-w-0">
+                <div className="flex flex-col items-start gap-1">
+                  <span className="whitespace-nowrap bg-amber-400 text-slate-950 text-xs font-bold px-2 py-0.5 rounded-md">
+                    {selectedStage.id}-bosqich
                   </span>
-                  <h3 className="font-extrabold text-sm text-slate-900">{selectedStage.title}</h3>
+                  <h3 className="font-sans font-bold tracking-normal text-base text-slate-900">{selectedStage.title}</h3>
                 </div>
                 <p className="text-xs text-slate-500 mt-0.5 font-medium">{selectedStage.description}</p>
                 <div className="text-xs font-bold text-amber-700 mt-1 flex items-center gap-1">
@@ -254,9 +254,9 @@ export const QuestLevelMap = () => {
 
             <button
               onClick={() => navigate(selectedStage.route)}
-              className="w-full sm:w-auto bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 text-slate-950 font-black text-xs uppercase tracking-wider px-6 py-3.5 rounded-2xl shadow-md shadow-amber-500/20 flex items-center justify-center gap-2 border-b-4 border-amber-700 active:border-b-0 active:translate-y-1 cursor-pointer transition-all hover:brightness-105"
+              className="w-full sm:w-auto bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 text-slate-950 font-bold text-sm px-6 py-3.5 rounded-2xl shadow-md shadow-amber-500/20 flex items-center justify-center gap-2 border-b-4 border-amber-700 active:border-b-0 active:translate-y-1 cursor-pointer transition-all hover:brightness-105"
             >
-              <span>BOSQICHNI BOSHLASH</span>
+              <span>Bosqichni boshlash</span>
               <Play className="w-3.5 h-3.5 fill-slate-950" />
             </button>
           </motion.div>

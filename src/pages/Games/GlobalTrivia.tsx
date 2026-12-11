@@ -288,9 +288,10 @@ export const GlobalTrivia = () => {
                         <button
                           disabled={!isUnlocked}
                           onClick={() => startStage(stage.level)}
-                          className={`px-3.5 sm:px-5 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all flex items-center gap-2 border-b-4 ${isUnlocked ? 'bg-emerald-700 hover:bg-emerald-800 text-white border-emerald-900 active:border-b-0 active:translate-y-1 cursor-pointer shadow-md shadow-emerald-500/20' : 'bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed'}`}
+                          aria-label={`${stage.level}-bosqichni o'ynash`}
+                          className={`h-11 w-11 shrink-0 justify-center sm:h-auto sm:w-auto sm:px-5 sm:py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all flex items-center gap-2 border-b-4 ${isUnlocked ? 'bg-emerald-700 hover:bg-emerald-800 text-white border-emerald-900 active:border-b-0 active:translate-y-1 cursor-pointer shadow-md shadow-emerald-500/20' : 'bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed'}`}
                         >
-                          <Play className="w-3.5 h-3.5 fill-white" /> O'ynash
+                          <Play className="w-4 h-4 sm:w-3.5 sm:h-3.5 fill-white" aria-hidden="true" /> <span className="hidden sm:inline">O'ynash</span>
                         </button>
                       </div>
                     </div>
