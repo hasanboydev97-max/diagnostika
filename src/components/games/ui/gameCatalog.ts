@@ -5,7 +5,7 @@
  */
 import {
   Flag, AudioLines, Earth, Grid3x3, Calculator, FlaskConical, SearchCheck, Layers, Zap, BookOpenText,
-  Languages, Puzzle, Goal, type LucideIcon,
+  Languages, Puzzle, Goal, MapPin, Cpu, type LucideIcon,
 } from 'lucide-react';
 
 export type GameCategory = 'math' | 'logic' | 'languages';
@@ -66,6 +66,10 @@ export const GAMES: GameMeta[] = [
     tagline: 'Kunlik masala va 35 ta mat masalasi' }),
   g({ id: 'penalty', route: '/games/penalty', title: 'Penalti', tag: '3D futbol', category: 'logic', icon: Goal,
     tagline: "To'g'ri javob turgan burchakka zarba bering" }),
+  g({ id: 'globe-pin', route: '/games/globe-pin', title: 'Globusda toping', tag: '3D geografiya', category: 'logic', icon: MapPin,
+    tagline: 'Shahar va tabiat obyektini globusda pin bilan belgilang' }),
+  g({ id: 'pc-build', route: '/games/pc-build', title: "Kompyuterni yig'ish", tag: '3D informatika', category: 'logic', icon: Cpu,
+    tagline: "Qismlarni taning va ona plataga o'rnating" }),
 ];
 
 export const GAME_BY_ID: Record<string, GameMeta> = Object.fromEntries(GAMES.map(x => [x.id, x]));

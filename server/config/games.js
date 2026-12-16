@@ -27,6 +27,10 @@ export const GAME_SCORE_RULES = {
   'word-blast': { base: 30, step: 10, seconds: 60 },
   // src/games/penalty/engine.ts — 10 zarba, gol = 100 + ketma-ket gollar×20
   penalty: { base: 100, step: 20, seconds: 10 },
+  // src/games/globe/engine.ts — 10 ta joy, har biri 1000 gacha (masofaga qarab)
+  'globe-pin': { base: 1000, step: 0, seconds: 10 },
+  // src/games/pc/engine.ts — 6 qism × 2 harakat (tanish, o'rnatish), har biri 100
+  'pc-build': { base: 100, step: 0, seconds: 12 },
 };
 
 export const GAME_MAX_SCORES = Object.fromEntries(

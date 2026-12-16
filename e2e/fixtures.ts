@@ -124,4 +124,6 @@ export const PAGES: [string, string, Role][] = [
   ['natija', '/online-tests/results/r1', 'guest'],
   ['oyinlar', '/games', 'player'],
   ['penalti', '/games/penalty', 'player'],
+  ['globus', '/games/globe-pin', 'player'],
+  ['kompyuter-yigish', '/games/pc-build', 'player'],
 ];
