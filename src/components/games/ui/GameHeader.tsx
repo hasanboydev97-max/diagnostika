@@ -29,7 +29,7 @@ export default function GameHeader({ gameId, muted, onToggleMute, children, back
         <button
           onClick={() => navigate(backTo)}
           className="group flex h-10 items-center gap-1 rounded-xl pl-1.5 pr-3 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 cursor-pointer"
-          aria-label="O'yinlarga qaytish"
+          aria-label="O'yinlar ro'yxatiga qaytish"
         >
           <ChevronLeft className="h-5 w-5 transition-transform group-hover:-translate-x-0.5" />
           <span className="hidden sm:inline">O'yinlar</span>

@@ -43,6 +43,7 @@ const OMRGenerator = lazy(() => import('./pages/Admin/OMRGenerator'));
 const OMRScanner = lazy(() => import('./pages/Admin/OMRScanner'));
 const PracticeMistakes = lazy(() => import('./pages/OnlineTests/PracticeMistakes'));
 const NotFound = lazy(() => import('./pages/NotFound'));
+const Penalty = lazy(() => import('./pages/Games/Penalty'));
 
 import PwaInstallPrompt from './components/PwaInstallPrompt';
 
@@ -103,6 +104,7 @@ function App() {
             <Route path="/games/flag-quiz" element={<FlagQuiz />} />
             <Route path="/games/spelling-bee" element={<SpellingBee />} />
             <Route path="/games/shashka" element={<Shashka />} />
+            <Route path="/games/penalty" element={<Penalty />} />
             
             {/* Catch-all route to prevent blank screens */}
             <Route path="*" element={<NotFound />} />

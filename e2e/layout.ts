@@ -73,6 +73,7 @@ export async function findLayoutIssues(page: Page): Promise<LayoutIssue[]> {
       // Ataylab tashqariga chiqadigan bezak (masalan, qizil qalam doirasi) — matn toshishi emas
       if ([...el.children].some(c => c.getAttribute('aria-hidden') === 'true' && getComputedStyle(c).position === 'absolute')) continue;
       const he = el as HTMLElement;
+      if (he.clientWidth <= 1 && (cs.position === 'absolute' || cs.clip !== 'auto')) continue; // sr-only
       if (he.scrollWidth > he.clientWidth + 2 && he.clientWidth > 0) {
         issues.push({ type: 'text-overflow', where: describe(el), detail: `matn ${he.scrollWidth}px, quti ${he.clientWidth}px` });
       }

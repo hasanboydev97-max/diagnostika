@@ -25,6 +25,8 @@ export const GAME_SCORE_RULES = {
   'mistake-inspector': { base: 60, step: 15, seconds: 80 },
   // src/pages/Games/WordBlast.tsx — 60 s, 30 + combo×10
   'word-blast': { base: 30, step: 10, seconds: 60 },
+  // src/games/penalty/engine.ts — 10 zarba, gol = 100 + ketma-ket gollar×20
+  penalty: { base: 100, step: 20, seconds: 10 },
 };
 
 export const GAME_MAX_SCORES = Object.fromEntries(

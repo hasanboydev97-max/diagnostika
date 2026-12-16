@@ -71,9 +71,9 @@ export async function seedStorage(page: Page, role: Role) {
 }
 
 /** Sahifani ochib, shriftlar va asosiy kontent tayyor bo'lishini kutadi */
-export async function open(page: Page, path: string, role: Role = 'guest') {
+export async function open(page: Page, path: string, role: Role = 'guest', opts: { freezeClock?: boolean } = {}) {
   await mockApi(page);
-  await stableClock(page);
+  if (opts.freezeClock !== false) await stableClock(page);
   await seedStorage(page, role);
   await page.goto(path);
   await page.waitForLoadState('networkidle');
@@ -123,4 +123,5 @@ export const PAGES: [string, string, Role][] = [
   ['test-oldi', `/online-tests/take/${takeTest.id}`, 'guest'],
   ['natija', '/online-tests/results/r1', 'guest'],
   ['oyinlar', '/games', 'player'],
+  ['penalti', '/games/penalty', 'player'],
 ];
