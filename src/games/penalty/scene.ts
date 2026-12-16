@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import gsap from 'gsap';
 import type { Corner } from './engine';
+import { Keeper } from './keeper';
 
 import { GOAL_W, GOAL_H, cornerPoint } from './geometry';
 export { GOAL_W, GOAL_H, cornerPoint };
@@ -32,28 +33,25 @@ export class PenaltyScene {
   private scene = new THREE.Scene();
   private camera = new THREE.PerspectiveCamera(50, 1, 0.1, 200);
   private ball = new THREE.Group();
-  private keeper = new THREE.Group();
-  private armL = new THREE.Group();
-  private armR = new THREE.Group();
+  private keeper!: Keeper;
+  private reduced: boolean;
   private net = new THREE.Group();
   private raf = 0;
   private disposed = false;
-  private idle?: gsap.core.Tween;
   private speed: number;
   private canvas: HTMLCanvasElement;
 
   constructor(canvas: HTMLCanvasElement, opts: { reducedMotion: boolean }) {
     this.canvas = canvas;
     this.speed = opts.reducedMotion ? 0.02 : 1;
+    this.reduced = opts.reducedMotion;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.build();
-    if (!opts.reducedMotion) {
-      this.idle = gsap.to(this.keeper.position, { x: 0.35, duration: 1.1, yoyo: true, repeat: -1, ease: 'sine.inOut' });
-    }
+    if (!opts.reducedMotion) this.keeper.startIdle();
     const loop = () => {
       if (this.disposed) return;
       this.renderer.render(this.scene, this.camera);
@@ -185,27 +183,11 @@ export class PenaltyScene {
     this.scene.add(this.net);
   }
 
-  /** Darvozabon: qizil qalam rangidagi forma, past poligonli figura */
+  /** Darvozabon: qizil qalam rangidagi forma, bo'g'imli figura (keeper.ts) */
   private buildKeeper() {
-    const kit = new THREE.MeshLambertMaterial({ color: COLORS.pen });
-    const dark = new THREE.MeshLambertMaterial({ color: COLORS.shorts });
-    const skin = new THREE.MeshLambertMaterial({ color: COLORS.skin });
-    const glove = new THREE.MeshLambertMaterial({ color: 0xf4f7f2 });
-    const add = (mesh: THREE.Mesh, parent: THREE.Object3D, x: number, y: number, z = 0) => { mesh.position.set(x, y, z); mesh.castShadow = true; parent.add(mesh); return mesh; };
-
-    add(new THREE.Mesh(new THREE.CapsuleGeometry(0.27, 0.55, 4, 10), kit), this.keeper, 0, 1.25);
-    add(new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.3, 0.3, 10), dark), this.keeper, 0, 0.82);
-    for (const sx of [-1, 1]) add(new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.55, 4, 8), dark), this.keeper, sx * 0.13, 0.4);
-    add(new THREE.Mesh(new THREE.SphereGeometry(0.17, 16, 12), skin), this.keeper, 0, 1.82);
-
-    for (const [arm, sx] of [[this.armL, -1], [this.armR, 1]] as const) {
-      arm.position.set(sx * 0.33, 1.5, 0);
-      add(new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.5, 4, 8), kit), arm, 0, -0.3);
-      add(new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 10), glove), arm, 0, -0.62);
-      arm.rotation.z = sx * 0.55;
-      this.keeper.add(arm);
-    }
-    this.scene.add(this.keeper);
+    this.keeper = new Keeper({ kit: COLORS.pen, shorts: COLORS.shorts, skin: COLORS.skin, hair: 0x2a1d14, glove: 0xd7f25a, boot: 0x111111, sock: COLORS.pen });
+    this.keeper.root.traverse(o => { o.castShadow = true; });
+    this.scene.add(this.keeper.root);
   }
 
   private buildBall() {
@@ -224,10 +206,7 @@ export class PenaltyScene {
   private resetPositions() {
     this.ball.position.set(0, 0.11, SPOT_Z);
     this.ball.rotation.set(0, 0, 0);
-    this.keeper.position.set(0, 0, 0.35);
-    this.keeper.rotation.set(0, 0, 0);
-    this.armL.rotation.z = -0.55;
-    this.armR.rotation.z = 0.55;
+    this.keeper.reset();
     this.net.scale.set(1, 1, 1);
     this.net.position.set(0, 0, 0);
   }
@@ -259,7 +238,7 @@ export class PenaltyScene {
 
   /** Zarba lahzasi: to'p yoyi, darvozabon sakrashi, gol bo'lsa to'r silkinishi */
   shoot(target: Corner | 'center', dive: Corner | 'center', goal: boolean): Promise<void> {
-    this.idle?.pause();
+    this.keeper.stopIdle();
     const t = cornerPoint(target);
     const k = cornerPoint(dive);
     const sp = this.speed;
@@ -279,16 +258,8 @@ export class PenaltyScene {
           this.ball.rotation.x -= 0.45; this.ball.rotation.y += 0.12;
         },
       }, 0);
-      // Darvozabon: tanlangan tomonga sakrash, qo'llar yuqoriga
-      if (dive !== 'center') {
-        const dir = k.x < 0 ? -1 : 1;
-        tl.to(this.keeper.position, { x: k.x * 0.78, y: k.y > 1.2 ? 0.55 : 0.05, duration: 0.42 * sp, ease: 'power2.out' }, 0.1 * sp)
-          .to(this.keeper.rotation, { z: -dir * (k.y > 1.2 ? 1.05 : 1.35), duration: 0.42 * sp, ease: 'power2.out' }, 0.1 * sp)
-          .to(this.armL.rotation, { z: dir > 0 ? -2.7 : -2.2, duration: 0.3 * sp }, 0.12 * sp)
-          .to(this.armR.rotation, { z: dir > 0 ? 2.2 : 2.7, duration: 0.3 * sp }, 0.12 * sp);
-      } else {
-        tl.to([this.armL.rotation, this.armR.rotation], { z: (i: number) => (i === 0 ? -2.4 : 2.4), duration: 0.3 * sp }, 0.15 * sp);
-      }
+      // Darvozabon: cho'kish → sakrash → qo'nish (keeper.ts)
+      this.keeper.dive(tl, dive === 'center' ? null : k, sp, 0.04 * sp);
       if (goal) {
         // To'r orqaga cho'ziladi, to'p yerga tushadi, kamera biroz silkinadi
         tl.to(this.net.scale, { z: 1.18, duration: 0.12 * sp, yoyo: true, repeat: 1, ease: 'power2.out' }, 0.62 * sp)
@@ -303,16 +274,16 @@ export class PenaltyScene {
   }
 
   reset() {
-    gsap.killTweensOf([this.ball.position, this.keeper.position, this.keeper.rotation, this.armL.rotation, this.armR.rotation, this.net.scale]);
+    gsap.killTweensOf([this.ball.position, this.net.scale]);
     this.resetPositions();
-    this.idle?.restart();
+    if (!this.reduced) this.keeper.startIdle();
   }
 
   dispose() {
     this.disposed = true;
     cancelAnimationFrame(this.raf);
-    this.idle?.kill();
-    gsap.killTweensOf([this.ball.position, this.keeper.position, this.keeper.rotation, this.armL.rotation, this.armR.rotation, this.net.scale, this.camera.position]);
+    this.keeper.dispose();
+    gsap.killTweensOf([this.ball.position, this.net.scale, this.camera.position]);
     this.scene.traverse(o => {
       const mesh = o as THREE.Mesh;
       mesh.geometry?.dispose?.();
