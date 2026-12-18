@@ -24,7 +24,7 @@ export default function GameHeader({ gameId, muted, onToggleMute, children, back
   const meta = gameMeta(gameId);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/80 backdrop-blur-xl supports-[backdrop-filter]:bg-white/70">
+    <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-3 sm:px-6">
         <button
           onClick={() => navigate(backTo)}
