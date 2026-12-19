@@ -8,6 +8,7 @@
  */
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
+import { withAdminPremium } from '../utils/planLimits';
 
 export interface Teacher {
   id: string;
@@ -48,7 +49,7 @@ export const useAuthStore = create<AuthState>()(
       },
 
       login: (teacher, token) => {
-        set({ teacher, token });
+        set({ teacher: withAdminPremium(teacher), token });
       },
 
       logout: () => {
@@ -59,7 +60,7 @@ export const useAuthStore = create<AuthState>()(
 
       updateTeacher: (updates) =>
         set(state => ({
-          teacher: state.teacher ? { ...state.teacher, ...updates } : null,
+          teacher: state.teacher ? withAdminPremium({ ...state.teacher, ...updates }) : null,
         })),
 
       setToken: (token) => set({ token }),
@@ -72,6 +73,11 @@ export const useAuthStore = create<AuthState>()(
         teacher: state.teacher,
         token: state.token,
       }),
+      // localStorage'dan tiklanganda ham admin premium bo'lib qoladi
+      merge: (persisted, current) => {
+        const saved = (persisted ?? {}) as Partial<AuthState>;
+        return { ...current, ...saved, teacher: withAdminPremium(saved.teacher ?? null) };
+      },
     },
   ),
 );

@@ -9,6 +9,7 @@ import { stripTestAnswers, gradeSubmission } from '../utils/answerKey.js';
 import { getOptionalUser } from '../middleware/auth.js';
 import { processQuestionBatch } from '../utils/mathSanitizer.js';
 import { summarizeResults } from '../utils/teacherSummary.js';
+import { effectivePlan } from '../utils/planAccess.js';
 import pLimit from 'p-limit';
 import xlsx from 'xlsx';
 import { executeResilientQuestionGen, executeResilientVisionOCR, executeResilientTextGen } from '../services/aiOrchestrator.js';
@@ -338,7 +339,7 @@ export const exportToPdf = async (req, res) => {
 export const createTest = async (req, res) => {
   try {
     const teacher = await Teacher.findById(req.teacherId);
-    if (teacher && teacher.plan === 'free') {
+    if (teacher && effectivePlan(teacher) === 'free') {
       const activeCount = await OnlineTest.countDocuments({ teacherId: req.teacherId });
       if (activeCount >= 2) {
         return res.status(403).json({
@@ -380,8 +381,8 @@ export const duplicateTest = async (req, res) => {
     const original = await OnlineTest.findOne(query).lean();
     if (!original) return res.status(404).json({ error: 'Test topilmadi' });
 
-    const teacher = await Teacher.findById(req.teacherId).select('plan');
-    if (teacher && teacher.plan === 'free') {
+    const teacher = await Teacher.findById(req.teacherId).select('plan role');
+    if (teacher && effectivePlan(teacher) === 'free') {
       const activeCount = await OnlineTest.countDocuments({ teacherId: req.teacherId });
       if (activeCount >= 2) {
         return res.status(403).json({
@@ -431,7 +432,8 @@ export const submitTestResult = async (req, res) => {
         if (creator) {
           const testIds = [test.id, test._id?.toString(), data.testId].filter(Boolean);
           const studentCount = await OnlineTestResult.countDocuments({ testId: { $in: testIds } });
-          const maxStudents = creator.plan === 'premium' ? Infinity : (creator.plan === 'standard' ? 50 : 15);
+          const creatorPlan = effectivePlan(creator);
+          const maxStudents = creatorPlan === 'premium' ? Infinity : (creatorPlan === 'standard' ? 50 : 15);
           if (studentCount >= maxStudents) {
             return res.status(403).json({
               error: `Ushbu test uchun o'quvchilar limiti (${maxStudents} ta) to'lgan. Ustozingiz tarifini oshirishi kerak.`
@@ -702,10 +704,11 @@ export const generateAITest = async (req, res) => {
 
     // --- Limit TEKSHIRUVI (o'qish, o'zgartirish emas) ---
     const todayStr = new Date().toISOString().split('T')[0];
-    const teacherCheck = await Teacher.findById(req.teacherId).select('plan dailyAiCount lastAiGenDate');
+    const teacherCheck = await Teacher.findById(req.teacherId).select('plan role dailyAiCount lastAiGenDate');
     if (!teacherCheck) return res.status(404).json({ error: 'O\'qituvchi topilmadi' });
 
-    const maxAllowed = teacherCheck.plan === 'premium' ? 999999 : (teacherCheck.plan === 'standard' ? 25 : 3);
+    const checkPlan = effectivePlan(teacherCheck);
+    const maxAllowed = checkPlan === 'premium' ? 999999 : (checkPlan === 'standard' ? 25 : 3);
     
     // Bugun uchun necha marta ishlatilgan?
     const todayCount = teacherCheck.lastAiGenDate === todayStr ? (teacherCheck.dailyAiCount || 0) : 0;
@@ -939,7 +942,7 @@ Begin generation now.`;
         topicsList
       });
 
-      const isPremium = teacher && teacher.plan === 'premium';
+      const isPremium = effectivePlan(teacher) === 'premium';
       const aiResult = await executeResilientQuestionGen({
         prompt,
         systemPrompt: "You are an elite educational assessment engineer. Generate multiple-choice questions with strict scientific and academic terminology (e.g. in Excel/spreadsheets, a cell is strictly called 'katak' or 'katakcha', NEVER 'hujayra'). Output valid JSON matching the schema.",
@@ -1175,8 +1178,8 @@ export const generateOcrTest = async (req, res) => {
       return res.status(400).json({ error: "Matn yoki rasm kiritilishi shart." });
     }
 
-    const teacher = await Teacher.findById(req.teacherId).select('plan');
-    if (!teacher || teacher.plan !== 'premium') {
+    const teacher = await Teacher.findById(req.teacherId).select('plan role');
+    if (effectivePlan(teacher) !== 'premium') {
       return res.status(403).json({ error: 'Hujjat va rasmdan test yaratish faqat Premium tarifda mavjud! Tarifni oshiring.' });
     }
 
@@ -1227,7 +1230,7 @@ export const classAnalysis = async (req, res) => {
     if (!test) return res.status(404).json({ error: 'Test topilmadi' });
     
     const teacher = await Teacher.findById(req.teacherId);
-    if (!teacher || teacher.plan === 'free') {
+    if (!teacher || effectivePlan(teacher) === 'free') {
       return res.status(403).json({ error: 'AI Sinf Tahlili faqat Standard yoki Premium tariflarda mavjud. Iltimos tarifni oshiring.' });
     }
 
@@ -1274,7 +1277,7 @@ Javobni FAQAT quyidagi JSON formatida qaytaring (boshqa hech qanday so'z yoki ma
   "recommendation": "Sinfning mukammal pedagogik tahlili va yuqori darajadagi metodik tavsiyalar matni (kamida 3-4 ta xat boshidan iborat bo'lsin)..."
 }`;
 
-    const isPremium = teacher && teacher.plan === 'premium';
+    const isPremium = effectivePlan(teacher) === 'premium';
     const analysisResult = await executeResilientTextGen({
       prompt,
       systemPrompt: "Siz ta'lim metodisti va pedagogik tahlil bo'yicha yuqori toifali mutaxassissiz.",

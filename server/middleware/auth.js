@@ -67,6 +67,8 @@ export const checkPlanExpiry = async (req, res, next) => {
     const { modifiedCount } = await Teacher.updateOne(
       {
         _id: req.teacherId,
+        // Admin hisobi doim premium — uning tarifi hech qachon tushirilmaydi
+        role: { $ne: 'admin' },
         planExpiresAt: { $lt: new Date() },
         $or: [{ plan: { $ne: 'free' } }, { planStatus: { $ne: 'expired' } }],
       },

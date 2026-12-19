@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { Teacher } from '../models/index.js';
 import { escapeRegex } from '../utils/regexUtils.js';
+import { withEffectivePlan } from '../utils/planAccess.js';
 // ✅ 14. dotenv.config() olib tashlandi — faqat server/index.js da bir marta chaqiriladi
 
 const getJwtSecret = () => {
@@ -62,7 +63,8 @@ export const login = async (req, res) => {
     if (!isMatch) return res.status(400).json({ error: 'Email yoki parol xato.' });
     
     const token = jwt.sign({ id: teacher._id, role: teacher.role || 'teacher' }, getJwtSecret(), { expiresIn: '7d' });
-    res.json({ token, teacher: { id: teacher._id, name: teacher.name, email: teacher.email, subject: teacher.subject, role: teacher.role || 'teacher', plan: teacher.plan || 'free', planStatus: teacher.planStatus || 'active', requestedPlan: teacher.requestedPlan, paymentNote: teacher.paymentNote, planExpiresAt: teacher.planExpiresAt, avatar: teacher.avatar } });
+    const view = withEffectivePlan(teacher);
+    res.json({ token, teacher: { id: teacher._id, name: view.name, email: view.email, subject: view.subject, role: view.role || 'teacher', plan: view.plan || 'free', planStatus: view.planStatus || 'active', requestedPlan: view.requestedPlan, paymentNote: view.paymentNote, planExpiresAt: view.planExpiresAt, avatar: view.avatar } });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -72,7 +74,7 @@ export const getMe = async (req, res) => {
   try {
     const teacher = await Teacher.findById(req.teacherId).select('-password');
     if (!teacher) return res.status(404).json({ error: 'Topilmadi' });
-    res.json(teacher);
+    res.json(withEffectivePlan(teacher));
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -94,7 +96,7 @@ export const updateProfile = async (req, res) => {
       { new: true }
     ).select('-password');
 
-    res.json({ success: true, teacher });
+    res.json({ success: true, teacher: withEffectivePlan(teacher) });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }

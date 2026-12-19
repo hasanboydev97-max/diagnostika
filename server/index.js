@@ -52,6 +52,7 @@ import { setupSockets } from './sockets/socketManager.js';
 
 // ─── Utils ────────────────────────────────────────────────────────────────────
 import { signResultToken } from './utils/resultAccess.js';
+import { isAlwaysPremium, withEffectivePlan } from './utils/planAccess.js';
 import { requestLogger, errorLogger } from './utils/logger.js';
 
 /** Telegram HTML parse_mode uchun matnni xavfsiz qilish */
@@ -166,6 +167,11 @@ app.post('/api/subscription/request', authMiddleware, async (req, res) => {
     const { requestedPlan, paymentNote } = req.body;
     if (!['standard', 'premium'].includes(requestedPlan)) {
       return res.status(400).json({ error: 'Yaroqsiz tarif rejasi' });
+    }
+    // Admin doim premium — to'lov so'rovi kerak emas, holat "pending" ga o'tmaydi
+    if (isAlwaysPremium({ role: req.userRole })) {
+      const admin = await Teacher.findById(req.teacherId).select('-password');
+      return res.json({ success: true, teacher: withEffectivePlan(admin) });
     }
     const teacher = await Teacher.findByIdAndUpdate(
       req.teacherId,

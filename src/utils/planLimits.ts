@@ -61,6 +61,16 @@ export const PLAN_CONFIGS: Record<PlanType, PlanLimits> = {
   }
 };
 
+/**
+ * Platforma egasi (role: 'admin') doim Premium: muddati tugamaydi, to'lov so'ralmaydi.
+ * Server ham shunday qaytaradi; bu yordamchi brauzerda saqlangan eski holatni ham to'g'rilaydi.
+ * Oddiy o'qituvchilar obyekti o'zgarishsiz qaytadi.
+ */
+export function withAdminPremium<T extends { role?: string } | null | undefined>(teacher: T): T {
+  if (!teacher || teacher.role !== 'admin') return teacher;
+  return { ...teacher, plan: 'premium', planStatus: 'active', planExpiresAt: null, requestedPlan: null };
+}
+
 export const getPlanLimits = (plan?: PlanType | string): PlanLimits => {
   if (plan === 'premium') return PLAN_CONFIGS.premium;
   if (plan === 'standard') return PLAN_CONFIGS.standard;
