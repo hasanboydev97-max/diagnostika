@@ -1,10 +1,11 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Trophy, Clock, Target, Flame, Heart, ChevronRight } from 'lucide-react';
+import { Trophy } from 'lucide-react';
 import { toast } from 'sonner';
 import confetti from 'canvas-confetti';
-import { finishStage, starsFromScore } from '../../lib/journey';
+import { finishStage, starsFromScore, STAGES } from '../../lib/journey';
+import { PAPER, StartPanel, InfoRow, QuizTop, ResultPanel, TopScores } from '../../components/games/kit/GameKit';
 import { gameSound } from '../../utils/gameSound';
 import { BLAST_ROUNDS, type GameRound } from '../../data/games/wordBlast';
 import { useGameContent } from '../../hooks/useGameContent';
@@ -43,7 +44,7 @@ const WordBlast = () => {
   const [lives, setLives] = useState(3);
   const [combo, setCombo] = useState(0);
   const [muted, setMuted] = useState(gameSound.getMuted());
-  const [, setLeaderboard] = useState<GameRecord[]>([]);
+  const [leaderboard, setLeaderboard] = useState<GameRecord[]>([]);
 
   const [currentRound, setCurrentRound] = useState<GameRound>(BLAST_ROUNDS[0]);
   const [activeWord, setActiveWord] = useState<BlastWord | null>(null);
@@ -178,7 +179,7 @@ const WordBlast = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50/50 font-sans flex flex-col text-zinc-900 selection:bg-indigo-600 selection:text-white">
+    <div className="min-h-screen font-sans flex flex-col text-graphite" style={PAPER}>
 
       {/* Header */}
       <GameHeader gameId="word-blast" muted={muted} onToggleMute={toggleSound}>
@@ -190,46 +191,10 @@ const WordBlast = () => {
       {/* Main Area */}
       <main className="flex flex-col items-center justify-center flex-1 w-full max-w-4xl mx-auto p-4 md:p-6 relative z-10">
         <AnimatePresence mode="wait">
-          {/* START */}
           {gameState === 'start' && (
-            <motion.div key="start"
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 1.02 }}
-              className="w-full max-w-md bg-white border border-zinc-200/80 rounded-3xl p-8 md:p-10 shadow-xl shadow-zinc-900/5 flex flex-col items-center text-center font-sans"
-            >
-              <div className="w-20 h-20 bg-gradient-to-br from-indigo-500 to-indigo-700 text-white rounded-2xl flex items-center justify-center mb-6 shadow-md shadow-indigo-500/20">
-                <Target className="w-10 h-10 text-white" strokeWidth={1.75} />
-              </div>
-
-              <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-zinc-900 mb-2">
-                Tezkor atamalar
-              </h1>
-              <p className="text-zinc-500 text-xs leading-relaxed mb-6">
-                Ekranda paydo bo'lgan atamani imkon qadar tezroq tegishli kategoriyaga yo'naltiring!
-              </p>
-
-              <div className="w-full space-y-3.5">
-                <div>
-                  <input
-                    type="text"
-                    value={playerName}
-                    onChange={e => setPlayerName(e.target.value)}
-                    maxLength={30}
-                    onKeyDown={e => e.key === 'Enter' && startGame()}
-                    placeholder="Ismingizni kiriting..."
-                    autoFocus
-                    className="w-full bg-zinc-50 border border-zinc-200/80 rounded-xl px-4 py-3.5 text-xs font-semibold text-zinc-900 outline-none placeholder:text-zinc-400 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all shadow-xs"
-                  />
-                </div>
-                <button
-                  onClick={startGame}
-                  className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs uppercase tracking-wider py-3.5 rounded-xl flex items-center justify-center gap-2 transition-all shadow-sm shadow-indigo-600/20 active:scale-[0.99]"
-                >
-                  Atamalar Shotni Boshlash <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
-            </motion.div>
+            <StartPanel key="start" gameId="word-blast" intro="Ekranda chiqqan atamani to'g'ri guruhga yuboring. 60 soniya va 3 ta jon, tez va aniq javob ko'proq ball beradi." name={playerName} onName={setPlayerName} onStart={startGame}>
+              {leaderboard.length > 0 && <InfoRow icon={<Trophy className="h-4 w-4 fill-amber-400 text-amber-500" aria-hidden="true" />}>Eng yaxshi natija: <b className="tabular-nums">{Math.max(...leaderboard.map(r => r.score))} ball</b></InfoRow>}
+            </StartPanel>
           )}
 
           {/* PLAYING */}
@@ -240,36 +205,7 @@ const WordBlast = () => {
               exit={{ opacity: 0, scale: 0.98 }}
               className="w-full flex flex-col items-center max-w-3xl space-y-6"
             >
-              {/* Clean Top Status Bar */}
-              <div className="w-full bg-white border border-zinc-200/80 rounded-2xl p-4 flex flex-col sm:flex-row justify-between items-center gap-4 relative z-10 shadow-xs">
-                <div className="flex items-center gap-4 sm:gap-6 w-full sm:w-auto justify-center sm:justify-start">
-                  <div className="flex items-center gap-2 font-bold uppercase tracking-wider text-xs text-zinc-800">
-                    <Clock className="w-4 h-4 text-indigo-600" /> 
-                    <span>{timeLeft}s</span>
-                  </div>
-                  <div className="h-4 w-px bg-zinc-200" />
-                  <div className="flex items-center gap-1.5">
-                    {[...Array(3)].map((_, i) => (
-                      <Heart key={i} className={`w-4 h-4 ${i < lives ? 'fill-rose-500 text-rose-500' : 'fill-zinc-200 text-zinc-300'}`} />
-                    ))}
-                  </div>
-                  <div className="h-4 w-px bg-zinc-200" />
-                  <div className="flex items-center gap-2 font-bold uppercase tracking-wider text-xs text-zinc-800">
-                    <Trophy className="w-4 h-4 text-amber-500 fill-amber-500" />
-                    <span>{score}</span>
-                  </div>
-                </div>
-
-                <AnimatePresence>
-                  {combo >= 2 && (
-                    <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }}
-                      className="px-3 py-1 bg-amber-50 text-amber-700 rounded-full text-xs uppercase tracking-wider font-bold border border-amber-200 flex items-center gap-1"
-                    >
-                      <Flame className="w-3.5 h-3.5 fill-amber-500 text-amber-500" /> x{combo} Combo
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
+              <QuizTop gameId="word-blast" index={0} label={combo >= 2 ? `${combo} ta ketma-ket to'g'ri` : `${score} ball`} lives={lives} timeLeft={timeLeft} timeMax={GAME_DURATION} />
 
               {/* Target Word Display Card */}
               <div className="w-full bg-white rounded-3xl border border-zinc-200/80 shadow-xs p-8 md:p-12 text-center relative min-h-[220px] flex flex-col items-center justify-center overflow-hidden">
@@ -311,45 +247,20 @@ const WordBlast = () => {
             </motion.div>
           )}
 
-          {/* GAMEOVER */}
           {gameState === 'gameover' && (
-            <motion.div key="gameover"
-              initial={{ opacity: 0, scale: 0.95, y: 10 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              className="w-full max-w-md flex flex-col items-center font-sans"
-            >
-              <div className="bg-white rounded-3xl p-8 md:p-10 w-full border border-zinc-200/80 shadow-xl shadow-zinc-900/5 flex flex-col items-center text-center relative">
-                
-                <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-zinc-900 mb-1">
-                  {lives <= 0 ? 'O\'yin Tugadi!' : 'Vaqt Tugadi!'}
-                </h2>
-                <p className="text-xs text-zinc-500 mb-6">Barakalla, {playerName}!</p>
-                
-                <div className="w-full bg-indigo-50/50 rounded-2xl py-6 mb-6 border border-indigo-100 flex flex-col items-center">
-                  <div className="text-4xl md:text-5xl font-bold text-indigo-600 leading-none flex items-center justify-center">
-                    {score} <span className="text-sm text-zinc-500 font-semibold ml-2">ball</span>
-                  </div>
-                  {combo > 0 && (
-                    <div className="mt-3 px-3 py-0.5 bg-amber-100 text-amber-800 rounded-full text-xs font-bold uppercase tracking-wider border border-amber-200">
-                      Max Combo: {combo}x
-                    </div>
-                  )}
-                </div>
-
-                <div className="flex flex-col sm:flex-row gap-3 w-full">
-                  <button onClick={startGame}
-                    className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs uppercase tracking-wider py-3.5 rounded-xl transition-all shadow-sm shadow-indigo-600/20"
-                  >
-                    Qayta O'ynash
-                  </button>
-                  <button onClick={() => navigate('/games')}
-                    className="flex-1 bg-white border border-zinc-200/80 text-zinc-800 font-bold text-xs uppercase tracking-wider py-3.5 rounded-xl transition-all hover:bg-zinc-50 shadow-xs"
-                  >
-                    Chiqish
-                  </button>
-                </div>
-              </div>
-            </motion.div>
+            <div key="gameover" className="flex w-full flex-col items-center">
+              <ResultPanel
+                gameId="word-blast"
+                passed={starsFromScore('word-blast', score) > 0}
+                stars={starsFromScore('word-blast', score)}
+                title={lives <= 0 ? 'Jonlar tugadi' : 'Vaqt tugadi'}
+                text={starsFromScore('word-blast', score) > 0 ? 'Natijangiz saqlandi.' : `Bosqichni o'tish uchun kamida ${STAGES.find(x => x.gameId === 'word-blast')?.scoreStars?.[0]} ball kerak.`}
+                score={score}
+                primary={{ label: "Qayta o'ynash", onClick: startGame }}
+                secondary={{ label: "O'yinlarga qaytish", onClick: () => navigate('/games') }}
+              />
+              <TopScores rows={leaderboard} me={playerName} />
+            </div>
           )}
         </AnimatePresence>
       </main>

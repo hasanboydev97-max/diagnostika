@@ -1,24 +1,29 @@
-import { motion } from 'framer-motion';
-import { Swords, Loader2, Trophy, WifiOff } from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { Loader2, Crown, WifiOff } from 'lucide-react';
+import { Panel } from '../kit/GameKit';
+import { PressButton } from '../journey/PressButton';
+
+const ME = { color: '#1F3A93', lip: '#14275F', soft: '#E8EDFA' };
+const OPP = { color: '#B4501E', lip: '#7A3312', soft: '#FBEDE4' };
 
 interface LiveProps { me: string; myScore: number; opp: string; oppScore: number; oppDone: boolean; oppOnline: boolean }
 
-/** O'yin davomida: ikki o'yinchining jonli ballari */
+/** O'yin davomida: ikki o'yinchining jonli ballari (arqon tortish chizig'i) */
 export function DuelLiveBar({ me, myScore, opp, oppScore, oppDone, oppOnline }: LiveProps) {
-  const total = Math.max(1, myScore + oppScore);
-  const myPct = myScore + oppScore === 0 ? 50 : (myScore / total) * 100;
+  const total = myScore + oppScore;
+  const myPct = total === 0 ? 50 : (myScore / total) * 100;
   return (
-    <div className="mb-3 w-full rounded-2xl border border-indigo-200 bg-indigo-50/60 p-3" aria-live="polite">
-      <div className="mb-2 flex items-center justify-between text-xs font-semibold">
-        <span className="truncate text-indigo-700">{me}: <span className="tabular-nums">{myScore}</span></span>
-        <Swords className="mx-2 h-4 w-4 shrink-0 text-indigo-400" aria-hidden="true" />
-        <span className="flex items-center gap-1 truncate text-rose-700">
-          {!oppOnline && <WifiOff className="h-3.5 w-3.5" aria-label="Aloqa uzilgan" />}
-          {opp}: <span className="tabular-nums">{oppScore}</span>{oppDone && <span className="font-normal text-rose-500"> (tugatdi)</span>}
+    <div className="w-full rounded-[20px] border-2 border-line bg-white p-3" aria-live="polite">
+      <div className="flex items-center justify-between gap-3 text-sm font-semibold">
+        <span className="min-w-0 truncate" style={{ color: ME.color }}>{me} <span className="font-display text-lg tabular-nums">{myScore}</span></span>
+        <span className="flex min-w-0 items-center gap-1 truncate" style={{ color: OPP.color }}>
+          {!oppOnline && <WifiOff className="h-4 w-4 shrink-0" aria-label="Raqib aloqasi uzilgan" />}
+          {oppDone && <span className="font-normal text-muted">tugatdi,</span>}
+          {opp} <span className="font-display text-lg tabular-nums">{oppScore}</span>
         </span>
       </div>
-      <div className="flex h-2 overflow-hidden rounded-full bg-rose-400">
-        <motion.div className="h-full bg-indigo-600" animate={{ width: `${myPct}%` }} transition={{ type: 'spring', stiffness: 200, damping: 30 }} />
+      <div className="mt-2 flex h-3 overflow-hidden rounded-full" style={{ backgroundColor: OPP.color }} aria-hidden="true">
+        <motion.div className="h-full" style={{ backgroundColor: ME.color }} animate={{ width: `${myPct}%` }} transition={{ type: 'spring', stiffness: 200, damping: 30 }} />
       </div>
     </div>
   );
@@ -31,40 +36,44 @@ interface ResultProps {
 
 /** O'yin oxirida: bellashuv natijasi va revansh */
 export function DuelResult({ me, myScore, opp, oppScore, oppDone, rematch, canRematch, onRematch, onExit }: ResultProps) {
+  const reduce = useReducedMotion();
   const verdict = !oppDone ? null : myScore > oppScore ? 'win' : myScore < oppScore ? 'lose' : 'draw';
+  const card = (name: string, score: number, c: typeof ME, won: boolean, label: string) => (
+    <motion.div
+      initial={reduce ? false : { y: 12, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      className="relative flex flex-col items-center rounded-[20px] border-2 p-4"
+      style={{ borderColor: won ? '#F5B301' : '#D5DCE6', backgroundColor: won ? '#FFF8E1' : '#fff' }}
+    >
+      {won && <Crown className="absolute -top-4 h-7 w-7 fill-[#F5B301] text-[#D99A00]" aria-label="g'olib" />}
+      <span className="flex h-12 w-12 items-center justify-center rounded-full font-display text-xl font-semibold text-white" style={{ backgroundColor: c.color, boxShadow: `0 3px 0 ${c.lip}` }}>{name.trim().charAt(0).toUpperCase() || '?'}</span>
+      <p className="mt-2 w-full truncate text-center text-sm font-semibold">{name}</p>
+      <p className="text-xs text-muted">{label}</p>
+      <p className="mt-1 font-display text-4xl font-semibold tabular-nums" style={{ color: c.color }}>{score}</p>
+    </motion.div>
+  );
+
   return (
-    <div className="w-full rounded-3xl border border-slate-200/80 bg-white p-8 text-center shadow-xl shadow-zinc-900/5">
-      <div className={`mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl text-white shadow-md ${verdict === 'win' ? 'bg-gradient-to-br from-amber-400 to-orange-500' : verdict === 'lose' ? 'bg-gradient-to-br from-slate-400 to-slate-600' : 'bg-gradient-to-br from-indigo-500 to-violet-600'}`}>
-        {verdict === 'win' ? <Trophy className="h-8 w-8" /> : <Swords className="h-8 w-8" />}
-      </div>
-      <h2 className="text-2xl font-bold tracking-tight text-zinc-900" role="status">
-        {verdict === 'win' ? "G'alaba!" : verdict === 'lose' ? `${opp} yutdi` : verdict === 'draw' ? 'Durang!' : 'Siz tugatdingiz'}
+    <Panel className="p-6 text-center sm:p-8">
+      <h2 className="font-display text-3xl font-semibold tracking-tight" role="status">
+        {verdict === 'win' ? 'Siz yutdingiz' : verdict === 'lose' ? `${opp} yutdi` : verdict === 'draw' ? 'Durang' : 'Siz tugatdingiz'}
       </h2>
       {!verdict && (
-        <p className="mt-2 flex items-center justify-center gap-2 text-xs text-zinc-500">
-          <Loader2 className="h-3.5 w-3.5 animate-spin" /> {opp} hali o'ynamoqda…
+        <p className="mt-2 flex items-center justify-center gap-2 text-base text-muted">
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />{opp} hali o'ynayapti
         </p>
       )}
-      <div className="my-6 grid grid-cols-2 gap-3">
-        <div className={`rounded-2xl border p-4 ${verdict === 'win' ? 'border-amber-300 bg-amber-50' : 'border-indigo-100 bg-indigo-50/50'}`}>
-          <p className="truncate text-xs font-semibold text-zinc-500">{me}</p>
-          <p className="mt-1 text-3xl font-bold tabular-nums text-indigo-600">{myScore}</p>
-        </div>
-        <div className={`rounded-2xl border p-4 ${verdict === 'lose' ? 'border-amber-300 bg-amber-50' : 'border-rose-100 bg-rose-50/50'}`}>
-          <p className="truncate text-xs font-semibold text-zinc-500">{opp}</p>
-          <p className="mt-1 text-3xl font-bold tabular-nums text-rose-600">{oppScore}</p>
-        </div>
+      <div className="mt-7 grid grid-cols-2 gap-3">
+        {card(me, myScore, ME, verdict === 'win', 'Siz')}
+        {card(opp, oppScore, OPP, verdict === 'lose', 'Raqib')}
       </div>
-      {rematch === 'opp' && <p className="mb-3 text-xs font-medium text-indigo-600">{opp} yana bellashishni taklif qilmoqda.</p>}
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <button onClick={onRematch} disabled={!canRematch || rematch === 'me' || !oppDone}
-          className="flex-1 rounded-xl bg-indigo-600 py-3.5 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-indigo-700 disabled:opacity-50 cursor-pointer">
-          {rematch === 'me' ? 'Javob kutilmoqda…' : rematch === 'opp' ? 'Qabul qilish' : 'Revansh'}
-        </button>
-        <button onClick={onExit} className="flex-1 rounded-xl border border-zinc-200/80 bg-white py-3.5 text-xs font-bold uppercase tracking-wider text-zinc-800 transition hover:bg-zinc-50 cursor-pointer">
-          Chiqish
-        </button>
+      {rematch === 'opp' && <p className="mt-4 rounded-xl bg-ink-soft px-3 py-2 text-sm font-semibold text-ink">{opp} yana bellashishni taklif qilyapti.</p>}
+      <div className="mt-6 grid gap-2.5">
+        <PressButton onClick={onRematch} disabled={!canRematch || rematch === 'me' || !oppDone}>
+          {rematch === 'me' ? 'Javob kutilmoqda' : rematch === 'opp' ? 'Taklifni qabul qilish' : 'Yana bellashish'}
+        </PressButton>
+        <PressButton variant="quiet" onClick={onExit}>Chiqish</PressButton>
       </div>
-    </div>
+    </Panel>
   );
 }

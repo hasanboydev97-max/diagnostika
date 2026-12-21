@@ -1,14 +1,15 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Trophy, Clock, X, Check, Flame, Languages, Heart } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Trophy, Flame } from 'lucide-react';
+import { GameScreen, StartPanel, InfoRow, QuizTop, PromptCard, AnswerOptions, FeedbackBar, ResultPanel, TopScores } from '../../components/games/kit/GameKit';
 import { toast } from 'sonner';
 import { WORD_BANK, type WordPair } from '../../data/games/russianWords';
 import { useGameContent } from '../../hooks/useGameContent';
 import { recordGameAnswer, answerMeta, defaultPlayerName } from '../../lib/gameClass';
 import { finishStage } from '../../lib/journey';
 import { gameSound } from '../../utils/gameSound';
-import GameHeader, { HeaderStat } from '../../components/games/ui/GameHeader';
+import { HeaderStat } from '../../components/games/ui/GameHeader';
 import TwoPlayerLobby from '../../components/games/ui/TwoPlayerLobby';
 import { DuelLiveBar, DuelResult } from '../../components/games/ui/RaceDuelPanel';
 import { useRaceDuel } from '../../lib/gameRoom';
@@ -207,7 +208,7 @@ const RussianWords = () => {
       if (combo + 1 >= 3) gameSound.playCombo(combo + 1); else gameSound.playCorrect();
       setCombo(prev => prev + 1);
       setFeedback('correct');
-      setTimeout(() => { setFeedback(null); answerLock.current = false; setClickedOption(null); pickNextWord(); }, 350);
+      setTimeout(() => { setFeedback(null); answerLock.current = false; setClickedOption(null); pickNextWord(); }, 650);
     } else {
       const newLives = livesRef.current - 1;
       setCombo(0);
@@ -223,273 +224,88 @@ const RussianWords = () => {
         } else {
           pickNextWord();
         }
-      }, 600);
+      }, 1400);
     }
   };
 
-  const timerPct = (timeLeft / GAME_DURATION) * 100;
   const highestRecord = leaderboard.length > 0 ? leaderboard[0].score : 0;
 
   return (
-    <div className="min-h-screen bg-slate-50/50 font-sans flex flex-col text-zinc-900 selection:bg-indigo-600 selection:text-white">
-      {/* Header */}
-      <GameHeader gameId="russian-words" muted={isMuted} onToggleMute={() => setIsMuted(gameSound.toggleMute())}>
-        {gameState === 'playing' && (
-          <HeaderStat icon={<Trophy className="h-4 w-4 fill-amber-400 text-amber-500" />}>{score} ball</HeaderStat>
-        )}
-      </GameHeader>
+    <GameScreen
+      gameId="russian-words"
+      muted={isMuted}
+      onToggleMute={() => setIsMuted(gameSound.toggleMute())}
+      headerExtra={gameState === 'playing' ? <HeaderStat icon={<Trophy className="h-4 w-4 fill-amber-400 text-amber-500" aria-hidden="true" />}>{score} ball</HeaderStat> : undefined}
+    >
+      {gameState === 'start' && (
+        <StartPanel
+          gameId="russian-words"
+          intro="O'zbekcha so'zning ruscha tarjimasini toping. 60 soniya va 3 ta jon, ketma-ket to'g'ri javoblar qo'shimcha ball beradi."
+          name={playerName}
+          onName={setPlayerName}
+          onStart={() => startGame()}
+          secondary={{ label: "Do'st bilan bellashuv", onClick: () => { if (!playerName.trim()) { toast.error('Ismingizni kiriting'); return; } setGameState('lobby'); } }}
+        >
+          {highestRecord > 0 && <InfoRow icon={<Trophy className="h-4 w-4 fill-amber-400 text-amber-500" aria-hidden="true" />}>Eng yaxshi natija: <b className="tabular-nums">{highestRecord} ball</b></InfoRow>}
+        </StartPanel>
+      )}
 
-      {/* Main Container */}
-      <div className="flex flex-col items-center justify-center flex-1 w-full max-w-4xl mx-auto p-4 md:p-6 relative z-10">
-        <AnimatePresence mode="wait">
-          {/* START */}
-          {gameState === 'start' && (
-            <motion.div key="start"
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 1.02 }}
-              className="w-full max-w-md bg-white border border-zinc-200/80 rounded-3xl p-8 md:p-10 shadow-xl shadow-zinc-900/5 flex flex-col items-center text-center font-sans"
-            >
-              <div className="w-20 h-20 bg-gradient-to-br from-indigo-500 to-indigo-700 text-white rounded-2xl flex items-center justify-center mb-6 shadow-md shadow-indigo-500/20">
-                <Languages className="w-10 h-10 text-white" strokeWidth={1.75} />
-              </div>
+      {gameState === 'lobby' && (
+        <TwoPlayerLobby key="lobby" status={duelRoom.status} state={duelRoom.state} error={duelRoom.error}
+          playerName={playerName} onNameChange={setPlayerName}
+          onCreate={() => duelRoom.create(playerName.trim())} onJoin={pin => duelRoom.join(pin, playerName.trim())}
+          onBack={exitDuel} note="Ikkalangizga bir xil so'zlar chiqadi — kim ko'p ball to'plasa, o'sha yutadi." />
+      )}
 
-              <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-zinc-900 mb-2">Rus so'zlari</h1>
-              <p className="text-zinc-500 text-xs leading-relaxed mb-6">
-                O'zbekcha so'zni ko'rib, uning ruscha to'g'ri tarjimasini toping. 1 daqiqa vaqt!
-              </p>
-
-              {highestRecord > 0 && (
-                <div className="bg-amber-50 border border-amber-200 text-amber-900 font-semibold px-4 py-2 rounded-xl mb-6 flex items-center gap-2 text-xs">
-                  <Trophy className="w-4 h-4 fill-amber-500 text-amber-500" /> TOP REKORD: {highestRecord} ball
-                </div>
-              )}
-
-              <div className="w-full space-y-3.5">
-                <div>
-                  <input
-                    type="text"
-                    value={playerName}
-                    onChange={e => setPlayerName(e.target.value)}
-                    maxLength={30}
-                    onKeyDown={e => e.key === 'Enter' && startGame()}
-                    placeholder="Ismingizni kiriting..."
-                    autoFocus
-                    className="w-full bg-zinc-50 border border-zinc-200/80 rounded-xl px-4 py-3.5 text-xs font-semibold text-zinc-900 outline-none placeholder:text-zinc-400 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all shadow-xs"
-                  />
-                </div>
-                <button
-                  onClick={() => startGame()}
-                  className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs uppercase tracking-wider py-3.5 rounded-xl flex items-center justify-center gap-2 transition-all shadow-sm shadow-indigo-600/20 active:scale-[0.99]"
-                >
-                  O'yinni Boshlash
-                </button>
-                <button
-                  onClick={() => { if (!playerName.trim()) { toast.error('Ismingizni kiriting!'); return; } setGameState('lobby'); }}
-                  className="w-full bg-white border border-indigo-200 hover:bg-indigo-50 text-indigo-700 font-bold text-xs uppercase tracking-wider py-3.5 rounded-xl flex items-center justify-center gap-2 transition-all"
-                >
-                  Do'st bilan bellashuv
-                </button>
-              </div>
-            </motion.div>
+      {gameState === 'playing' && currentWord && (
+        <div className="w-full pb-24">
+          {duel.active && (
+            <div className="mb-4">
+              <DuelLiveBar me={playerName.trim() || 'Siz'} myScore={score} opp={duel.opponentName}
+                oppScore={duel.oppScore} oppDone={duel.oppDone} oppOnline={duel.opponentOnline} />
+            </div>
           )}
+          <QuizTop gameId="russian-words" index={0} label={combo >= 2 ? `${combo} ta ketma-ket to'g'ri` : 'Qolgan vaqt'} lives={lives} timeLeft={timeLeft} timeMax={GAME_DURATION} />
+          <motion.div animate={feedback === 'wrong' ? { x: [-8, 8, -6, 6, 0] } : {}} transition={{ duration: 0.3 }}>
+            <PromptCard hint="O'zbekchadan ruschaga">
+              {combo >= 2 && <span className="mb-2 inline-flex items-center gap-1 text-sm font-semibold text-[#B4501E]"><Flame className="h-4 w-4 fill-[#FB923C]" aria-hidden="true" />+{combo * 2} qo'shimcha ball</span>}
+              <motion.p key={currentWord.uzbek} initial={{ y: -8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">{currentWord.uzbek}</motion.p>
+            </PromptCard>
+          </motion.div>
+          <AnswerOptions
+            options={currentWord.displayOptions}
+            disabled={feedback !== null}
+            onPick={handleOptionClick}
+            stateOf={opt => feedback === null ? 'idle' : opt === currentWord.russian ? 'correct' : opt === clickedOption ? 'wrong' : 'dim'}
+          />
+          <FeedbackBar tone={feedback} text={feedback === 'correct' ? "To'g'ri" : `To'g'ri tarjima: ${currentWord.russian}`} />
+        </div>
+      )}
 
-          {/* DUEL LOBBY */}
-          {gameState === 'lobby' && (
-            <TwoPlayerLobby key="lobby" status={duelRoom.status} state={duelRoom.state} error={duelRoom.error}
-              playerName={playerName} onNameChange={setPlayerName}
-              onCreate={() => duelRoom.create(playerName.trim())} onJoin={pin => duelRoom.join(pin, playerName.trim())}
-              onBack={exitDuel} note="Ikkalangizga bir xil so'zlar chiqadi — kim ko'p ball to'plasa, o'sha yutadi." />
-          )}
+      {gameState === 'gameover' && duel.active && (
+        <div className="w-full max-w-md">
+          <DuelResult me={playerName.trim() || 'Siz'} myScore={score} opp={duel.opponentName} oppScore={duel.oppScore}
+            oppDone={duel.oppDone || duelRoom.status === 'closed'} rematch={duel.rematch} canRematch={duelRoom.status === 'playing'}
+            onRematch={duel.askRematch} onExit={exitDuel} />
+        </div>
+      )}
 
-          {/* PLAYING */}
-          {gameState === 'playing' && currentWord && (
-            <motion.div key="playing"
-              initial={{ opacity: 0, scale: 0.98 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="w-full flex flex-col items-center justify-between py-2 max-w-3xl"
-            >
-              {/* Stats */}
-              <div className="w-full mb-4">
-                {duel.active && (
-                  <DuelLiveBar me={playerName.trim() || 'Siz'} myScore={score} opp={duel.opponentName}
-                    oppScore={duel.oppScore} oppDone={duel.oppDone} oppOnline={duel.opponentOnline} />
-                )}
-                <div className="bg-white border border-zinc-200/80 rounded-2xl p-4 flex flex-col sm:flex-row justify-between items-center gap-4 shadow-xs mb-3">
-                  <div className="flex gap-4 items-center w-full sm:w-auto justify-between sm:justify-start">
-                    <div className="font-bold uppercase tracking-wider text-xs text-zinc-800 flex items-center gap-1.5">
-                      <Clock className="w-4 h-4 text-indigo-600" /> {timeLeft}s
-                    </div>
-                    <div className="flex gap-1.5">
-                      {[...Array(3)].map((_, i) => (
-                        <Heart key={i} className={`w-4 h-4 ${i < lives ? 'fill-rose-500 text-rose-500' : 'fill-zinc-200 text-zinc-300'}`} />
-                      ))}
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-4 w-full sm:w-auto justify-between sm:justify-end">
-                    <div className="font-semibold text-xs text-zinc-500">
-                      Top Rekord: {Math.max(highestRecord, score)}
-                    </div>
-                    <AnimatePresence>
-                      {combo >= 2 && (
-                        <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }}
-                          className="font-bold uppercase tracking-wider text-xs text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full flex items-center gap-1"
-                        >
-                          <Flame className="w-3.5 h-3.5 fill-amber-500 text-amber-500" /> {combo}x Combo
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-                </div>
-                <div className="w-full h-2 rounded-full border border-zinc-200/80 bg-zinc-100 overflow-hidden">
-                  <motion.div
-                    className="h-full bg-indigo-600"
-                    initial={{ width: '100%' }}
-                    animate={{ width: `${timerPct}%` }}
-                    transition={{ duration: 1, ease: 'linear' }}
-                  />
-                </div>
-              </div>
-
-              {/* Question card */}
-              <motion.div
-                animate={feedback === 'wrong' ? { x: [-10, 10, -10, 10, 0] } : {}}
-                transition={{ duration: 0.3 }}
-                className={`w-full bg-white rounded-3xl p-8 md:p-12 mb-6 flex flex-col items-center justify-center border border-zinc-200/80 shadow-xs relative overflow-hidden transition-colors min-h-[180px]
-                  ${feedback === 'correct' ? 'bg-emerald-50/60 border-emerald-300' : feedback === 'wrong' ? 'bg-rose-50/60 border-rose-300' : 'bg-white'}`}
-              >
-                <div className="text-xs font-bold text-indigo-600 bg-indigo-50 border border-indigo-100 px-3 py-1 rounded-full uppercase tracking-wider mb-3">O'zbek → Ruscha</div>
-                <motion.div
-                  key={currentWord.uzbek}
-                  initial={{ y: -10, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  transition={{ type: 'spring', damping: 20 }}
-                  className="text-3xl md:text-5xl font-extrabold tracking-tight text-zinc-900 z-10"
-                >
-                  {currentWord.uzbek}
-                </motion.div>
-                <AnimatePresence>
-                  {feedback === 'correct' && (
-                    <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 2, opacity: 0 }} className="absolute text-emerald-500/10">
-                      <Check className="w-40 h-40" strokeWidth={3} />
-                    </motion.div>
-                  )}
-                  {feedback === 'wrong' && (
-                    <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 2, opacity: 0 }} className="absolute text-rose-500/10">
-                      <X className="w-40 h-40" strokeWidth={3} />
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </motion.div>
-
-              {/* Buttons */}
-              <div className="grid grid-cols-2 gap-3.5 w-full">
-                {currentWord.displayOptions.map((opt) => {
-                  const isClicked = clickedOption === opt;
-                  return (
-                    <button
-                      key={opt}
-                      disabled={feedback !== null}
-                      onClick={() => handleOptionClick(opt)}
-                      className={`
-                        w-full py-4 md:py-6 rounded-2xl border text-xl md:text-2xl font-extrabold font-sans transition-all shadow-xs cursor-pointer ${
-                          isClicked 
-                            ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm shadow-indigo-600/30 scale-95' 
-                            : 'bg-white text-zinc-900 border-zinc-200/80 hover:border-indigo-400 hover:bg-indigo-50/50'
-                        }
-                      `}
-                    >
-                      {opt}
-                    </button>
-                  );
-                })}
-              </div>
-            </motion.div>
-          )}
-
-          {/* GAME OVER */}
-          {gameState === 'gameover' && duel.active && (
-            <motion.div key="duel-over" initial={{ opacity: 0, scale: 0.95, y: 10 }} animate={{ opacity: 1, scale: 1, y: 0 }} className="w-full max-w-md">
-              <DuelResult me={playerName.trim() || 'Siz'} myScore={score} opp={duel.opponentName} oppScore={duel.oppScore}
-                oppDone={duel.oppDone || duelRoom.status === 'closed'} rematch={duel.rematch} canRematch={duelRoom.status === 'playing'}
-                onRematch={duel.askRematch} onExit={exitDuel} />
-            </motion.div>
-          )}
-
-          {gameState === 'gameover' && !duel.active && (
-            <motion.div key="gameover"
-              initial={{ opacity: 0, scale: 0.95, y: 10 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              className="w-full max-w-md flex flex-col items-center font-sans"
-            >
-              <div className="bg-white rounded-3xl p-8 md:p-10 w-full border border-zinc-200/80 shadow-xl shadow-zinc-900/5 flex flex-col items-center text-center mb-6 relative">
-                <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-zinc-900 mb-1">
-                  {lives <= 0 ? 'O\'yin Tugadi!' : 'Vaqt Tugadi!'}
-                </h2>
-                <p className="text-xs text-zinc-500 mb-6">Ajoyib urinish, natijangiz bilan tanishing</p>
-
-                <div className="w-full bg-indigo-50/50 rounded-2xl py-6 mb-6 border border-indigo-100 flex flex-col items-center relative">
-                  {score > highestRecord && score > 0 && (
-                    <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-amber-700 text-white px-3.5 py-0.5 rounded-full font-bold uppercase tracking-wider text-xs shadow-xs">
-                      Yangi Rekord 🏆
-                    </div>
-                  )}
-                  <div className="text-4xl md:text-5xl font-bold text-indigo-600 leading-none flex items-center justify-center">
-                    {score} <span className="text-sm text-zinc-500 font-semibold ml-2">ball</span>
-                  </div>
-                  {saving && (
-                    <div className="mt-3 text-xs font-semibold text-zinc-500 flex items-center justify-center gap-2">
-                      <div className="w-3.5 h-3.5 border-2 border-indigo-200 border-t-indigo-600 rounded-full animate-spin" />
-                      Saqlanmoqda...
-                    </div>
-                  )}
-                </div>
-
-                <div className="flex flex-col sm:flex-row gap-3 w-full">
-                  <button onClick={() => startGame()}
-                    className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs uppercase tracking-wider py-3.5 rounded-xl transition-all shadow-sm shadow-indigo-600/20"
-                  >
-                    Qayta O'ynash
-                  </button>
-                  <button onClick={() => navigate('/games')}
-                    className="flex-1 bg-white border border-zinc-200/80 text-zinc-800 font-bold text-xs uppercase tracking-wider py-3.5 rounded-xl transition-all hover:bg-zinc-50 shadow-xs"
-                  >
-                    Chiqish
-                  </button>
-                </div>
-              </div>
-
-              {/* Leaderboard */}
-              <div className="w-full bg-white rounded-3xl border border-zinc-200/80 shadow-xs p-6">
-                <h3 className="font-bold text-sm text-zinc-900 mb-4 flex items-center gap-2">
-                  <Trophy className="w-4 h-4 text-amber-500 fill-amber-500" />
-                  Top Rekordlar
-                </h3>
-                <div className="space-y-2">
-                  {leaderboard.length === 0 && (
-                    <p className="text-center font-semibold text-xs text-zinc-500 py-4">Hali rekordlar yo'q. Birinchi bo'ling!</p>
-                  )}
-                  {leaderboard.slice(0, 5).map((record, idx) => {
-                    const isMe = record.playerName === playerName.trim().toUpperCase() && record.score === score;
-                    return (
-                      <div key={record._id} className={`flex items-center justify-between px-4 py-3 rounded-xl border transition-colors ${isMe ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs' : 'bg-zinc-50/50 text-zinc-800 border-zinc-200/60'}`}>
-                        <div className="flex items-center gap-3">
-                          <div className={`w-6 h-6 rounded-lg font-bold text-xs flex items-center justify-center ${isMe ? 'bg-white/20 text-white' : 'bg-zinc-200/80 text-zinc-700'}`}>
-                            {idx + 1}
-                          </div>
-                          <span className="font-semibold text-xs">{record.playerName.toLowerCase()}</span>
-                        </div>
-                        <span className="font-bold text-sm">{record.score} ball</span>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-    </div>
+      {gameState === 'gameover' && !duel.active && (
+        <>
+          <ResultPanel
+            gameId="russian-words"
+            passed={lives > 0 && score > 0}
+            stars={lives > 0 && score > 0 ? Math.min(3, Math.max(1, lives)) : 0}
+            title={lives <= 0 ? 'Jonlar tugadi' : 'Vaqt tugadi'}
+            text={score > highestRecord && score > 0 ? 'Yangi rekord.' : saving ? 'Natija saqlanmoqda…' : lives <= 0 ? "Uchta xato qilindi. Yana bir urinib ko'ring." : 'Natijangiz saqlandi.'}
+            score={score}
+            primary={{ label: "Qayta o'ynash", onClick: () => startGame() }}
+            secondary={{ label: "O'yinlarga qaytish", onClick: () => navigate('/games') }}
+          />
+          <TopScores rows={leaderboard} me={playerName} />
+        </>
+      )}
+    </GameScreen>
   );
 };
 

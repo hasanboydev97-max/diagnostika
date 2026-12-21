@@ -1,8 +1,8 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Trophy, Clock, Heart, RefreshCw, Star, Lock, Play, Music, Delete } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Trophy, Volume2, Delete } from 'lucide-react';
 import { toast } from 'sonner';
-import MeshGradient from '../../components/ui/MeshGradient';
+import { GameScreen, StartPanel, LevelList, QuizTop, PromptCard, FeedbackBar, ResultPanel, Loading, gameTheme } from '../../components/games/kit/GameKit';
 import confetti from 'canvas-confetti';
 import { finishStage } from '../../lib/journey';
 import { gameSound } from '../../utils/gameSound';
@@ -11,10 +11,13 @@ import { SPELLING_WORDS_LIST } from '../../data/games/spellingBee';
 import { tts } from '../../utils/textToSpeech';
 import { useGameContent } from '../../hooks/useGameContent';
 import { recordGameAnswer, answerMeta, defaultPlayerName } from '../../lib/gameClass';
-import GameHeader, { HeaderStat } from '../../components/games/ui/GameHeader';
+import { HeaderStat } from '../../components/games/ui/GameHeader';
 
 
 export const SpellingBee = () => {
+  const navigate = useNavigate();
+  const theme = gameTheme('spelling-bee');
+  const [spell, setSpell] = useState<'correct' | 'wrong' | null>(null);
   // So'zlar serverdan (bosqich = payload.level); server ishlamasa yoki bosqich bo'sh bo'lsa — o'rnatilgan ro'yxat
   const { items: serverWords, source: wordsSource } = useGameContent<{ word: string; level: number }>(
     'spelling-bee', [], { limit: 200 },
@@ -210,9 +213,11 @@ export const SpellingBee = () => {
         gameSound.playCorrect();
         const newScore = scoreRef.current + 25;
         syncScore(newScore);
-        setMascotQuote("OFARIN! MUKAMMAL TALAFFUZ VA SO'Z! 🌟");
+        setMascotQuote("To'g'ri yozildi");
+        setSpell('correct');
 
         setTimeout(async () => {
+          setSpell(null);
           if (wordIndex + 1 >= stageWords.length) {
             completeVictory(currentStageLevel, newScore);
           } else {
@@ -221,14 +226,16 @@ export const SpellingBee = () => {
             setTimeLeft(35);
             await loadWord(stageWords[nextIdx]);
           }
-        }, 600);
+        }, 900);
       } else {
         gameSound.playWrong();
         const newLives = livesRef.current - 1;
         syncLives(newLives);
-        setMascotQuote(`Afsus! To'g'ri so'z: ${currentWordItem.word}`);
+        setMascotQuote(`To'g'ri yozilishi: ${currentWordItem.word}`);
+        setSpell('wrong');
 
         setTimeout(async () => {
+          setSpell(null);
           if (newLives <= 0) {
             endGameover();
           } else {
@@ -241,7 +248,7 @@ export const SpellingBee = () => {
               await loadWord(stageWords[nextIdx]);
             }
           }
-        }, 800);
+        }, 1700);
       }
     }
   };
@@ -276,253 +283,104 @@ export const SpellingBee = () => {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const timerPct = (timeLeft / 35) * 100;
-
   return (
-    <div className="min-h-screen text-slate-800 flex flex-col font-sans selection:bg-purple-600 selection:text-white relative overflow-hidden bg-gradient-to-br from-[#FAF5FF] via-[#F5F3FF] to-[#EFF6FF]">
-      <MeshGradient />
+    <GameScreen
+      gameId="spelling-bee"
+      muted={isMuted}
+      onToggleMute={toggleSound}
+      headerExtra={gameState === 'playing' ? <HeaderStat icon={<Trophy className="h-4 w-4 fill-amber-400 text-amber-500" aria-hidden="true" />}>{score} ball</HeaderStat> : undefined}
+    >
+      {gameState === 'stage_select' && (
+        <StartPanel gameId="spelling-bee" intro="Inglizcha so'zning talaffuzini tinglang va uni harfma-harf yig'ing. Har so'zga 35 soniya va 3 ta jon." name={playerName} onName={setPlayerName}>
+          <LevelList
+            gameId="spelling-bee"
+            levels={[1, 2, 3, 4, 5].map(l => ({ level: l, name: ['Oson so\'zlar', 'Kundalik so\'zlar', 'Maktab so\'zlari', 'Uzunroq so\'zlar', 'Qiyin so\'zlar'][l - 1], detail: "5 ta so'z" }))}
+            unlocked={unlockedStageLevel}
+            stars={stageStars}
+            disabled={!playerName.trim()}
+            onPlay={startStage}
+          />
+        </StartPanel>
+      )}
 
-      {/* Header */}
-      <GameHeader gameId="spelling-bee" muted={isMuted} onToggleMute={toggleSound}>
-        {gameState === 'playing' && (
-          <HeaderStat icon={<Trophy className="h-4 w-4 fill-amber-400 text-amber-500" />}>{score} ball</HeaderStat>
-        )}
-      </GameHeader>
+      {gameState === 'loading' && <Loading text="Talaffuz yuklanmoqda" />}
 
-      {/* Main Area */}
-      <div className="flex flex-col items-center justify-center flex-1 w-full max-w-4xl mx-auto p-4 md:p-6 relative z-10">
-        <AnimatePresence mode="wait">
-          {/* Stage Select */}
-          {gameState === 'stage_select' && (
-            <motion.div key="stage_select"
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 1.04 }}
-              className="w-full max-w-2xl bg-white/95 backdrop-blur-2xl border-2 border-purple-100/90 rounded-3xl p-6 md:p-10 shadow-2xl shadow-purple-100/60 font-sans"
+      {gameState === 'playing' && currentWordItem && (
+        <div className="w-full pb-24">
+          <QuizTop gameId="spelling-bee" index={wordIndex} total={stageWords.length} lives={lives} timeLeft={timeLeft} timeMax={35} />
+          <PromptCard hint="Klaviaturadan ham yozish mumkin">
+            <button
+              type="button"
+              onClick={() => playWordAudio(currentWordItem.word, currentWordItem.audioUrl)}
+              aria-label="Talaffuzni qayta eshitish"
+              className="flex h-20 w-20 items-center justify-center rounded-full text-white transition-transform active:translate-y-1 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ink cursor-pointer"
+              style={{ backgroundColor: theme.color, boxShadow: `0 6px 0 ${theme.lip}` }}
             >
-              <div className="text-center mb-8">
-                <div className="w-20 h-20 bg-gradient-to-tr from-purple-500 to-indigo-600 rounded-3xl flex items-center justify-center mx-auto mb-3.5 shadow-lg shadow-purple-400/25 text-4xl border-2 border-white">
-                  🎧
-                </div>
-                <h1 className="text-2xl md:text-3xl font-black tracking-tight text-slate-900 mb-1.5">Spelling Bee</h1>
-                <p className="text-xs text-slate-500 font-medium max-w-md mx-auto">Talaffuzni eshiting va so'zni to'g'ri yozing!</p>
-              </div>
+              <Volume2 className="h-10 w-10" aria-hidden="true" />
+            </button>
+            <p className="mt-4 text-base font-semibold">Tinglang va so'zni yig'ing</p>
+            {currentWordItem.phonetic && <p className="mt-1 rounded-full bg-paper px-3 py-1 text-sm text-muted">{currentWordItem.phonetic}</p>}
+          </PromptCard>
 
-              <div className="mb-8 max-w-md mx-auto">
-                <label htmlFor="spellingbee-field-1" className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">O'quvchi Ismi:</label>
-                <input id="spellingbee-field-1"
-                  type="text"
-                  value={playerName}
-                  onChange={e => setPlayerName(e.target.value)}
-                  placeholder="Ismingizni kiriting..."
-                  className="w-full bg-slate-50 border-2 border-slate-200 rounded-2xl px-5 py-3.5 text-sm font-bold text-slate-900 outline-none placeholder:text-slate-400 focus:border-purple-500 focus:bg-white focus:ring-4 focus:ring-purple-100 transition-all shadow-inner"
-                />
-              </div>
-
-              <div className="space-y-3.5 mb-6">
-                {[1, 2, 3, 4, 5].map((lvl) => {
-                  const isUnlocked = lvl <= unlockedStageLevel;
-                  const stars = stageStars[lvl] || 0;
-
-                  return (
-                    <div key={lvl} className={`rounded-2xl border-2 transition-all flex items-center justify-between gap-3 p-3.5 sm:p-4.5 ${isUnlocked ? 'bg-gradient-to-r from-purple-50/60 to-indigo-50/60 border-purple-200/90 shadow-sm hover:shadow-md hover:border-purple-300' : 'bg-slate-50/80 border-slate-200/80 opacity-60'}`}>
-                      <div className="flex min-w-0 flex-1 items-center gap-3">
-                        <div className={`w-11 h-11 sm:w-12 sm:h-12 shrink-0 rounded-2xl flex items-center justify-center font-black text-lg ${isUnlocked ? 'bg-gradient-to-tr from-purple-500 to-indigo-600 text-white shadow-md shadow-purple-400/25' : 'bg-slate-200 text-slate-400'}`}>
-                          {isUnlocked ? lvl : <Lock className="w-5 h-5" />}
-                        </div>
-                        <div>
-                          <h3 className="font-extrabold text-sm text-slate-900">{lvl}-Bosqich: Audio Spelling {lvl}</h3>
-                          <p className="text-xs text-slate-500 mt-0.5">5 ta inglizcha audio so'z</p>
-                          {isUnlocked && (
-                            <div className="mt-1 flex gap-0.5 sm:hidden">
-                              {[1, 2, 3].map(i => <Star key={i} className={`w-3 h-3 ${i <= stars ? 'text-amber-400 fill-amber-400' : 'text-slate-200 fill-slate-200'}`} />)}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="flex shrink-0 items-center gap-3">
-                        {isUnlocked && (
-                          <div className="hidden sm:flex gap-1 bg-white px-3 py-1.5 rounded-xl border border-slate-200 shadow-xs">
-                            {[1, 2, 3].map(starIdx => (
-                              <Star key={starIdx} className={`w-4 h-4 ${starIdx <= stars ? 'text-amber-400 fill-amber-400' : 'text-slate-200 fill-slate-200'}`} />
-                            ))}
-                          </div>
-                        )}
-                        <button
-                          disabled={!isUnlocked}
-                          onClick={() => startStage(lvl)}
-                          aria-label={`${lvl}-bosqichni o'ynash`}
-                          className={`h-11 w-11 shrink-0 justify-center sm:h-auto sm:w-auto sm:px-5 sm:py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all flex items-center gap-2 border-b-4 ${isUnlocked ? 'bg-purple-600 hover:bg-purple-700 text-white border-purple-800 active:border-b-0 active:translate-y-1 cursor-pointer shadow-md shadow-purple-500/20' : 'bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed'}`}
-                        >
-                          <Play className="w-4 h-4 sm:w-3.5 sm:h-3.5 fill-white" aria-hidden="true" /> <span className="hidden sm:inline">O'ynash</span>
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </motion.div>
-          )}
-
-          {/* Loading */}
-          {gameState === 'loading' && (
-            <motion.div key="loading" className="flex flex-col items-center justify-center py-16">
-              <div className="w-14 h-14 border-4 border-purple-500 border-t-transparent rounded-full animate-spin mb-4" />
-              <p className="font-extrabold text-slate-700 text-sm uppercase tracking-wider animate-pulse">Audio MP3 va Talaffuz Yuklanmoqda...</p>
-            </motion.div>
-          )}
-
-          {/* Playing */}
-          {gameState === 'playing' && currentWordItem && (
-            <motion.div key="playing" className="w-full flex flex-col items-center justify-between max-w-2xl">
-              {/* Mascot */}
-              <div className="w-full flex items-center gap-3 mb-4 bg-white/95 backdrop-blur-xl border border-purple-100 p-3 rounded-2xl shadow-sm">
-                <motion.div animate={{ y: [0, -4, 0] }} transition={{ repeat: Infinity, duration: 1.5 }} className="w-11 h-11 bg-gradient-to-tr from-purple-400 to-indigo-500 rounded-2xl flex items-center justify-center text-xl shadow-md border-2 border-white">
-                  🎧
-                </motion.div>
-                <div className="bg-purple-50/80 border border-purple-200/70 px-4 py-2 rounded-xl text-xs font-bold text-purple-900">
-                  {mascotQuote}
-                </div>
-              </div>
-
-              {/* Stats */}
-              <div className="w-full mb-4">
-                <div className="bg-white/95 backdrop-blur-xl border-2 border-purple-100 rounded-2xl p-3.5 flex justify-between items-center shadow-md mb-2.5">
-                  <div className="flex gap-3 items-center">
-                    <div className="font-black uppercase tracking-wider text-xs text-amber-900 flex items-center gap-1.5 bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-200">
-                      <Clock className="w-4 h-4 text-purple-600 animate-spin" /> {timeLeft}S
-                    </div>
-                    <div className="flex gap-1">
-                      {[...Array(3)].map((_, i) => (
-                        <Heart key={i} className={`w-5 h-5 ${i < lives ? 'fill-rose-500 text-rose-500' : 'fill-slate-200 text-slate-300'}`} />
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-3">
-                    <span className="text-xs font-black text-purple-800 uppercase tracking-wider bg-purple-50 px-3 py-1.5 rounded-xl border border-purple-200">
-                      {wordIndex + 1} / {stageWords.length} SO'Z
-                    </span>
-                  </div>
-                </div>
-
-                <div className="w-full h-3 rounded-full border border-slate-200 bg-slate-100 overflow-hidden shadow-inner p-[1px]">
-                  <motion.div className={`h-full rounded-full transition-all duration-300 ${timeLeft <= 7 ? 'bg-rose-500' : 'bg-gradient-to-r from-purple-500 to-indigo-600'}`} initial={{ width: '100%' }} animate={{ width: `${timerPct}%` }} transition={{ duration: 1, ease: 'linear' }} />
-                </div>
-              </div>
-
-              {/* Audio Play Card */}
-              <motion.div className="w-full bg-white rounded-3xl p-6 mb-6 flex flex-col items-center justify-center border-2 border-purple-100 shadow-xl shadow-purple-100/40 text-center">
-                <button
-                  onClick={() => playWordAudio(currentWordItem.word, currentWordItem.audioUrl)}
-                  className="w-20 h-20 bg-gradient-to-tr from-purple-500 to-pink-500 rounded-3xl flex items-center justify-center shadow-xl shadow-purple-400/30 text-white mb-3 hover:scale-105 active:scale-95 transition-all cursor-pointer border-2 border-white"
-                >
-                  <Music className="w-10 h-10 animate-pulse" />
+          <div className="mt-6 flex flex-wrap justify-center gap-2" aria-label="Yig'ilgan so'z">
+            {[...Array(currentWordItem.word.length)].map((_, idx) => {
+              const letter = userLetters[idx] || '';
+              const tone = spell === 'correct' ? 'border-tick bg-tick-soft text-[#13512E]' : spell === 'wrong' ? 'border-pen bg-pen-soft text-[#8F1F1A]' : letter ? 'border-graphite/40 bg-white' : 'border-dashed border-line bg-white/60';
+              return (
+                <button key={idx} type="button" onClick={() => removeLetterAt(idx)} disabled={!letter}
+                  aria-label={letter ? `${letter} harfini qaytarish` : `${idx + 1}-katak, bo'sh`}
+                  className={`flex h-14 w-11 items-center justify-center rounded-xl border-2 font-display text-2xl font-semibold transition-colors sm:w-12 disabled:cursor-default focus-visible:outline-2 focus-visible:outline-ink cursor-pointer ${tone}`}>
+                  {letter}
                 </button>
-                <p className="text-xs font-bold text-purple-700 uppercase tracking-wider mb-2">TALAFFUZNI QAYTA ESHITISH UCHUN BOSING 🔊</p>
-                <span className="text-sm font-mono text-slate-600 bg-purple-50 px-4 py-1.5 rounded-xl border border-purple-200">
-                  {currentWordItem.phonetic}
-                </span>
-              </motion.div>
+              );
+            })}
+          </div>
 
-              {/* Built Word Slots */}
-              <div className="flex gap-2 mb-6 justify-center flex-wrap">
-                {[...Array(currentWordItem.word.length)].map((_, idx) => {
-                  const letter = userLetters[idx] || '';
-                  return (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => removeLetterAt(idx)}
-                      disabled={!letter}
-                      aria-label={letter ? `${letter} harfini qaytarish` : `${idx + 1}-katak`}
-                      className={`w-11 h-13 sm:w-12 sm:h-14 bg-white border-2 rounded-2xl flex items-center justify-center font-black text-2xl text-purple-900 shadow-md transition ${letter ? 'border-purple-400 hover:bg-rose-50 hover:border-rose-300 cursor-pointer' : 'border-purple-200 border-dashed cursor-default'}`}
-                    >
-                      {letter}
-                    </button>
-                  );
-                })}
-              </div>
+          <div className="mt-6 flex flex-wrap justify-center gap-2.5">
+            {shuffledPool.map((lettr, pIdx) => (
+              <button key={pIdx} type="button" onClick={() => handleLetterClick(lettr, pIdx)}
+                className="flex h-14 w-14 items-center justify-center rounded-2xl border-2 border-line bg-white font-display text-2xl font-semibold transition-[transform,box-shadow] duration-75 active:translate-y-[4px] active:!shadow-none focus-visible:outline-3 focus-visible:outline-ink cursor-pointer"
+                style={{ boxShadow: '0 4px 0 #D5DCE6' }}>
+                {lettr}
+              </button>
+            ))}
+          </div>
+          <div className="mt-5 flex justify-center">
+            <button type="button" onClick={() => removeLetterAt(userLetters.length - 1)} disabled={!userLetters.length}
+              className="flex h-11 items-center gap-2 rounded-xl px-4 text-sm font-semibold text-muted hover:bg-white hover:text-graphite disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-ink cursor-pointer">
+              <Delete className="h-5 w-5" aria-hidden="true" />Oxirgi harfni o'chirish
+            </button>
+          </div>
+          <FeedbackBar tone={spell} text={mascotQuote} />
+        </div>
+      )}
 
-              <div className="mb-4 flex items-center justify-center gap-3 text-xs text-slate-500">
-                <span className="hidden sm:inline">Klaviaturadan ham yozishingiz mumkin</span>
-                <button
-                  type="button"
-                  onClick={() => removeLetterAt(userLetters.length - 1)}
-                  disabled={!userLetters.length}
-                  className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
-                >
-                  <Delete className="h-4 w-4" /> O'chirish
-                </button>
-              </div>
+      {gameState === 'stage_victory' && (
+        <ResultPanel
+          gameId="spelling-bee"
+          passed
+          stars={Math.max(1, lives)}
+          title={`${currentStageLevel}-bosqich o'tildi`}
+          text={`${stageWords.length} ta so'z, ${lives} ta jon qoldi.`}
+          score={score}
+          primary={currentStageLevel < 5 ? { label: 'Keyingi bosqich', onClick: () => startStage(currentStageLevel + 1) } : { label: "O'yinlarga qaytish", onClick: () => navigate('/games') }}
+          secondary={{ label: 'Bosqichlar', onClick: () => setGameState('stage_select') }}
+        />
+      )}
 
-              {/* Shuffled Letter Tiles Pool */}
-              <div className="flex gap-2.5 justify-center flex-wrap w-full max-w-lg">
-                {shuffledPool.map((lettr, pIdx) => (
-                  <button
-                    key={pIdx}
-                    onClick={() => handleLetterClick(lettr, pIdx)}
-                    className="w-13 h-13 bg-gradient-to-tr from-indigo-600 to-purple-600 text-white font-black text-xl rounded-2xl border-b-4 border-indigo-900 active:border-b-0 active:translate-y-1 shadow-md hover:brightness-110 cursor-pointer"
-                  >
-                    {lettr}
-                  </button>
-                ))}
-              </div>
-            </motion.div>
-          )}
-
-          {/* Victory */}
-          {gameState === 'stage_victory' && (
-            <motion.div key="stage_victory" className="w-full max-w-md bg-white/98 backdrop-blur-2xl border-4 border-amber-400 rounded-3xl p-8 shadow-2xl flex flex-col items-center text-center font-sans">
-              <div className="w-22 h-22 bg-gradient-to-tr from-amber-400 to-yellow-500 rounded-3xl flex items-center justify-center text-5xl mb-3 shadow-lg shadow-amber-400/30 border-2 border-white">
-                🏆
-              </div>
-              <h2 className="text-2xl md:text-3xl font-black text-slate-900 mb-1">Spelling champion!</h2>
-              <p className="text-xs text-slate-500 mb-5 font-bold">Audio talaffuz va yozish bosqichi yutildi!</p>
-
-              <div className="flex gap-2 mb-5 bg-amber-50/80 px-6 py-3 rounded-2xl border border-amber-200">
-                {[1, 2, 3].map(starIdx => (
-                  <Star key={starIdx} className={`w-8 h-8 ${starIdx <= Math.max(1, lives) ? 'text-amber-400 fill-amber-400 animate-bounce' : 'text-slate-200 fill-slate-200'}`} />
-                ))}
-              </div>
-
-              <div className="w-full bg-purple-50 rounded-2xl py-3.5 mb-5 border border-purple-200">
-                <div className="text-3xl font-black text-purple-950">{score} <span className="text-xs text-amber-700">BALL</span></div>
-              </div>
-
-              <div className="flex flex-col gap-2.5 w-full">
-                {currentStageLevel < 5 && (
-                  <button onClick={() => startStage(currentStageLevel + 1)} className="w-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-black text-xs uppercase py-3.5 rounded-2xl shadow-md border-b-4 border-purple-800 cursor-pointer active:translate-y-1">
-                    KEYINGI BOSQICH ➔
-                  </button>
-                )}
-                <button onClick={() => setGameState('stage_select')} className="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs uppercase py-3.5 rounded-2xl border border-slate-200 cursor-pointer">
-                  Bosqichlar Xaritasi
-                </button>
-              </div>
-            </motion.div>
-          )}
-
-          {/* Gameover */}
-          {gameState === 'gameover' && (
-            <motion.div key="gameover" className="w-full max-w-md bg-white/98 backdrop-blur-2xl border-4 border-rose-400 rounded-3xl p-8 shadow-2xl flex flex-col items-center text-center font-sans">
-              <div className="w-20 h-20 bg-rose-50 border-2 border-rose-300 text-rose-500 rounded-3xl flex items-center justify-center text-4xl mb-3">💔</div>
-              <h2 className="text-2xl font-black text-slate-900 mb-1">Vaqt yoki jon tugadi</h2>
-              <p className="text-xs text-slate-500 mb-6">Audio talaffuzni yana bir bor sinang!</p>
-              <div className="flex flex-col gap-2.5 w-full">
-                <button onClick={() => startStage(currentStageLevel)} className="w-full bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs uppercase py-3.5 rounded-2xl border-b-4 border-amber-600 cursor-pointer flex items-center justify-center gap-2 active:translate-y-1">
-                  <RefreshCw className="w-4 h-4" /> Qayta Urinish
-                </button>
-                <button onClick={() => setGameState('stage_select')} className="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs uppercase py-3.5 rounded-2xl border border-slate-200 cursor-pointer">
-                  Bosqichlar Xaritasi
-                </button>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-    </div>
+      {gameState === 'gameover' && (
+        <ResultPanel
+          gameId="spelling-bee"
+          passed={false}
+          stars={0}
+          title={timeLeft <= 0 ? 'Vaqt tugadi' : 'Jonlar tugadi'}
+          text="So'zni qayta tinglash uchun karnay tugmasini bosing. Bosqichni qaytadan o'ynab ko'ring."
+          score={score}
+          primary={{ label: 'Qayta urinish', onClick: () => startStage(currentStageLevel) }}
+          secondary={{ label: 'Bosqichlar', onClick: () => setGameState('stage_select') }}
+        />
+      )}
+    </GameScreen>
   );
 };
 

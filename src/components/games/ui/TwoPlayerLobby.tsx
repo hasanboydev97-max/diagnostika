@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { Users, Plus, LogIn, ArrowLeft, Copy, Loader2 } from 'lucide-react';
+import { ArrowLeft, Copy, Loader2, Check } from 'lucide-react';
 import { toast } from 'sonner';
 import type { RoomState } from '../../../lib/gameRoom';
+import { Panel } from '../kit/GameKit';
+import { PressButton } from '../journey/PressButton';
 
 interface Props {
   status: 'idle' | 'connecting' | 'waiting' | 'playing' | 'closed';
@@ -17,72 +18,81 @@ interface Props {
   note?: string;
 }
 
+const input = 'h-13 w-full rounded-2xl border-2 border-line bg-paper px-4 text-base font-semibold outline-none transition-colors placeholder:font-normal placeholder:text-muted/70 focus:border-ink focus:bg-white';
+
 /** 2 kishilik o'yin uchun umumiy lobby: xona ochish (PIN olish) yoki PIN bilan qo'shilish */
 export default function TwoPlayerLobby({ status, state, error, playerName, onNameChange, onCreate, onJoin, onBack, note }: Props) {
   const [pin, setPin] = useState('');
+  const [copied, setCopied] = useState(false);
   const waiting = status === 'waiting' && state;
   const busy = status === 'connecting';
+  const named = playerName.trim().length > 0;
 
   const copyPin = async () => {
     if (!state) return;
-    try { await navigator.clipboard.writeText(state.pin); toast.success('PIN nusxalandi'); } catch { /* ruxsat yo'q */ }
+    try {
+      await navigator.clipboard.writeText(state.pin);
+      setCopied(true);
+      toast.success('PIN nusxalandi');
+      setTimeout(() => setCopied(false), 1800);
+    } catch { /* ruxsat yo'q */ }
   };
 
   return (
-    <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}
-      className="w-full max-w-md rounded-3xl border border-slate-200/80 bg-white/95 p-6 shadow-[0_24px_60px_-30px_rgba(15,23,42,0.35)] backdrop-blur-xl md:p-8">
-      <button onClick={onBack} className="mb-4 flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer">
-        <ArrowLeft className="h-4 w-4" /> Orqaga
+    <section className="w-full max-w-md">
+      <button type="button" onClick={onBack}
+        className="mb-3 flex h-10 items-center gap-1.5 rounded-xl px-2 text-sm font-semibold text-muted hover:bg-white hover:text-graphite focus-visible:outline-2 focus-visible:outline-ink cursor-pointer">
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" />Yakka o'yinga qaytish
       </button>
 
-      <div className="mb-6 text-center">
-        <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white shadow-md">
-          <Users className="h-7 w-7" />
-        </div>
-        <h2 className="text-xl font-semibold tracking-tight text-slate-900">Do'st bilan onlayn</h2>
-        <p className="mt-1 text-xs text-slate-500">Biringiz xona ochadi, ikkinchingiz PIN kod bilan qo'shiladi.</p>
-      </div>
-
       {waiting ? (
-        <div className="text-center" role="status" aria-live="polite">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Xona PIN kodi</p>
-          <button onClick={copyPin} className="mx-auto mt-2 flex items-center gap-3 rounded-2xl border-2 border-dashed border-indigo-300 bg-indigo-50 px-6 py-3 cursor-pointer" aria-label={`PIN ${state.pin}, nusxalash`}>
-            <span className="font-mono text-4xl font-bold tracking-[0.3em] text-indigo-700">{state.pin}</span>
-            <Copy className="h-5 w-5 text-indigo-400" />
-          </button>
-          <p className="mt-5 flex items-center justify-center gap-2 text-sm text-slate-600">
-            <Loader2 className="h-4 w-4 animate-spin text-indigo-500" /> Raqib kutilmoqda…
+        <Panel className="p-6 text-center sm:p-8">
+          <h2 className="font-display text-2xl font-semibold tracking-tight">Xona tayyor</h2>
+          <p className="mt-1 text-base text-muted">Do'stingiz shu o'yinda «Do'st bilan bellashuv»ni bosib, quyidagi kodni kiritsin.</p>
+          <div className="mt-6 flex justify-center gap-2" aria-label={`PIN kod ${state.pin.split('').join(' ')}`}>
+            {state.pin.split('').map((d, i) => (
+              <span key={i} aria-hidden="true" className="flex h-16 w-12 items-center justify-center rounded-2xl border-2 border-line bg-paper font-display text-4xl font-semibold text-ink" style={{ boxShadow: '0 4px 0 #D5DCE6' }}>{d}</span>
+            ))}
+          </div>
+          <PressButton className="mx-auto mt-5 max-w-56" size="md" variant="quiet" onClick={copyPin}>
+            {copied ? <Check className="h-4 w-4 text-tick" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}{copied ? 'Nusxalandi' : 'Kodni nusxalash'}
+          </PressButton>
+          <p className="mt-6 flex items-center justify-center gap-2 text-base font-semibold text-graphite" role="status" aria-live="polite">
+            <Loader2 className="h-5 w-5 animate-spin text-ink" aria-hidden="true" />Raqib kutilmoqda
           </p>
-          <p className="mt-2 text-xs text-slate-400">Do'stingiz shu o'yinda "Do'st bilan" bo'limiga kirib, shu kodni kiritsin.</p>
-        </div>
+          {note && <p className="mt-2 text-sm text-muted">{note}</p>}
+        </Panel>
       ) : (
         <div className="space-y-4">
-          <label className="block">
-            <span className="mb-1.5 block text-xs font-semibold text-slate-600">Ismingiz</span>
-            <input value={playerName} onChange={e => onNameChange(e.target.value)} maxLength={30} placeholder="Ism"
-              className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-4 focus:ring-indigo-100" />
-          </label>
+          <Panel className="p-5 sm:p-6">
+            <h2 className="font-display text-2xl font-semibold tracking-tight">Do'st bilan bellashuv</h2>
+            <p className="mt-1 text-base text-muted">Biringiz xona ochadi, ikkinchingiz uning kodi bilan qo'shiladi.</p>
+            <label className="mt-5 block">
+              <span className="mb-1.5 block text-sm font-semibold">Ismingiz</span>
+              <input value={playerName} onChange={e => onNameChange(e.target.value)} maxLength={30} placeholder="Ali Valiyev" autoComplete="name" className={input} />
+            </label>
+            <PressButton className="mt-4" onClick={onCreate} disabled={busy || !named}>
+              {busy && <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />}Xona ochish
+            </PressButton>
+            {note && <p className="mt-3 text-sm text-muted">{note}</p>}
+          </Panel>
 
-          <button onClick={onCreate} disabled={busy || !playerName.trim()}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-slate-900 py-3.5 text-sm font-semibold text-white transition hover:bg-black disabled:opacity-40 cursor-pointer">
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} Xona ochish
-          </button>
-
-          <div className="flex items-center gap-3 text-xs text-slate-400"><span className="h-px flex-1 bg-slate-200" /> yoki <span className="h-px flex-1 bg-slate-200" /></div>
-
-          <form className="flex gap-2" onSubmit={e => { e.preventDefault(); if (pin.trim() && playerName.trim()) onJoin(pin); }}>
-            <input value={pin} onChange={e => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" placeholder="PIN kod" aria-label="PIN kod"
-              className="min-w-0 flex-1 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-center font-mono text-lg font-semibold tracking-[0.25em] outline-none focus:border-indigo-400 focus:bg-white focus:ring-4 focus:ring-indigo-100" />
-            <button type="submit" disabled={busy || pin.length < 4 || !playerName.trim()}
-              className="flex items-center gap-1.5 rounded-2xl bg-indigo-600 px-4 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-40 cursor-pointer">
-              <LogIn className="h-4 w-4" /> Qo'shilish
-            </button>
-          </form>
-          {note && <p className="text-center text-xs text-slate-400">{note}</p>}
+          <Panel className="p-5 sm:p-6">
+            <form onSubmit={e => { e.preventDefault(); if (pin.length >= 4 && named) onJoin(pin); }}>
+              <h2 className="font-display text-xl font-semibold">Kod bilan qo'shilish</h2>
+              <label className="mt-3 block">
+                <span className="sr-only">PIN kod</span>
+                <input value={pin} onChange={e => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" placeholder="000000"
+                  className="h-16 w-full rounded-2xl border-2 border-line bg-paper text-center font-display text-3xl font-semibold tracking-[0.4em] outline-none transition-colors placeholder:text-line focus:border-ink focus:bg-white" />
+              </label>
+              <PressButton type="submit" className="mt-4" variant="quiet" disabled={busy || pin.length < 4 || !named}>Qo'shilish</PressButton>
+              {!named && <p className="mt-2 text-sm text-muted">Avval yuqorida ismingizni yozing.</p>}
+            </form>
+          </Panel>
         </div>
       )}
 
-      {error && <p className="mt-4 rounded-xl bg-rose-50 px-3 py-2 text-center text-xs font-medium text-rose-700" role="alert">{error}</p>}
-    </motion.section>
+      {error && <p className="mt-4 rounded-2xl border-2 border-pen/25 bg-pen-soft px-4 py-3 text-sm font-semibold text-pen" role="alert">{error}</p>}
+    </section>
   );
 }
