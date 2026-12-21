@@ -515,3 +515,6 @@
   -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
   mask-image: linear-gradient(to bottom, #000 55%, transparent);
 }
+
+/* O'yinlar yo'li: joriy bosqich ustidagi «Boshlash» pufakchasi sekin tebranadi */
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Star, RotateCcw, Check, X } from 'lucide-react';
 import GameHeader from '../../components/games/ui/GameHeader';
 import { Button, Field } from '../../components/ui';
+import { finishStage } from '../../lib/journey';
 import { gameSound } from '../../utils/gameSound';
 import { recordGameAnswer, markGameStart, defaultPlayerName } from '../../lib/gameClass';
 import {
@@ -180,6 +181,7 @@ export default function Penalty() {
   useEffect(() => {
     if (phase !== 'finished') return;
     if (goals >= 7) gameSound.playVictory(); else gameSound.playGameOver();
+    finishStage('penalty', starsFor(goals));
     if (points > best) { setBest(points); localStorage.setItem(BEST_KEY, String(points)); }
     if (points > 0 && name.trim()) {
       fetch(`${API_URL}/games/score`, {

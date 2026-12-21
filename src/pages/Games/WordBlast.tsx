@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Trophy, Clock, Target, Flame, Heart, ChevronRight } from 'lucide-react';
 import { toast } from 'sonner';
 import confetti from 'canvas-confetti';
+import { finishStage, starsFromScore } from '../../lib/journey';
 import { gameSound } from '../../utils/gameSound';
 import { BLAST_ROUNDS, type GameRound } from '../../data/games/wordBlast';
 import { useGameContent } from '../../hooks/useGameContent';
@@ -98,6 +99,7 @@ const WordBlast = () => {
     if (timerRef.current) clearInterval(timerRef.current);
     setGameState('gameover');
     gameSound.playVictory();
+    finishStage('word-blast', starsFromScore('word-blast', scoreRef.current));
     confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
     if (nameRef.current) saveScore(scoreRef.current, nameRef.current);
   }, []);

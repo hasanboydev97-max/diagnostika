@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Trophy, Clock, Flame, ChevronRight, Brain, Heart, RotateCcw, Check } from 'lucide-react';
 import { toast } from 'sonner';
 import confetti from 'canvas-confetti';
+import { finishStage, starsFromScore } from '../../lib/journey';
 import { gameSound } from '../../utils/gameSound';
 import { FORMULA_DATABASE, type FormulaItem } from '../../data/games/formulaChain';
 import { useGameContent } from '../../hooks/useGameContent';
@@ -106,6 +107,7 @@ const FormulaChain = () => {
     if (timerRef.current) clearInterval(timerRef.current);
     setGameState('gameover');
     gameSound.playVictory();
+    finishStage('formula-chain', starsFromScore('formula-chain', scoreRef.current));
     confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
     if (nameRef.current) {
       saveScore(scoreRef.current, nameRef.current);

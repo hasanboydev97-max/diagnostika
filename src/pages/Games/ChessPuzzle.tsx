@@ -4,6 +4,7 @@ import { Chess, type Move, type Square } from 'chess.js';
 import { Lightbulb, RotateCcw, ChevronRight, Star, Sparkles, ExternalLink, Check, X, Loader2 } from 'lucide-react';
 import MeshGradient from '../../components/ui/MeshGradient';
 import GameHeader from '../../components/games/ui/GameHeader';
+import { finishStage } from '../../lib/journey';
 import { gameSound } from '../../utils/gameSound';
 import { fetchDailyChessPuzzle } from '../../services/chessPuzzleService';
 import { CHESS_PUZZLES } from '../../games/chess/puzzles';
@@ -120,6 +121,7 @@ export const ChessPuzzle = () => {
     record(mistakes === 0);
     gameSound.playVictory();
     const stars = mistakes === 0 && hints === 0 ? 3 : mistakes + hints <= 2 ? 2 : 1;
+    finishStage('chess-puzzle', stars);
     setProgress(prev => {
       const next = { ...prev, [active.id]: Math.max(prev[active.id] || 0, stars) };
       localStorage.setItem(PROGRESS_KEY, JSON.stringify(next));

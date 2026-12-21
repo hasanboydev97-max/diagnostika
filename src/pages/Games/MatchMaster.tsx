@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Trophy, Clock, Flame, Grid, Sparkles, ChevronRight, Check } from 'lucide-react';
 import { toast } from 'sonner';
 import confetti from 'canvas-confetti';
+import { finishStage, starsFromScore } from '../../lib/journey';
 import { gameSound } from '../../utils/gameSound';
 import { MATCH_DATABASE, type MatchPair } from '../../data/games/matchMaster';
 import { useGameContent } from '../../hooks/useGameContent';
@@ -119,6 +120,7 @@ const MatchMaster = () => {
     if (timerRef.current) clearInterval(timerRef.current);
     setGameState('gameover');
     gameSound.playVictory();
+    finishStage('match-master', starsFromScore('match-master', scoreRef.current));
     confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
     if (nameRef.current) saveScore(scoreRef.current, nameRef.current);
   }, []);

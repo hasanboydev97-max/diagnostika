@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import MeshGradient from '../../components/ui/MeshGradient';
 import GameHeader, { HeaderStat } from '../../components/games/ui/GameHeader';
 import GameIcon from '../../components/games/ui/GameIcon';
+import { finishStage } from '../../lib/journey';
 import { gameSound } from '../../utils/gameSound';
 import {
   initialBoard, legalMoves, applyMove, chooseMove, gameResult, countPieces, isQuietKingMove,
@@ -104,10 +105,12 @@ export default function Shashka() {
         return next;
       });
       gameSound.playVictory();
+      finishStage('shashka', stars);
       confetti({ particleCount: 140, spread: 90, origin: { y: 0.55 } });
       setPhase('victory');
     } else if (result === 'b') {
       gameSound.playGameOver();
+      finishStage('shashka', 0);
       setPhase('defeat');
     } else {
       gameSound.playStart();

@@ -4,6 +4,7 @@ import { Trophy, Clock, Heart, RefreshCw, Star, Lock, Play, Music, Delete } from
 import { toast } from 'sonner';
 import MeshGradient from '../../components/ui/MeshGradient';
 import confetti from 'canvas-confetti';
+import { finishStage } from '../../lib/journey';
 import { gameSound } from '../../utils/gameSound';
 import { fetchAudioSpellingWord, type AudioSpellingItem } from '../../services/dictionaryService';
 import { SPELLING_WORDS_LIST } from '../../data/games/spellingBee';
@@ -141,6 +142,7 @@ export const SpellingBee = () => {
     } catch (_) {}
 
     gameSound.playVictory();
+    finishStage('spelling-bee', earnedStars);
     confetti({ particleCount: 130, spread: 90, origin: { y: 0.5 } });
     setGameState('stage_victory');
   }, [unlockedStageLevel, stageStars]);
@@ -148,6 +150,7 @@ export const SpellingBee = () => {
   const endGameover = useCallback(() => {
     if (timerRef.current) clearInterval(timerRef.current);
     gameSound.playGameOver();
+    finishStage('spelling-bee', 0);
     setGameState('gameover');
   }, []);
 

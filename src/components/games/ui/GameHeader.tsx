@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, Volume2, VolumeX } from 'lucide-react';
 import GameIcon from './GameIcon';
 import { gameMeta } from './gameCatalog';
+import { activeStage } from '../../../lib/journey';
 
 interface GameHeaderProps {
   gameId: string;
@@ -22,6 +23,9 @@ interface GameHeaderProps {
 export default function GameHeader({ gameId, muted, onToggleMute, children, backTo = '/games' }: GameHeaderProps) {
   const navigate = useNavigate();
   const meta = gameMeta(gameId);
+  // Yo'ldan boshlangan bo'lsa: bosqich raqami ko'rinadi, orqaga — yo'lga
+  const stage = activeStage();
+  const inStage = stage?.gameId === gameId ? stage : undefined;
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white">
@@ -29,17 +33,17 @@ export default function GameHeader({ gameId, muted, onToggleMute, children, back
         <button
           onClick={() => navigate(backTo)}
           className="group flex h-10 items-center gap-1 rounded-xl pl-1.5 pr-3 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 cursor-pointer"
-          aria-label="O'yinlar ro'yxatiga qaytish"
+          aria-label={inStage ? "Yo'lga qaytish" : "O'yinlar ro'yxatiga qaytish"}
         >
           <ChevronLeft className="h-5 w-5 transition-transform group-hover:-translate-x-0.5" />
-          <span className="hidden sm:inline">O'yinlar</span>
+          <span className="hidden sm:inline">{inStage ? "Yo'l" : "O'yinlar"}</span>
         </button>
 
         <div className="flex min-w-0 flex-1 items-center gap-2.5">
           <GameIcon gameId={gameId} size="sm" />
           <div className="min-w-0">
             <h1 className="truncate text-[15px] font-semibold leading-tight tracking-tight text-slate-900">{meta?.title || ''}</h1>
-            {meta?.tag && <p className="hidden truncate text-xs text-slate-500 sm:block">{meta.tag}</p>}
+            {inStage ? <p className="truncate text-xs font-semibold text-ink">{inStage.id}-bosqich</p> : meta?.tag && <p className="hidden truncate text-xs text-slate-500 sm:block">{meta.tag}</p>}
           </div>
         </div>
 

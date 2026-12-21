@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Star, RotateCcw, Plus, Minus, MapPin } from 'lucide-react';
 import GameHeader from '../../components/games/ui/GameHeader';
 import { Button, Field } from '../../components/ui';
+import { finishStage } from '../../lib/journey';
 import { gameSound } from '../../utils/gameSound';
 import { recordGameAnswer, markGameStart, defaultPlayerName } from '../../lib/gameClass';
 import {
@@ -185,6 +186,7 @@ export default function GlobePin() {
   useEffect(() => {
     if (phase !== 'finished') return;
     if (starsFor(total) >= 2) gameSound.playVictory(); else gameSound.playGameOver();
+    finishStage('globe-pin', starsFor(total));
     if (total > best) { setBest(total); localStorage.setItem(BEST_KEY, String(total)); }
     if (total > 0 && name.trim()) {
       fetch(`${API_URL}/games/score`, {

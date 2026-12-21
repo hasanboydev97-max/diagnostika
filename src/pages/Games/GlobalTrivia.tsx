@@ -4,6 +4,7 @@ import { Trophy, Clock, Heart, RefreshCw, Star, Lock, Play } from 'lucide-react'
 import { toast } from 'sonner';
 import MeshGradient from '../../components/ui/MeshGradient';
 import confetti from 'canvas-confetti';
+import { finishStage } from '../../lib/journey';
 import { gameSound } from '../../utils/gameSound';
 import { fetchOpenTriviaQuestions, type TriviaQuestion } from '../../services/openTriviaService';
 import { recordGameAnswer, answerMeta, defaultPlayerName } from '../../lib/gameClass';
@@ -88,6 +89,7 @@ export const GlobalTrivia = () => {
     } catch (_) {}
 
     gameSound.playVictory();
+    finishStage('global-trivia', earnedStars);
     confetti({ particleCount: 130, spread: 90, origin: { y: 0.5 } });
     setGameState('stage_victory');
   }, [unlockedStageLevel, stageStars]);
@@ -95,6 +97,7 @@ export const GlobalTrivia = () => {
   const endGameover = useCallback(() => {
     if (timerRef.current) clearInterval(timerRef.current);
     gameSound.playGameOver();
+    finishStage('global-trivia', 0);
     setGameState('gameover');
   }, []);
 

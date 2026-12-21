@@ -4,6 +4,7 @@ import { Trophy, Clock, Heart, RefreshCw, Star, Lock, Play } from 'lucide-react'
 import { toast } from 'sonner';
 import MeshGradient from '../../components/ui/MeshGradient';
 import confetti from 'canvas-confetti';
+import { finishStage } from '../../lib/journey';
 import { gameSound } from '../../utils/gameSound';
 import { fetchCountriesQuizData, type CountryQuizItem } from '../../services/countriesService';
 import { recordGameAnswer, answerMeta, defaultPlayerName } from '../../lib/gameClass';
@@ -84,6 +85,7 @@ export const FlagQuiz = () => {
     } catch (_) {}
 
     gameSound.playVictory();
+    finishStage('flag-quiz', earnedStars);
     confetti({ particleCount: 130, spread: 90, origin: { y: 0.5 } });
     setGameState('stage_victory');
   }, [unlockedStageLevel, stageStars]);
@@ -91,6 +93,7 @@ export const FlagQuiz = () => {
   const endGameover = useCallback(() => {
     if (timerRef.current) clearInterval(timerRef.current);
     gameSound.playGameOver();
+    finishStage('flag-quiz', 0);
     setGameState('gameover');
   }, []);
 

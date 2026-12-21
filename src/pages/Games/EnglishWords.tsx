@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { WORD_BANK, type WordPair } from '../../data/games/englishWords';
 import { useGameContent } from '../../hooks/useGameContent';
 import { recordGameAnswer, answerMeta, defaultPlayerName } from '../../lib/gameClass';
+import { finishStage } from '../../lib/journey';
 import { gameSound } from '../../utils/gameSound';
 import GameHeader, { HeaderStat } from '../../components/games/ui/GameHeader';
 
@@ -128,6 +129,7 @@ const EnglishWords = () => {
     const s = finalScore ?? scoreRef.current;
     const n = name ?? nameRef.current;
     if (livesRef.current > 0 && s > 0) gameSound.playVictory(); else gameSound.playGameOver();
+    finishStage('english-words', livesRef.current > 0 && s > 0 ? Math.min(3, Math.max(1, livesRef.current)) : 0);
     setGameState('gameover');
     fetchLeaderboard();
     saveScore(s, n);

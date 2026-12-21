@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Star, RotateCcw, Power, Check } from 'lucide-react';
 import GameHeader from '../../components/games/ui/GameHeader';
 import { Button, Field } from '../../components/ui';
+import { finishStage } from '../../lib/journey';
 import { gameSound } from '../../utils/gameSound';
 import { recordGameAnswer, markGameStart, defaultPlayerName } from '../../lib/gameClass';
 import { ACTION_POINTS, MAX_POINTS, SLOT_NAMES, STEPS, nameOptions, starsFor, type PartId, type SlotId } from '../../games/pc/engine';
@@ -148,6 +149,7 @@ export default function PcBuild() {
   useEffect(() => {
     if (phase !== 'finished') return;
     if (starsFor(mistakes) >= 2) gameSound.playVictory(); else gameSound.playGameOver();
+    finishStage('pc-build', starsFor(mistakes));
     if (points > best) { setBest(points); localStorage.setItem(BEST_KEY, String(points)); }
     if (points > 0 && name.trim()) {
       fetch(`${API_URL}/games/score`, {

@@ -4,6 +4,7 @@ import { Trophy, Clock, Heart, RefreshCw, Star, Lock, Play, Flame } from 'lucide
 import { toast } from 'sonner';
 import MeshGradient from '../../components/ui/MeshGradient';
 import confetti from 'canvas-confetti';
+import { finishStage } from '../../lib/journey';
 import { gameSound } from '../../utils/gameSound';
 import GameHeader, { HeaderStat } from '../../components/games/ui/GameHeader';
 import { defaultPlayerName, recordGameAnswer } from '../../lib/gameClass';
@@ -148,6 +149,7 @@ export const MathNinja = () => {
     } catch (_) {}
 
     gameSound.playVictory();
+    finishStage('math-ninja', earnedStars);
     confetti({ particleCount: 120, spread: 80, origin: { y: 0.5 } });
     setGameState('stage_victory');
   }, [unlockedStageLevel, stageStars]);
@@ -155,6 +157,7 @@ export const MathNinja = () => {
   const endGameover = useCallback(() => {
     if (timerRef.current) clearInterval(timerRef.current);
     gameSound.playGameOver();
+    finishStage('math-ninja', 0);
     setGameState('gameover');
   }, []);
 

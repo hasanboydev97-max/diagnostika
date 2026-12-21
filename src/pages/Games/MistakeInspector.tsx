@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Trophy, Clock, Heart, Flame, Search, ShieldAlert, CheckCircle2, AlertTriangle, ChevronRight } from 'lucide-react';
 import { toast } from 'sonner';
 import confetti from 'canvas-confetti';
+import { finishStage, starsFromScore } from '../../lib/journey';
 import { gameSound } from '../../utils/gameSound';
 import FormattedText from '../../components/FormattedText';
 import { pickFresh } from '../../games/common/pickFresh';
@@ -97,6 +98,7 @@ const MistakeInspector = () => {
     if (timerRef.current) clearInterval(timerRef.current);
     setGameState('gameover');
     gameSound.playVictory();
+    finishStage('mistake-inspector', starsFromScore('mistake-inspector', scoreRef.current));
     confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
     if (nameRef.current) saveScore(scoreRef.current, nameRef.current);
   }, []);

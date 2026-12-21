@@ -70,3 +70,37 @@ export const getLeaderboard = async (req, res) => {
     return res.status(500).json({ message: 'Server xatosi' });
   }
 };
+
+// ─── GET /api/games/leaderboard ───────────────────────────────────────────
+// Umumiy reyting: o'yinlar balli bir-biriga teng emas (globus 10 000 gacha, so'zlar bir necha yuz),
+// shuning uchun har o'yinda o'yinchi balli o'sha o'yindagi eng yaxshi natijaga nisbatan 0–1000 ga keltiriladi
+// va o'yinlar bo'yicha qo'shiladi. Ko'p o'yinda yaxshi o'ynagan yuqoriga chiqadi.
+export function rankOverall(records, limit = 100) {
+  const top = {};
+  for (const r of records) top[r.gameId] = Math.max(top[r.gameId] || 0, r.score);
+  const players = new Map();
+  for (const r of records) {
+    if (!(r.score > 0) || !top[r.gameId]) continue;
+    const p = players.get(r.playerName) || { playerName: r.playerName, points: 0, games: 0 };
+    p.points += Math.round((1000 * r.score) / top[r.gameId]);
+    p.games += 1;
+    players.set(r.playerName, p);
+  }
+  return [...players.values()]
+    .sort((a, b) => b.points - a.points || b.games - a.games || a.playerName.localeCompare(b.playerName))
+    .slice(0, limit);
+}
+
+export const getOverallLeaderboard = async (_req, res) => {
+  try {
+    const records = await GameRecord
+      .find({ gameId: { $in: ALLOWED_GAME_IDS }, score: { $gt: 0 } })
+      .select('playerName gameId score -_id')
+      .limit(50000)
+      .lean();
+    return res.status(200).json(rankOverall(records));
+  } catch (error) {
+    console.error('[Games] getOverallLeaderboard error:', error);
+    return res.status(500).json({ message: 'Server xatosi' });
+  }
+};

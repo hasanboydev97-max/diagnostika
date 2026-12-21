@@ -48,6 +48,7 @@ const GlobePin = lazy(() => import('./pages/Games/GlobePin'));
 const PcBuild = lazy(() => import('./pages/Games/PcBuild'));
 
 import PwaInstallPrompt from './components/PwaInstallPrompt';
+import StageResultSheet from './components/games/journey/StageResultSheet';
 
 const RouteLoader = () => (
   <div className="min-h-screen bg-[#fdfdfd] flex items-center justify-center">
@@ -63,6 +64,7 @@ function App() {
     <MotionConfig reducedMotion="user">
     <BrowserRouter>
       <PwaInstallPrompt />
+      <StageResultSheet />
       <ErrorBoundary>
         <Suspense fallback={<RouteLoader />}>
           <Routes>

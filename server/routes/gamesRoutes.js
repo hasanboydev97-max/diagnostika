@@ -1,6 +1,6 @@
 import express from 'express';
 import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
-import { submitScore, getLeaderboard } from '../controllers/gamesController.js';
+import { submitScore, getLeaderboard, getOverallLeaderboard } from '../controllers/gamesController.js';
 import {
   getGameContent,
   listContent,
@@ -56,6 +56,7 @@ const aiSuggestLimiter = rateLimit({
 });
 
 router.post('/score', scoreIpLimiter, scoreLimiter, submitScore);
+router.get('/leaderboard', getOverallLeaderboard);
 router.get('/leaderboard/:gameId', getLeaderboard);
 
 // O'yin kontenti (ochiq — o'quvchilar login'siz o'ynaydi)
