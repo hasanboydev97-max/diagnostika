@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Trophy, Star, Lock, Play, Crown, HeartCrack, Handshake, Lightbulb, Swords, RotateCcw, Bot, User,
+  Trophy, Star, Lock, Play, Crown, HeartCrack, Handshake, Lightbulb, Swords, RotateCcw, Bot, User, Users, Smartphone, Flag, Wifi, WifiOff,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { toast } from 'sonner';
@@ -15,6 +15,8 @@ import {
   SIZE, type Board, type Move, type Pos, type Side, type Piece,
 } from '../../games/shashka/engine';
 import { defaultPlayerName } from '../../lib/gameClass';
+import { useGameRoom } from '../../lib/gameRoom';
+import TwoPlayerLobby from '../../components/games/ui/TwoPlayerLobby';
 
 /* ─────────────────────────────────────────────────────────────────────────────
  * Shashka — o'zbek/rus qoidalari (ketma-ket urish, uzoq yuradigan dama, majburiy urish).
@@ -34,13 +36,24 @@ const FILES = 'abcdefgh';
 const sq = (p: Pos) => `${FILES[p.c]}${SIZE - p.r}`;
 const same = (a: Pos | null | undefined, b: Pos | null | undefined) => !!a && !!b && a.r === b.r && a.c === b.c;
 
-type Phase = 'stage_select' | 'playing' | 'victory' | 'defeat' | 'draw';
+type Phase = 'stage_select' | 'lobby' | 'playing' | 'victory' | 'defeat' | 'draw';
+/** ai — kompyuterga qarshi; local — bitta qurilmada 2 kishi; online — PIN orqali do'st bilan */
+type Mode = 'ai' | 'local' | 'online';
+const SIDE_NAME: Record<Side, string> = { w: 'Oqlar', b: 'Qoralar' };
+/** Tarmoqdan kelgan yurishni haqiqiy yurishlar ro'yxatidan topadi (soxta yurish o'tmasin) */
+const matchMove = (board: Board, side: Side, m: Move | null | undefined) =>
+  m && Array.isArray(m.path) ? legalMoves(board, side).find(x => same(x.from, m.from) && x.path.length === m.path.length && x.path.every((p, i) => same(p, m.path[i]))) ?? null : null;
 
 /** Yurish jarayoni (o'yinchi zanjirni bosqichma-bosqich bosadi yoki AI sakrashlari animatsiyasi) */
 interface InProgress { origin: Pos; candidates: Move[]; step: number }
 
 export default function Shashka() {
   const [phase, setPhase] = useState<Phase>('stage_select');
+  const [mode, setMode] = useState<Mode>('ai');
+  const [mySide, setMySide] = useState<Side>('w');
+  const [winner, setWinner] = useState<Side | null>(null);
+  const [resigned, setResigned] = useState(false);
+  const [rematchAsked, setRematchAsked] = useState<'me' | 'opp' | null>(null);
   const [playerName, setPlayerName] = useState(defaultPlayerName);
   const [level, setLevel] = useState(1);
   const [progress, setProgress] = useState<{ unlocked: number; stars: Record<number, number> }>(() => {
@@ -63,10 +76,13 @@ export default function Shashka() {
   const [hintsLeft, setHintsLeft] = useState(3);
   const [message, setMessage] = useState("Oq donalar sizniki. Birinchi yurish — sizdan.");
   const [earnedStars, setEarnedStars] = useState(0);
-  const thinking = turn === 'b' && phase === 'playing';
   const gameIdRef = useRef(0);
+  const humanTurn = phase === 'playing' && (mode === 'local' || turn === (mode === 'online' ? mySide : 'w'));
+  const thinking = phase === 'playing' && !humanTurn;
+  const flip = mode === 'online' && mySide === 'b';
+  const bottomSide: Side = flip ? 'b' : 'w';
 
-  const playerMoves = useMemo(() => (turn === 'w' && phase === 'playing' ? legalMoves(board, 'w') : []), [board, turn, phase]);
+  const playerMoves = useMemo(() => (humanTurn ? legalMoves(board, turn) : []), [board, turn, humanTurn]);
   const mustCapture = playerMoves.length > 0 && playerMoves[0].captured.length > 0;
   const movablePieces = useMemo(() => new Set(playerMoves.map(m => `${m.from.r},${m.from.c}`)), [playerMoves]);
   const counts = useMemo(() => countPieces(board), [board]);
@@ -92,6 +108,19 @@ export default function Shashka() {
 
   // ─── Yurishni yakunlash va natijani tekshirish ───
   const finishGame = useCallback((result: 'w' | 'b' | 'draw', finalBoard: Board) => {
+    if (mode !== 'ai') {
+      setWinner(result === 'draw' ? null : result);
+      if (result === 'draw') { gameSound.playStart(); setPhase('draw'); return; }
+      if (mode === 'local' || result === mySide) {
+        gameSound.playVictory();
+        confetti({ particleCount: 140, spread: 90, origin: { y: 0.55 } });
+        setPhase('victory');
+      } else {
+        gameSound.playGameOver();
+        setPhase('defeat');
+      }
+      return;
+    }
     if (result === 'w') {
       const left = countPieces(finalBoard).w;
       const stars = left >= 8 ? 3 : left >= 5 ? 2 : 1;
@@ -116,7 +145,7 @@ export default function Shashka() {
       gameSound.playStart();
       setPhase('draw');
     }
-  }, [level]);
+  }, [level, mode, mySide]);
 
   const commitMove = useCallback((m: Move, side: Side) => {
     const before = board;
@@ -136,7 +165,15 @@ export default function Shashka() {
     const result = gameResult(after, next, quiet);
     if (result) { finishGame(result, after); return; }
 
-    if (side === 'w') {
+    const nextMoves = legalMoves(after, next);
+    if (mode === 'local') {
+      setMessage(promoted ? `Dama! ${SIDE_NAME[next]} navbati.` : nextMoves[0]?.captured.length
+        ? `${SIDE_NAME[next]}: urish majburiy.` : `${SIDE_NAME[next]} navbati.`);
+    } else if (mode === 'online') {
+      if (side === mySide) setMessage(promoted ? "Dama! Endi raqib navbati." : 'Raqib yurishi kutilmoqda…');
+      else setMessage(m.captured.length ? `Raqib ${m.captured.length} ta donangizni urdi.`
+        : nextMoves[0]?.captured.length ? 'Urish majburiy — belgilangan donalardan biri bilan uring.' : 'Sizning navbatingiz.');
+    } else if (side === 'w') {
       setMessage(promoted ? "Dama! Endi u diagonal bo'ylab uzoqqa yuradi." : m.captured.length > 1
         ? `Ajoyib! Bir yurishda ${m.captured.length} ta dona urildi.` : 'Raqib o\'ylamoqda…');
     } else {
@@ -146,32 +183,89 @@ export default function Shashka() {
         : playerNext[0]?.captured.length ? 'Urish majburiy — belgilangan donalardan biri bilan uring.' : 'Sizning navbatingiz.');
     }
     setTurn(next);
-  }, [board, quietPlies, finishGame]);
+  }, [board, quietPlies, finishGame, mode, mySide]);
+
+  // ─── Raqib yurishini sakrashma-sakrash ko'rsatish (AI yoki tarmoqdagi do'st) ───
+  const playHops = async (m: Move, side: Side, gid: number) => {
+    for (let i = 1; i <= m.path.length; i++) {
+      if (gid !== gameIdRef.current) return;
+      setAiHop({ origin: m.from, candidates: [m], step: i });
+      if (m.captured.length) gameSound.playCorrect(); else gameSound.playMove();
+      await new Promise(r => setTimeout(r, HOP_MS));
+    }
+    if (gid === gameIdRef.current) commitMove(m, side);
+  };
+  const latest = useRef({ board, turn, playHops, mode, phase });
+  latest.current = { board, turn, playHops, mode, phase };
+
+  // ─── Onlayn xona ───
+  const resetBoard = () => {
+    gameIdRef.current++;
+    setBoard(initialBoard());
+    setTurn('w');
+    setQuietPlies(0);
+    setSelection(null);
+    setAiHop(null);
+    setLastMove(null);
+    setHint(null);
+    setWinner(null);
+    setResigned(false);
+    setRematchAsked(null);
+  };
+  const room = useGameRoom<Move>('shashka', {
+    onStart: st => {
+      const side: Side = st.turn === seatRef.current ? 'w' : 'b';
+      resetBoard();
+      setMySide(side);
+      setMode('online');
+      setMessage(side === 'w' ? "Siz oq donalardasiz — birinchi yurish sizdan." : "Siz qora donalardasiz. Raqib birinchi yuradi.");
+      gameSound.playStart();
+      setPhase('playing');
+    },
+    onMove: m => {
+      const { board: b, turn: t, playHops: play, phase: ph } = latest.current;
+      const legal = matchMove(b, t, m);
+      if (ph !== 'playing' || !legal) { toast.error("Raqibdan noto'g'ri yurish keldi"); return; }
+      play(legal, t, gameIdRef.current);
+    },
+    onEvent: e => {
+      if (e.type === 'resign' && latest.current.phase === 'playing') {
+        setResigned(true);
+        toast.success('Raqib taslim bo\'ldi');
+        finishGame(mySideRef.current, latest.current.board);
+      }
+    },
+    onRematchRequest: () => { setRematchAsked('opp'); toast('Raqib yana o\'ynashni taklif qilmoqda'); },
+    onClosed: reason => {
+      toast.error(reason);
+      gameIdRef.current++;
+      setMode('ai');
+      setPhase('stage_select');
+    },
+  });
+  const seatRef = useRef(0);
+  seatRef.current = room.seat;
+  const mySideRef = useRef<Side>('w');
+  mySideRef.current = mySide;
 
   // ─── Raqib (AI) yurishi: hisoblash, keyin sakrashlarni birma-bir ko'rsatish ───
   useEffect(() => {
-    if (turn !== 'b' || phase !== 'playing') return;
+    if (mode !== 'ai' || turn !== 'b' || phase !== 'playing') return;
     const gid = gameIdRef.current;
-    let cancelled = false;
-    const timer = setTimeout(async () => {
+    const timer = setTimeout(() => {
       const m = chooseMove(board, 'b', level);
-      if (cancelled || gid !== gameIdRef.current) return;
+      if (gid !== gameIdRef.current) return;
       if (!m) { finishGame('w', board); return; }
-      for (let i = 1; i <= m.path.length; i++) {
-        if (cancelled || gid !== gameIdRef.current) return;
-        setAiHop({ origin: m.from, candidates: [m], step: i });
-        if (m.captured.length) gameSound.playCorrect(); else gameSound.playMove();
-        await new Promise(r => setTimeout(r, HOP_MS));
-      }
-      if (!cancelled && gid === gameIdRef.current) commitMove(m, 'b');
+      playHops(m, 'b', gid);
     }, 380);
-    return () => { cancelled = true; clearTimeout(timer); };
+    return () => { clearTimeout(timer); };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [turn, phase]);
 
   // ─── O'yinchi bosishi ───
   const onSquare = (r: number, c: number) => {
-    if (phase !== 'playing' || turn !== 'w' || aiHop) return;
+    if (!humanTurn || aiHop) return;
+    const done = (m: Move) => { commitMove(m, turn); if (mode === 'online') room.sendMove(m); };
     const pos = { r, c };
 
     // Zanjir davomida: keyingi tushish katagi
@@ -180,8 +274,8 @@ export default function Shashka() {
       if (next.length) {
         const step = selection.step + 1;
         if (next[0].captured.length) gameSound.playCorrect(); else gameSound.playMove();
-        const done = next.find(m => m.path.length === step);
-        if (done && next.every(m => m.path.length === step)) { commitMove(done, 'w'); return; }
+        const fin = next.find(m => m.path.length === step);
+        if (fin && next.every(m => m.path.length === step)) { done(fin); return; }
         setSelection({ origin: selection.origin, candidates: next, step });
         setMessage('Urishni davom ettiring — keyingi katakni tanlang.');
         return;
@@ -191,7 +285,7 @@ export default function Shashka() {
     }
 
     const piece = board[r][c];
-    if (piece?.side === 'w') {
+    if (piece?.side === turn) {
       const own = playerMoves.filter(m => same(m.from, pos));
       if (!own.length) {
         setSelection(null);
@@ -210,23 +304,35 @@ export default function Shashka() {
 
   const startStage = (lvl: number) => {
     if (!playerName.trim()) { toast.error('Ismingizni kiriting'); return; }
-    gameIdRef.current++;
+    resetBoard();
+    setMode('ai');
+    setMySide('w');
     setLevel(lvl);
-    setBoard(initialBoard());
-    setTurn('w');
-    setQuietPlies(0);
-    setSelection(null);
-    setAiHop(null);
-    setLastMove(null);
-    setHint(null);
     setHintsLeft(3);
     setMessage("Oq donalar sizniki. Birinchi yurish — sizdan.");
     gameSound.playStart();
     setPhase('playing');
   };
 
+  const startLocal = () => {
+    resetBoard();
+    setMode('local');
+    setMySide('w');
+    setMessage('Bitta qurilmada 2 kishi: oqlar birinchi yuradi.');
+    gameSound.playStart();
+    setPhase('playing');
+  };
+  const resign = () => {
+    if (phase !== 'playing') return;
+    setResigned(true);
+    if (mode === 'online') { room.sendEvent('resign'); finishGame(mySide === 'w' ? 'b' : 'w', board); }
+    else if (mode === 'local') finishGame(turn === 'w' ? 'b' : 'w', board);
+  };
+  const askRematch = () => { setRematchAsked(a => (a === 'opp' ? a : 'me')); room.requestRematch(); };
+  const exitOnline = () => { room.leave(); gameIdRef.current++; setMode('ai'); setPhase('stage_select'); };
+
   const askHint = () => {
-    if (!hintsLeft || turn !== 'w' || selection?.step) return;
+    if (mode !== 'ai' || !hintsLeft || turn !== 'w' || selection?.step) return;
     const m = chooseMove(board, 'w', 4, () => 0.5);
     if (!m) return;
     setHint(m);
@@ -247,12 +353,18 @@ export default function Shashka() {
   }, [selection]);
 
   const pct = (n: number) => `${(n / SIZE) * 100}%`;
+  const topSide: Side = bottomSide === 'w' ? 'b' : 'w';
+  const pieceLabel = (side: Side) => {
+    const n = side === 'w' ? counts.w : counts.b;
+    const k = side === 'w' ? counts.wKings : counts.bKings;
+    return `${n} dona${k ? ` · ${k} dama` : ''}`;
+  };
 
   return (
     <div className="relative flex min-h-screen flex-col overflow-hidden bg-gradient-to-br from-[#FFFDF9] via-[#F8FAFC] to-[#EFF6FF] font-sans text-slate-800">
       <MeshGradient />
       <GameHeader gameId="shashka" muted={isMuted} onToggleMute={() => setIsMuted(gameSound.toggleMute())}>
-        {phase === 'playing' && (
+        {phase === 'playing' && mode === 'ai' && (
           <HeaderStat icon={<Trophy className="h-4 w-4 fill-amber-400 text-amber-500" />}>{(12 - counts.b) * 20} ball</HeaderStat>
         )}
       </GameHeader>
@@ -276,6 +388,20 @@ export default function Shashka() {
                 <input value={playerName} onChange={e => setPlayerName(e.target.value)} maxLength={30} placeholder="Ism va familiya"
                   className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium outline-none transition focus:border-orange-400 focus:bg-white focus:ring-4 focus:ring-orange-100" />
               </label>
+
+              <div className="mb-6 grid gap-2.5 sm:grid-cols-2">
+                <button onClick={startLocal}
+                  className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 text-left transition hover:border-sky-300 hover:shadow-sm cursor-pointer">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-400 to-sky-600 text-white"><Smartphone className="h-5 w-5" /></span>
+                  <span><span className="block text-sm font-semibold text-slate-900">2 kishi — bitta qurilmada</span><span className="block text-xs text-slate-500">Navbatma-navbat yuring</span></span>
+                </button>
+                <button onClick={() => { if (!playerName.trim()) { toast.error('Ismingizni kiriting'); return; } setPhase('lobby'); }}
+                  className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 text-left transition hover:border-indigo-300 hover:shadow-sm cursor-pointer">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white"><Users className="h-5 w-5" /></span>
+                  <span><span className="block text-sm font-semibold text-slate-900">Do'st bilan onlayn</span><span className="block text-xs text-slate-500">PIN kod orqali ulaning</span></span>
+                </button>
+              </div>
+              <p className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500"><Bot className="h-4 w-4" /> Kompyuterga qarshi</p>
 
               <ol className="space-y-2.5">
                 {STAGES.map(st => {
@@ -306,6 +432,14 @@ export default function Shashka() {
             </motion.section>
           )}
 
+          {/* ─── Onlayn lobby ─── */}
+          {phase === 'lobby' && (
+            <TwoPlayerLobby key="lobby" status={room.status} state={room.state} error={room.error}
+              playerName={playerName} onNameChange={setPlayerName}
+              onCreate={() => room.create(playerName.trim())} onJoin={pin => room.join(pin, playerName.trim())}
+              onBack={exitOnline} note="Ranglar har o'yinda almashadi: birinchi o'yinda xona ochgan oq donalarda o'ynaydi." />
+          )}
+
           {/* ─── O'yin ─── */}
           {phase === 'playing' && (
             <motion.section key="play" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
@@ -318,8 +452,10 @@ export default function Shashka() {
                     {/* Kataklar */}
                     <div className="absolute inset-0 grid grid-cols-8 grid-rows-8">
                       {Array.from({ length: SIZE * SIZE }, (_, i) => {
-                        const r = Math.floor(i / SIZE);
-                        const c = i % SIZE;
+                        const sr = Math.floor(i / SIZE);
+                        const scol = i % SIZE;
+                        const r = flip ? SIZE - 1 - sr : sr;
+                        const c = flip ? SIZE - 1 - scol : scol;
                         const dark = (r + c) % 2 === 1;
                         const k = `${r},${c}`;
                         const isLast = lastMove && (same(lastMove.from, { r, c }) || same(lastMove.path[lastMove.path.length - 1], { r, c }));
@@ -340,8 +476,8 @@ export default function Shashka() {
                             {target === false && <span className="absolute left-1/2 top-1/2 h-[26%] w-[26%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#2a190d]/35" />}
                             {target === true && <span className="absolute inset-[10%] rounded-full ring-[3px] ring-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.6)]" />}
                             {/* Koordinatalar */}
-                            {c === 0 && <span className={`absolute left-[4%] top-[3%] text-xs font-semibold sm:text-xs ${dark ? 'text-[#f3e2c2]/80' : 'text-[#8c5a35]/80'}`}>{SIZE - r}</span>}
-                            {r === SIZE - 1 && <span className={`absolute bottom-[2%] right-[6%] text-xs font-semibold sm:text-xs ${dark ? 'text-[#f3e2c2]/80' : 'text-[#8c5a35]/80'}`}>{FILES[c]}</span>}
+                            {scol === 0 && <span className={`absolute left-[4%] top-[3%] text-xs font-semibold sm:text-xs ${dark ? 'text-[#f3e2c2]/80' : 'text-[#8c5a35]/80'}`}>{SIZE - r}</span>}
+                            {sr === SIZE - 1 && <span className={`absolute bottom-[2%] right-[6%] text-xs font-semibold sm:text-xs ${dark ? 'text-[#f3e2c2]/80' : 'text-[#8c5a35]/80'}`}>{FILES[c]}</span>}
                           </button>
                         );
                       })}
@@ -353,13 +489,13 @@ export default function Shashka() {
                         {pieces.map(({ piece, r, c }) => {
                           const k = `${r},${c}`;
                           const isSelected = selection && same(selection.step ? selection.candidates[0].path[selection.step - 1] : selection.origin, { r, c });
-                          const canMove = turn === 'w' && !selection?.step && movablePieces.has(k);
+                          const canMove = humanTurn && !selection?.step && movablePieces.has(k);
                           const ghost = ghosts.has(k);
                           return (
                             <motion.div
                               key={piece.id}
                               initial={false}
-                              animate={{ left: pct(c), top: pct(r), opacity: ghost ? 0.35 : 1, scale: isSelected ? 1.06 : 1 }}
+                              animate={{ left: pct(flip ? SIZE - 1 - c : c), top: pct(flip ? SIZE - 1 - r : r), opacity: ghost ? 0.35 : 1, scale: isSelected ? 1.06 : 1 }}
                               exit={{ opacity: 0, scale: 0.4, transition: { duration: 0.25 } }}
                               transition={{ type: 'spring', stiffness: 420, damping: 34, mass: 0.7 }}
                               className="absolute flex h-[12.5%] w-[12.5%] items-center justify-center"
@@ -390,21 +526,31 @@ export default function Shashka() {
               <aside className="w-full max-w-[min(92vw,560px)] space-y-3 lg:w-72">
                 <div className="rounded-2xl border border-slate-200/80 bg-white/90 p-4 shadow-sm backdrop-blur">
                   <div className="flex items-center justify-between text-sm">
-                    <span className="flex items-center gap-2 font-medium text-slate-700"><Bot className="h-4 w-4 text-slate-500" /> Raqib</span>
-                    <span className="tabular-nums font-semibold">{counts.b} dona{counts.bKings ? ` · ${counts.bKings} dama` : ''}</span>
+                    <span className="flex items-center gap-2 font-medium text-slate-700">
+                      {mode === 'ai' ? <Bot className="h-4 w-4 text-slate-500" /> : <SideDot side={topSide} active={turn === topSide} />}
+                      {mode === 'ai' ? 'Raqib' : mode === 'local' ? SIDE_NAME.b : (room.opponent?.name || 'Raqib')}
+                      {mode === 'online' && (room.opponent?.online === false
+                        ? <WifiOff className="h-3.5 w-3.5 text-rose-500" aria-label="Aloqa uzilgan" />
+                        : <Wifi className="h-3.5 w-3.5 text-emerald-500" aria-label="Onlayn" />)}
+                    </span>
+                    <span className="tabular-nums font-semibold">{pieceLabel(topSide)}</span>
                   </div>
                   <div className="my-3 h-px bg-slate-100" />
                   <div className="flex items-center justify-between text-sm">
-                    <span className="flex items-center gap-2 font-medium text-slate-700"><User className="h-4 w-4 text-slate-500" /> {playerName.trim() || 'Siz'}</span>
-                    <span className="tabular-nums font-semibold">{counts.w} dona{counts.wKings ? ` · ${counts.wKings} dama` : ''}</span>
+                    <span className="flex items-center gap-2 font-medium text-slate-700">
+                      {mode === 'ai' ? <User className="h-4 w-4 text-slate-500" /> : <SideDot side={bottomSide} active={turn === bottomSide} />}
+                      {mode === 'local' ? SIDE_NAME.w : (playerName.trim() || 'Siz')}
+                    </span>
+                    <span className="tabular-nums font-semibold">{pieceLabel(bottomSide)}</span>
                   </div>
                 </div>
 
                 <div className={`flex items-center gap-2.5 rounded-2xl border p-4 text-sm font-medium shadow-sm ${thinking ? 'border-amber-200 bg-amber-50 text-amber-900' : 'border-emerald-200 bg-emerald-50 text-emerald-900'}`} role="status" aria-live="polite">
                   <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${thinking ? 'animate-pulse bg-amber-500' : 'bg-emerald-500'}`} />
-                  {thinking ? "Raqib o'ylamoqda…" : message}
+                  {thinking ? (mode === 'online' ? 'Raqib yurishi kutilmoqda…' : "Raqib o'ylamoqda…") : message}
                 </div>
 
+                {mode === 'ai' ? (
                 <div className="grid grid-cols-2 gap-2">
                   <button onClick={askHint} disabled={!hintsLeft || thinking}
                     className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-40 cursor-pointer">
@@ -415,7 +561,23 @@ export default function Shashka() {
                     <RotateCcw className="h-4 w-4" /> Qaytadan
                   </button>
                 </div>
-                <p className="px-1 text-xs text-slate-500">{STAGES[level - 1]?.name} bosqichi · {STAGES[level - 1]?.description}</p>
+                ) : (
+                <div className="grid grid-cols-2 gap-2">
+                  <button onClick={resign}
+                    className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 cursor-pointer">
+                    <Flag className="h-4 w-4 text-rose-500" /> {mode === 'local' ? `${SIDE_NAME[turn]} taslim` : "Taslim bo'lish"}
+                  </button>
+                  <button onClick={mode === 'online' ? exitOnline : startLocal}
+                    className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 cursor-pointer">
+                    {mode === 'online' ? 'Chiqish' : <><RotateCcw className="h-4 w-4" /> Qaytadan</>}
+                  </button>
+                </div>
+                )}
+                <p className="px-1 text-xs text-slate-500">
+                  {mode === 'ai' ? `${STAGES[level - 1]?.name} bosqichi · ${STAGES[level - 1]?.description}`
+                    : mode === 'local' ? 'Bitta qurilmada 2 kishi · navbatma-navbat yuring'
+                    : `Onlayn · PIN ${room.state?.pin ?? ''} · siz ${mySide === 'w' ? 'oq' : 'qora'} donalardasiz`}
+                </p>
               </aside>
             </motion.section>
           )}
@@ -430,14 +592,18 @@ export default function Shashka() {
                 size="xl" className="mx-auto mb-4"
               />
               <h2 className="text-2xl font-semibold tracking-tight text-slate-900">
-                {phase === 'victory' ? "G'alaba!" : phase === 'defeat' ? 'Bu safar raqib yutdi' : 'Durang'}
+                {mode === 'local' && winner ? `${SIDE_NAME[winner]} g'alaba qildi!`
+                  : phase === 'victory' ? "G'alaba!" : phase === 'defeat' ? (mode === 'online' ? `${room.opponent?.name || 'Raqib'} yutdi` : 'Bu safar raqib yutdi') : 'Durang'}
               </h2>
               <p className="mt-1.5 text-sm text-slate-500">
-                {phase === 'victory' ? `${STAGES[level - 1]?.name} bosqichi zabt etildi. ${counts.w} ta donangiz saqlandi.`
+                {mode !== 'ai' ? (phase === 'draw' ? "Uzoq vaqt urishsiz faqat damalar yurdi — durang."
+                  : resigned ? (phase === 'defeat' && mode === 'online' ? "Siz taslim bo'ldingiz." : "Raqib taslim bo'ldi.")
+                  : `Oqlarda ${counts.w}, qoralarda ${counts.b} ta dona qoldi.`)
+                  : phase === 'victory' ? `${STAGES[level - 1]?.name} bosqichi zabt etildi. ${counts.w} ta donangiz saqlandi.`
                   : phase === 'defeat' ? "Yurishlarni oldindan o'ylang va maslahatdan foydalaning."
                   : "Uzoq vaqt urishsiz faqat damalar yurdi — durang."}
               </p>
-              {phase === 'victory' && (
+              {phase === 'victory' && mode === 'ai' && (
                 <div className="my-5 flex justify-center gap-1.5" aria-label={`${earnedStars} yulduz`}>
                   {[1, 2, 3].map(i => (
                     <motion.span key={i} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.15 * i, type: 'spring' }}>
@@ -446,6 +612,27 @@ export default function Shashka() {
                   ))}
                 </div>
               )}
+              {mode === 'online' ? (
+              <div className="mt-6 flex flex-col gap-2">
+                <button onClick={askRematch} disabled={rematchAsked === 'me' || room.status !== 'playing'}
+                  className="flex items-center justify-center gap-2 rounded-2xl bg-slate-900 py-3.5 text-sm font-semibold text-white hover:bg-black disabled:opacity-50 cursor-pointer">
+                  <RotateCcw className="h-4 w-4" /> {rematchAsked === 'me' ? 'Raqib javobi kutilmoqda…' : rematchAsked === 'opp' ? 'Taklifni qabul qilish' : "Yana o'ynash"}
+                </button>
+                {rematchAsked === 'opp' && <p className="text-xs font-medium text-indigo-600">Raqib yana o'ynashni taklif qilmoqda — ranglar almashadi.</p>}
+                <button onClick={exitOnline} className="rounded-2xl border border-slate-200 bg-white py-3.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">
+                  Chiqish
+                </button>
+              </div>
+              ) : mode === 'local' ? (
+              <div className="mt-6 flex flex-col gap-2">
+                <button onClick={startLocal} className="flex items-center justify-center gap-2 rounded-2xl bg-slate-900 py-3.5 text-sm font-semibold text-white hover:bg-black cursor-pointer">
+                  <RotateCcw className="h-4 w-4" /> Yana o'ynash
+                </button>
+                <button onClick={() => setPhase('stage_select')} className="rounded-2xl border border-slate-200 bg-white py-3.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">
+                  Bosh menyu
+                </button>
+              </div>
+              ) : (
               <div className="mt-6 flex flex-col gap-2">
                 {phase === 'victory' && level < STAGES.length ? (
                   <button onClick={() => startStage(level + 1)} className="flex items-center justify-center gap-2 rounded-2xl bg-slate-900 py-3.5 text-sm font-semibold text-white hover:bg-black cursor-pointer">
@@ -460,11 +647,19 @@ export default function Shashka() {
                   Bosqichlar
                 </button>
               </div>
+              )}
             </motion.section>
           )}
         </AnimatePresence>
       </main>
     </div>
+  );
+}
+
+/** Qaysi rangdagi o'yinchi ekanini ko'rsatuvchi kichik dona; navbati bo'lsa — halqa */
+function SideDot({ side, active }: { side: Side; active: boolean }) {
+  return (
+    <span className={`h-4 w-4 rounded-full ${side === 'w' ? 'bg-[#f4ecdc] shadow-[inset_0_-1px_0_#b59a6b] border border-[#d8c6a0]' : 'bg-[#2a2a30]'} ${active ? 'ring-2 ring-emerald-400 ring-offset-1' : ''}`} aria-hidden="true" />
   );
 }
 

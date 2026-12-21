@@ -3,6 +3,7 @@ import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
 import { OnlineTest } from '../models/index.js';
 import { isQuestionAnsweredCorrectly, resolveCorrectText } from '../utils/answerKey.js';
+import { registerGameRooms } from './gameRooms.js';
 
 /** Testni (to'g'ri javoblari bilan) bazadan yuklaydi — faqat serverda baholash uchun */
 async function loadTest(testId) {
@@ -27,7 +28,9 @@ const ROOM_TTL_MS = 2 * 60 * 60 * 1000;
 export const setupSockets = (httpServer) => {
   const io = new Server(httpServer, {
     cors: {
-      origin: ALLOWED_ORIGINS,
+      // Development'da Vite boshqa portda ochilsa ham (3001, 3011…) socket ulanaversin
+      origin: (origin, cb) => cb(null, !origin || ALLOWED_ORIGINS.includes(origin)
+        || (process.env.NODE_ENV !== 'production' && /^http:\/\/localhost:\d+$/.test(origin))),
       methods: ['GET', 'POST'],
       credentials: true
     }
@@ -63,6 +66,9 @@ export const setupSockets = (httpServer) => {
     }
     next();
   });
+
+  // 2 kishilik o'yinlar (shashka, so'z bellashuvi) — PIN orqali ulanish
+  registerGameRooms(io);
 
   io.on('connection', (socket) => {
     // Faqat development'da log
