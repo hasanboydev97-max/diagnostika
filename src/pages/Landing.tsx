@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   ArrowRight, Plus, User, GraduationCap, Check, X,
-  Zap, Crown, Copy, ExternalLink, Send, Scan, Gamepad2
+  Zap, Crown, Copy, ExternalLink, Send, Scan, Gamepad2, FlaskConical
 } from 'lucide-react';
 import { getToken } from '../lib/auth';
 import { db } from '../lib/db';
@@ -248,6 +248,38 @@ export default function Landing() {
                 </div>
               </div>
               <ArrowRight className="relative z-10 w-6 h-6 transform -rotate-45 group-hover:rotate-0 group-hover:translate-x-2 group-hover:text-indigo-600 transition-all duration-500" strokeWidth={1.5} />
+            </motion.div>
+
+            {/* 3D Laboratoriya — alohida ilova (labaratoriya loyihasi), /laboratoriya/ ostida public/ dan beriladi */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.8, delay: 0.05 }}
+              onClick={() => window.location.assign('/laboratoriya/')}
+              role="link"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); window.location.assign('/laboratoriya/'); }
+              }}
+              className="relative group cursor-pointer border-b border-black/10 py-6 md:py-10 px-6 -mx-6 outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 rounded-xl flex flex-col md:flex-row md:items-end justify-between gap-6 pointer-events-auto overflow-hidden"
+            >
+              <div className="absolute inset-0 bg-amber-50/70 origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500 ease-[cubic-bezier(0.87,0,0.13,1)] z-0 rounded-xl" />
+
+              <div className="relative z-10 flex flex-col md:flex-row gap-6 md:items-center">
+                <div className="w-12 h-12 rounded-full bg-white border border-neutral-200 flex items-center justify-center shrink-0 group-hover:border-amber-500/50 group-hover:shadow-[0_0_15px_rgba(245,158,11,0.15)] transition-all duration-500">
+                  <FlaskConical className="w-6 h-6 text-neutral-500 group-hover:text-amber-600 transition-colors duration-500" strokeWidth={1.5} />
+                </div>
+                <div>
+                  <div className="flex items-center gap-2 mb-2">
+                    <h3 className="text-2xl md:text-3xl font-medium transition-all duration-300 group-hover:translate-x-1">3D Laboratoriya</h3>
+                    <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700 border border-amber-200 uppercase tracking-wider">
+                      Yangi
+                    </span>
+                  </div>
+                  <p className="text-neutral-500 leading-relaxed max-w-md transition-all duration-300 delay-75 group-hover:translate-x-1">
+                    Biologiya, kimyo va informatikadan virtual amaliyot: odam tanasi, kimyoviy reaksiyalar va kompyuter yig'ish 3D'da.
+                  </p>
+                </div>
+              </div>
+              <ArrowRight className="relative z-10 w-6 h-6 transform -rotate-45 group-hover:rotate-0 group-hover:translate-x-2 group-hover:text-amber-600 transition-all duration-500" strokeWidth={1.5} />
             </motion.div>
 
           </div>

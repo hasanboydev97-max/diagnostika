@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/laboratoriya/:path*",
+      "destination": "/laboratoriya/index.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
