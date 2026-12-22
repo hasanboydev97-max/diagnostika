@@ -1,1 +1,0 @@
-import{n as e,t}from"./store-DXgmb2wq.js";var n={run:e=>{e.type===`reset`&&t()},check:t=>{let n=e.getState();return t.startsWith(`installed:`)?t.slice(10).split(`+`).every(e=>!!n.build[e]):t===`booted`&&n.power===`on`&&n.bootOk===!0},subscribe:t=>e.subscribe(t)};export{n as pc};
