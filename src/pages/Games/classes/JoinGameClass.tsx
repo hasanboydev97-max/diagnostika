@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { Loader2, Search, ChevronRight, ArrowLeft, Users, School } from 'lucide-react';
 import { PAPER, Panel } from '../../../components/games/kit/GameKit';
 import { PressButton } from '../../../components/games/journey/PressButton';
+import JoinByCode from '../../../components/games/ui/JoinByCode';
 import {
   joinGameClass, fetchClassDirectory, getStudentProfile, verifyGameClassSession, getGuestName, saveGuestName,
   type DirectoryClass,
@@ -208,6 +209,8 @@ export default function JoinGameClass() {
               </form>
             </Panel>
           )}
+
+          {!needsName && <JoinByCode />}
 
           <p className="text-center text-sm text-muted">
             O'qituvchimisiz? <Link to="/teacher/login" className="font-semibold text-ink underline underline-offset-2">Hisobingizga kiring</Link>

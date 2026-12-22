@@ -2,6 +2,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { Loader2, Crown, WifiOff } from 'lucide-react';
 import { Panel } from '../kit/GameKit';
 import { PressButton } from '../journey/PressButton';
+import type { CloseCode } from '../../../lib/gameRoom';
 
 const ME = { color: '#1F3A93', lip: '#14275F', soft: '#E8EDFA' };
 const OPP = { color: '#B4501E', lip: '#7A3312', soft: '#FBEDE4' };
@@ -30,14 +31,15 @@ export function DuelLiveBar({ me, myScore, opp, oppScore, oppDone, oppOnline }: 
 }
 
 interface ResultProps {
-  me: string; myScore: number; opp: string; oppScore: number; oppDone: boolean;
-  rematch: 'me' | 'opp' | null; canRematch: boolean; onRematch: () => void; onExit: () => void;
+  me: string; myScore: number; opp: string; oppScore: number; oppDone: boolean; oppOnline: boolean;
+  closed: CloseCode | null; rematch: 'me' | 'opp' | null; onRematch: () => void; onExit: () => void;
 }
 
 /** O'yin oxirida: bellashuv natijasi va revansh */
-export function DuelResult({ me, myScore, opp, oppScore, oppDone, rematch, canRematch, onRematch, onExit }: ResultProps) {
+export function DuelResult({ me, myScore, opp, oppScore, oppDone, oppOnline, closed, rematch, onRematch, onExit }: ResultProps) {
   const reduce = useReducedMotion();
-  const verdict = !oppDone ? null : myScore > oppScore ? 'win' : myScore < oppScore ? 'lose' : 'draw';
+  // Raqib tugatmasdan chiqib ketsa — g'alaba; aloqa boshqa sabab bilan uzilsa — g'olib aniqlanmaydi
+  const verdict = !oppDone ? (closed === 'left' ? 'win' : null) : myScore > oppScore ? 'win' : myScore < oppScore ? 'lose' : 'draw';
   const card = (name: string, score: number, c: typeof ME, won: boolean, label: string) => (
     <motion.div
       initial={reduce ? false : { y: 12, opacity: 0 }}
@@ -56,9 +58,10 @@ export function DuelResult({ me, myScore, opp, oppScore, oppDone, rematch, canRe
   return (
     <Panel className="p-6 text-center sm:p-8">
       <h2 className="font-display text-3xl font-semibold tracking-tight" role="status">
-        {verdict === 'win' ? 'Siz yutdingiz' : verdict === 'lose' ? `${opp} yutdi` : verdict === 'draw' ? 'Durang' : 'Siz tugatdingiz'}
+        {!verdict && closed ? "O'yin uzilib qoldi" : verdict === 'win' ? 'Siz yutdingiz' : verdict === 'lose' ? `${opp} yutdi` : verdict === 'draw' ? 'Durang' : 'Siz tugatdingiz'}
       </h2>
-      {!verdict && (
+      {closed && !oppDone && <p className="mt-2 text-base text-muted">{closed === 'left' ? `${opp} o'yinni oxiriga yetkazmadi.` : "Xona yopilgani uchun g'olib aniqlanmadi."}</p>}
+      {!verdict && !closed && (
         <p className="mt-2 flex items-center justify-center gap-2 text-base text-muted">
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />{opp} hali o'ynayapti
         </p>
@@ -69,8 +72,8 @@ export function DuelResult({ me, myScore, opp, oppScore, oppDone, rematch, canRe
       </div>
       {rematch === 'opp' && <p className="mt-4 rounded-xl bg-ink-soft px-3 py-2 text-sm font-semibold text-ink">{opp} yana bellashishni taklif qilyapti.</p>}
       <div className="mt-6 grid gap-2.5">
-        <PressButton onClick={onRematch} disabled={!canRematch || rematch === 'me' || !oppDone}>
-          {rematch === 'me' ? 'Javob kutilmoqda' : rematch === 'opp' ? 'Taklifni qabul qilish' : 'Yana bellashish'}
+        <PressButton onClick={onRematch} disabled={Boolean(closed) || !oppOnline || rematch === 'me' || !oppDone}>
+          {closed ? `${opp} chiqib ketgan` : !oppOnline ? `${opp} aloqasi uzilgan` : rematch === 'me' ? 'Javob kutilmoqda' : rematch === 'opp' ? 'Taklifni qabul qilish' : 'Yana bellashish'}
         </PressButton>
         <PressButton variant="quiet" onClick={onExit}>Chiqish</PressButton>
       </div>

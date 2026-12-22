@@ -52,3 +52,13 @@ describe("o'quv yo'li", () => {
     expect(streakDays(now, ['2026-12-18'])).toBe(0);
   });
 });
+
+import { reconcileMoves } from './gameRoom';
+describe('2 kishilik: yurishlarni tenglashtirish', () => {
+  it("serverda bor, bizda yo'q yurishlar olinadi; bizda bor, serverga yetmagan o'z yurishlarimiz qayta yuboriladi", () => {
+    const server = [{ seat: 0, move: 'a' }, { seat: 1, move: 'b' }];
+    expect(reconcileMoves([{ seat: 0, move: 'a' }], server, 0).missing).toEqual([{ seat: 1, move: 'b' }]);
+    const local = [...server, { seat: 0, move: 'c' }];
+    expect(reconcileMoves(local, server, 0)).toEqual({ missing: [], resend: [{ seat: 0, move: 'c', ply: 2 }] });
+  });
+});

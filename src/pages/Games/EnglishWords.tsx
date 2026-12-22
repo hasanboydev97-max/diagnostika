@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Trophy, Flame } from 'lucide-react';
 import { GameScreen, StartPanel, InfoRow, QuizTop, PromptCard, AnswerOptions, FeedbackBar, ResultPanel, TopScores } from '../../components/games/kit/GameKit';
@@ -12,6 +12,7 @@ import { gameSound } from '../../utils/gameSound';
 import { HeaderStat } from '../../components/games/ui/GameHeader';
 import TwoPlayerLobby from '../../components/games/ui/TwoPlayerLobby';
 import { DuelLiveBar, DuelResult } from '../../components/games/ui/RaceDuelPanel';
+import RoomOverlay from '../../components/games/ui/RoomOverlay';
 import { useRaceDuel } from '../../lib/gameRoom';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
@@ -45,12 +46,17 @@ const EnglishWords = () => {
   // Kontent serverdan olinadi (o'qituvchi yangi so'z/savol qo'shsa deploy'siz chiqadi); server ishlamasa — o'rnatilgan ro'yxat
   const { items: contentItems } = useGameContent<WordPair>('english-words', WORD_BANK, { limit: 200 });
   const bankRef = useRef(contentItems);
-  bankRef.current = contentItems;
+  // Bellashuvda ikkala o'yinchi xona egasining bitta to'plamidan o'ynaydi (server so'zlarni har kimga tasodifiy beradi)
+  const deckRef = useRef<WordPair[] | null>(null);
+  bankRef.current = deckRef.current ?? contentItems;
   const navigate = useNavigate();
-  const [gameState, setGameState] = useState<'start' | 'lobby' | 'playing' | 'gameover'>('start');
+  const [params, setParams] = useSearchParams();
+  const invitedPin = (params.get('room') || '').replace(/\D/g, '').slice(0, 6);
+  const [gameState, setGameState] = useState<'start' | 'lobby' | 'playing' | 'gameover'>(() => (invitedPin ? 'lobby' : 'start'));
   // Bellashuvda ikkala o'yinchi bir xil seed'li generatordan foydalanadi — savollar bir xil chiqadi
   const rngRef = useRef<() => number>(Math.random);
   const duelDoneRef = useRef<(score: number) => void>(() => {});
+  const inDuelRef = useRef(false);
   const [playerName, setPlayerName] = useState(defaultPlayerName);
   const [score, setScore] = useState(0);
   const [timeLeft, setTimeLeft] = useState(GAME_DURATION);
@@ -67,6 +73,10 @@ const EnglishWords = () => {
   const scoreRef = useRef(0);
   const livesRef = useRef(3);
   const nameRef = useRef('');
+  // Javob qabul qilingach keyingi savolgacha qayta bosishni e'tiborsiz qoldiramiz (tez ketma-ket bosish ballni ko'paytirmasin)
+  const answerLock = useRef(false);
+  const endedRef = useRef(true);
+  const nextTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Track used indices to avoid repeating words in a session
   const usedIndices = useRef<Set<number>>(new Set());
 
@@ -97,7 +107,7 @@ const EnglishWords = () => {
 
   useEffect(() => {
     fetchLeaderboard();
-    return () => { if (timerRef.current) clearInterval(timerRef.current); };
+    return () => { if (timerRef.current) clearInterval(timerRef.current); if (nextTimer.current) clearTimeout(nextTimer.current); };
   }, [fetchLeaderboard]);
 
   const saveScore = useCallback(async (finalScore: number, name: string) => {
@@ -129,6 +139,9 @@ const EnglishWords = () => {
   }, [fetchLeaderboard]);
 
   const endGame = useCallback((finalScore?: number, name?: string) => {
+    if (endedRef.current) return; // vaqt va oxirgi jon bir lahzada tugasa ham bitta natija
+    endedRef.current = true;
+    if (nextTimer.current) clearTimeout(nextTimer.current);
     if (timerRef.current) {
       clearInterval(timerRef.current);
       timerRef.current = null;
@@ -136,22 +149,24 @@ const EnglishWords = () => {
     const s = finalScore ?? scoreRef.current;
     const n = name ?? nameRef.current;
     if (livesRef.current > 0 && s > 0) gameSound.playVictory(); else gameSound.playGameOver();
-    finishStage('english-words', livesRef.current > 0 && s > 0 ? Math.min(3, Math.max(1, livesRef.current)) : 0);
-    duelDoneRef.current(s);
+    // Bellashuv yo'l bosqichi emas: «Bosqich bajarildi» oynasi duel natijasini yopib qo'ymasin
+    if (inDuelRef.current) duelDoneRef.current(s);
+    else finishStage('english-words', livesRef.current > 0 && s > 0 ? Math.min(3, Math.max(1, livesRef.current)) : 0);
     setGameState('gameover');
     fetchLeaderboard();
     saveScore(s, n);
   }, [fetchLeaderboard, saveScore]);
 
-  const startGame = useCallback((rng: () => number = Math.random) => {
-    rngRef.current = rng;
-    if (!playerName.trim()) {
-      toast.error('Ismingizni kiriting!', {
-        style: { background: '#8B5CF6', color: '#fff', border: 'none', borderRadius: '16px', padding: '16px', fontWeight: 'bold' }
-      });
-      return;
-    }
-    nameRef.current = playerName;
+  const startGame = useCallback((duelRound?: { rng: () => number; deck: WordPair[] | null; name: string }) => {
+    if (!duelRound && !playerName.trim()) { toast.error('Ismingizni kiriting'); return; }
+    inDuelRef.current = Boolean(duelRound);
+    rngRef.current = duelRound?.rng ?? Math.random;
+    deckRef.current = duelRound ? duelRound.deck ?? WORD_BANK : null;
+    if (deckRef.current) bankRef.current = deckRef.current;
+    nameRef.current = playerName.trim() || duelRound?.name || '';
+    endedRef.current = false;
+    answerLock.current = false;
+    if (nextTimer.current) clearTimeout(nextTimer.current);
     syncScore(0);
     syncLives(3);
     setCombo(0);
@@ -180,25 +195,36 @@ const EnglishWords = () => {
   // ─── Do'st bilan bellashuv (PIN orqali) ───
   const startRef = useRef(startGame);
   startRef.current = startGame;
-  const duel = useRaceDuel(GAME_ID, rng => startRef.current(rng));
+  const meRef = useRef('');
+  const duel = useRaceDuel<WordPair>(GAME_ID, {
+    onStart: (rng, deck) => startRef.current({ rng, deck, name: meRef.current }),
+    onRoundOver: () => endGame(),
+    onRestoreWaiting: () => setGameState('lobby'),
+  });
   const duelRoom = duel.room;
+  meRef.current = duelRoom.me?.name || '';
+  const myName = playerName.trim() || meRef.current || 'Siz';
   duelDoneRef.current = (s: number) => { if (duel.active) duelRoom.sendProgress(s, true); };
   useEffect(() => {
     if (duel.active && gameState === 'playing') duelRoom.sendProgress(score);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [score, duel.active, gameState]);
   useEffect(() => {
-    if (duelRoom.status === 'closed' && duelRoom.error) toast.error(duelRoom.error);
-  }, [duelRoom.status, duelRoom.error]);
+    // O'yin yoki natija paytida yopilsa — xabar beramiz, o'yinchi oxirigacha o'ynaydi va natijasini ko'radi
+    if (duelRoom.status === 'closed' && gameState === 'playing') toast(`${duelRoom.error}. O'yinni oxirigacha o'ynashingiz mumkin.`);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [duelRoom.status]);
   const exitDuel = () => {
     duel.exit();
-    rngRef.current = Math.random;
+    inDuelRef.current = false;
+    deckRef.current = null;
+    endedRef.current = true;
+    if (nextTimer.current) clearTimeout(nextTimer.current);
+    if (invitedPin) setParams({}, { replace: true });
     if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null; }
     setGameState('start');
   };
 
-  // Javob qabul qilingach keyingi savolgacha qayta bosishni e'tiborsiz qoldiramiz (tez ketma-ket bosish ballni ko'paytirmasin)
-  const answerLock = useRef(false);
 
   const handleOptionClick = (option: string) => {
     if (feedback !== null || !currentWord) return;
@@ -214,14 +240,14 @@ const EnglishWords = () => {
       if (combo + 1 >= 3) gameSound.playCombo(combo + 1); else gameSound.playCorrect();
       setCombo(prev => prev + 1);
       setFeedback('correct');
-      setTimeout(() => { setFeedback(null); answerLock.current = false; setClickedOption(null); pickNextWord(); }, 650);
+      nextTimer.current = setTimeout(() => { setFeedback(null); answerLock.current = false; setClickedOption(null); pickNextWord(); }, 650);
     } else {
       const newLives = livesRef.current - 1;
       syncLives(newLives);
       setCombo(0);
       gameSound.playWrong();
       setFeedback('wrong');
-      setTimeout(() => {
+      nextTimer.current = setTimeout(() => {
         setFeedback(null);
         answerLock.current = false;
         setClickedOption(null);
@@ -257,17 +283,18 @@ const EnglishWords = () => {
       )}
 
       {gameState === 'lobby' && (
-        <TwoPlayerLobby key="lobby" status={duelRoom.status} state={duelRoom.state} error={duelRoom.error}
+        <TwoPlayerLobby key="lobby" gameId={GAME_ID} room={duelRoom} invitedPin={invitedPin}
           playerName={playerName} onNameChange={setPlayerName}
-          onCreate={() => duelRoom.create(playerName.trim())} onJoin={pin => duelRoom.join(pin, playerName.trim())}
-          onBack={exitDuel} note="Ikkalangizga bir xil so'zlar chiqadi — kim ko'p ball to'plasa, o'sha yutadi." />
+          onCreate={() => duelRoom.create(playerName.trim(), contentItems.map(w => ({ uzbek: w.uzbek, english: w.english, options: w.options })))}
+          onJoin={pin => duelRoom.join(pin, playerName.trim())}
+          onBack={exitDuel} note="Ikkalangizga bir xil so'zlar bir xil tartibda chiqadi. Kim ko'p ball to'plasa, o'sha yutadi." />
       )}
 
       {gameState === 'playing' && currentWord && (
         <div className="w-full pb-24">
           {duel.active && (
             <div className="mb-4">
-              <DuelLiveBar me={playerName.trim() || 'Siz'} myScore={score} opp={duel.opponentName}
+              <DuelLiveBar me={myName} myScore={score} opp={duel.opponentName}
                 oppScore={duel.oppScore} oppDone={duel.oppDone} oppOnline={duel.opponentOnline} />
             </div>
           )}
@@ -290,9 +317,8 @@ const EnglishWords = () => {
 
       {gameState === 'gameover' && duel.active && (
         <div className="w-full max-w-md">
-          <DuelResult me={playerName.trim() || 'Siz'} myScore={score} opp={duel.opponentName} oppScore={duel.oppScore}
-            oppDone={duel.oppDone || duelRoom.status === 'closed'} rematch={duel.rematch} canRematch={duelRoom.status === 'playing'}
-            onRematch={duel.askRematch} onExit={exitDuel} />
+          <DuelResult me={myName} myScore={duel.finalMine ?? score} opp={duel.opponentName} oppScore={duel.oppScore}
+            oppDone={duel.oppDone} oppOnline={duel.opponentOnline} closed={duel.closed} rematch={duel.rematch} onRematch={duel.askRematch} onExit={exitDuel} />
         </div>
       )}
 
@@ -311,6 +337,7 @@ const EnglishWords = () => {
           <TopScores rows={leaderboard} me={playerName} />
         </>
       )}
+      <RoomOverlay room={duelRoom} myName={myName} inGame={gameState === 'playing'} />
     </GameScreen>
   );
 };

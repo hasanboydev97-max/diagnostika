@@ -9,6 +9,7 @@ import {
 import JourneyPath from '../../components/games/journey/JourneyPath';
 import Leaderboard, { LeaderboardPeek } from '../../components/games/journey/Leaderboard';
 import { PressButton } from '../../components/games/journey/PressButton';
+import JoinByCode from '../../components/games/ui/JoinByCode';
 import GameIcon from '../../components/games/ui/GameIcon';
 import { GAMES, CATEGORY_STYLE, type GameCategory } from '../../components/games/ui/gameCatalog';
 
@@ -153,6 +154,7 @@ export default function GamesList() {
               <div className="pb-24">
                 <h1 className="font-display text-3xl font-semibold tracking-tight">Barcha o'yinlar</h1>
                 <p className="mt-1 text-base text-muted">Istalgan o'yinni erkin o'ynang. Bosqichlar faqat yo'ldan o'ynalganda ochiladi.</p>
+                <div className="mt-5"><JoinByCode /></div>
                 <div className="-mx-4 mt-5 flex gap-2 overflow-x-auto px-4 pb-2">
                   {(['all', 'math', 'logic', 'languages'] as const).map(c => (
                     <button key={c} type="button" onClick={() => setCategory(c)} aria-pressed={category === c}

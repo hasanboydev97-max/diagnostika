@@ -25,6 +25,13 @@ const ALLOWED_ORIGINS = [
 // Socket room TTL: 2 soat (O'RTA-9 fix)
 const ROOM_TTL_MS = 2 * 60 * 60 * 1000;
 
+/** Paket: [hodisa, ma'lumot, ack?] — ma'lumot yo'q yoki obyekt bo'lmasa {} qo'yiladi */
+export function normalizePacket(packet) {
+  if (typeof packet[1] === 'function') packet.splice(1, 0, {});
+  else if (!packet[1] || typeof packet[1] !== 'object') packet[1] = {};
+  return packet;
+}
+
 export const setupSockets = (httpServer) => {
   const io = new Server(httpServer, {
     cors: {
@@ -66,6 +73,10 @@ export const setupSockets = (httpServer) => {
     }
     next();
   });
+
+  // Bo'sh yoki noto'g'ri paket (masalan, emit('join_room', null)) handlerdagi destructuring'da xato berib,
+  // uncaughtException orqali butun serverni o'chirardi — ma'lumot har doim obyekt bo'lsin
+  io.on('connection', (socket) => socket.use((packet, next) => { normalizePacket(packet); next(); }));
 
   // 2 kishilik o'yinlar (shashka, so'z bellashuvi) — PIN orqali ulanish
   registerGameRooms(io);

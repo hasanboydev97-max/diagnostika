@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Trophy, Star, Lock, Play, Crown, HeartCrack, Handshake, Lightbulb, Swords, RotateCcw, Bot, User, Users, Smartphone, Flag, Wifi, WifiOff,
@@ -15,7 +16,8 @@ import {
   SIZE, type Board, type Move, type Pos, type Side, type Piece,
 } from '../../games/shashka/engine';
 import { defaultPlayerName } from '../../lib/gameClass';
-import { useGameRoom } from '../../lib/gameRoom';
+import { useGameRoom, type LoggedMove, type RoomState } from '../../lib/gameRoom';
+import RoomOverlay from '../../components/games/ui/RoomOverlay';
 import TwoPlayerLobby from '../../components/games/ui/TwoPlayerLobby';
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -48,7 +50,9 @@ const matchMove = (board: Board, side: Side, m: Move | null | undefined) =>
 interface InProgress { origin: Pos; candidates: Move[]; step: number }
 
 export default function Shashka() {
-  const [phase, setPhase] = useState<Phase>('stage_select');
+  const [params, setParams] = useSearchParams();
+  const invitedPin = (params.get('room') || '').replace(/\D/g, '').slice(0, 6);
+  const [phase, setPhase] = useState<Phase>(() => (invitedPin ? 'lobby' : 'stage_select'));
   const [mode, setMode] = useState<Mode>('ai');
   const [mySide, setMySide] = useState<Side>('w');
   const [winner, setWinner] = useState<Side | null>(null);
@@ -212,9 +216,27 @@ export default function Shashka() {
     setResigned(false);
     setRematchAsked(null);
   };
+  /** Sahifa yangilangach: tarixdagi yurishlarni qayta qo'llab, taxtani tiklaymiz */
+  const restore = (st: RoomState, seat: number, moves: LoggedMove<Move>[]) => {
+    const side: Side = (st.round % 2 === 1 ? 0 : 1) === seat ? 'w' : 'b';
+    resetBoard();
+    let b = initialBoard(); let t: Side = 'w'; let quiet = 0; let last: Move | null = null;
+    for (const { move } of moves) {
+      const legal = matchMove(b, t, move);
+      if (!legal) break;
+      quiet = isQuietKingMove(b, legal) ? quiet + 1 : 0;
+      b = applyMove(b, legal); last = legal; t = t === 'w' ? 'b' : 'w';
+    }
+    setBoard(b); setTurn(t); setQuietPlies(quiet); setLastMove(last);
+    setMySide(side); setMode('online');
+    setMessage(t === side ? 'Sizning navbatingiz.' : 'Raqib yurishi kutilmoqda…');
+    setPhase('playing');
+  };
   const room = useGameRoom<Move>('shashka', {
-    onStart: st => {
-      const side: Side = st.turn === seatRef.current ? 'w' : 'b';
+    onRestore: (st, seat, moves) => restore(st, seat, moves),
+    onRestoreWaiting: () => setPhase('lobby'),
+    onStart: (st, seat) => {
+      const side: Side = st.turn === seat ? 'w' : 'b';
       resetBoard();
       setMySide(side);
       setMode('online');
@@ -236,15 +258,15 @@ export default function Shashka() {
       }
     },
     onRematchRequest: () => { setRematchAsked('opp'); toast('Raqib yana o\'ynashni taklif qilmoqda'); },
-    onClosed: reason => {
-      toast.error(reason);
-      gameIdRef.current++;
-      setMode('ai');
-      setPhase('stage_select');
+    onClosed: (reason, code) => {
+      // O'yin davomida raqib chiqib ketsa — g'alaba; natija ekranida bo'lsak — xabar
+      if (latest.current.phase === 'playing') {
+        if (code === 'left') { setResigned(true); finishGame(mySideRef.current, latest.current.board); toast(`${reason}. G'alaba sizga berildi.`); }
+        else { gameIdRef.current++; setMode('ai'); setPhase('stage_select'); toast.error(reason); }
+      } else if (latest.current.phase === 'lobby') { /* lobby xatoni o'zi ko'rsatadi */ }
+      else toast(reason);
     },
-  });
-  const seatRef = useRef(0);
-  seatRef.current = room.seat;
+  }, { restorable: true });
   const mySideRef = useRef<Side>('w');
   mySideRef.current = mySide;
 
@@ -329,7 +351,7 @@ export default function Shashka() {
     else if (mode === 'local') finishGame(turn === 'w' ? 'b' : 'w', board);
   };
   const askRematch = () => { setRematchAsked(a => (a === 'opp' ? a : 'me')); room.requestRematch(); };
-  const exitOnline = () => { room.leave(); gameIdRef.current++; setMode('ai'); setPhase('stage_select'); };
+  const exitOnline = () => { room.leave(); gameIdRef.current++; setMode('ai'); setPhase('stage_select'); if (invitedPin) setParams({}, { replace: true }); };
 
   const askHint = () => {
     if (mode !== 'ai' || !hintsLeft || turn !== 'w' || selection?.step) return;
@@ -434,7 +456,7 @@ export default function Shashka() {
 
           {/* ─── Onlayn lobby ─── */}
           {phase === 'lobby' && (
-            <TwoPlayerLobby key="lobby" status={room.status} state={room.state} error={room.error}
+            <TwoPlayerLobby key="lobby" gameId="shashka" room={room} invitedPin={invitedPin}
               playerName={playerName} onNameChange={setPlayerName}
               onCreate={() => room.create(playerName.trim())} onJoin={pin => room.join(pin, playerName.trim())}
               onBack={exitOnline} note="Ranglar har o'yinda almashadi: birinchi o'yinda xona ochgan oq donalarda o'ynaydi." />
@@ -652,6 +674,7 @@ export default function Shashka() {
           )}
         </AnimatePresence>
       </main>
+      {mode === 'online' && <RoomOverlay room={room} myName={playerName.trim() || room.me?.name || 'Siz'} inGame={phase === 'playing'} />}
     </div>
   );
 }
