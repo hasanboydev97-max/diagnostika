@@ -1,0 +1,1 @@
+var e={paper:`#F7F9FC`,line:`#D5DCE6`,ink:`#1F3A93`,graphite:`#1B1F24`,enamel:`#1E2A2F`,enamelDeep:`#151E22`,enamelRaised:`#283840`,glass:`#CFE3DE`,glassDim:`#9FB8B2`,methylene:`#2F5BD3`,methyleneBright:`#5B82EC`,iodine:`#E2A33B`,chlorophyll:`#5E9E5A`,blood:`#C2414B`};e.ink;export{e as t};
