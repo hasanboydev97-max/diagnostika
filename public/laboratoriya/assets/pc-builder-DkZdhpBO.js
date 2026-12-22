@@ -1,1 +1,0 @@
-import{t as e}from"./LabPlaceholder-8vsrKc6F.js";import{r as t}from"./index-CmDS4Ib6.js";import{z as n}from"./three-DeQcDhzd.js";var r=n();function i(){return r.jsx(e,{children:r.jsx(t,{})})}export{i as default};
