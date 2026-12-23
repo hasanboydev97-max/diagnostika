@@ -38,6 +38,9 @@ export const STAGES: Stage[] = [
   { id: 13, section: 3, gameId: 'pc-build', route: '/games/pc-build', goal: "Kompyuterni 6 tadan kam xato bilan yig'ing" },
   { id: 14, section: 3, gameId: 'shashka', route: '/games/shashka', goal: "Sun'iy intellektni yuting" },
   { id: 15, section: 3, gameId: 'chess-puzzle', route: '/games/chess-puzzle', goal: 'Bitta shaxmat masalasini yeching' },
+  // Yangi o'yinlar oxiriga qo'shiladi: raqamlar surilsa, saqlangan yulduzlar boshqa o'yinga o'tib ketadi
+  { id: 16, section: 3, gameId: 'arqon-tortish', route: '/games/arqon-tortish', goal: 'Arqon tortishda kompyuterni yuting' },
+  { id: 17, section: 3, gameId: 'dokoncha', route: '/games/dokoncha', goal: "5 ta mijozga to'g'ri qaytim bering" },
 ];
 
 export interface Progress {
@@ -54,12 +57,14 @@ export const STAGE_EVENT = 'hb:stage-finished';
 export function loadProgress(): Progress {
   try {
     const raw = JSON.parse(localStorage.getItem(PROGRESS_KEY) || '{}');
-    const unlocked = Math.min(STAGES.length, Math.max(1, Number(raw.unlockedLevel ?? raw.unlocked) || 1));
+    let unlocked = Math.min(STAGES.length, Math.max(1, Number(raw.unlockedLevel ?? raw.unlocked) || 1));
     const stars: Record<number, number> = {};
     for (const [k, v] of Object.entries(raw.levelStars ?? raw.stars ?? {})) {
       const n = Number(v);
       if (Number(k) >= 1 && Number(k) <= STAGES.length && n >= 0) stars[Number(k)] = Math.min(3, n);
     }
+    // Yo'lni tugatgan o'quvchiga keyin qo'shilgan bosqich ham ochiladi
+    while (unlocked < STAGES.length && stars[unlocked] > 0) unlocked++;
     return { unlocked, stars };
   } catch {
     return { unlocked: 1, stars: {} };

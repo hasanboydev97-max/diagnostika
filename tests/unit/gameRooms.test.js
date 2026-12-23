@@ -2,7 +2,8 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { createServer } from 'node:http';
 import { Server } from 'socket.io';
 import { io as connect } from 'socket.io-client';
-import { registerGameRooms, cleanDeck } from '../../server/sockets/gameRooms.js';
+import { registerGameRooms, cleanDeck, GAMES } from '../../server/sockets/gameRooms.js';
+import { WIN_LEAD, DURATION, LEVELS } from '../../src/games/tug/engine.ts';
 import { normalizePacket } from '../../server/sockets/socketManager.js';
 
 let httpServer, ioServer, url;
@@ -118,6 +119,27 @@ describe("2 kishilik o'yin xonalari", () => {
     expect(await over).toEqual({ round: 1, scores: [30, 50] });
   });
 
+  it("arqon tortish: daraja ikkalasiga beriladi, farq 5 ga yetsa server raundni darhol yakunlaydi", async () => {
+    const a = client(); const b = client();
+    const { state } = await call(a, 'gr_create', { gameId: 'arqon-tortish', name: 'A', level: 4 });
+    const bStart = once(b, 'gr_start');
+    await call(b, 'gr_join', { pin: state.pin, gameId: 'arqon-tortish', name: 'B' });
+    expect((await bStart).level).toBe(4);
+
+    let ended = false;
+    const over = once(b, 'gr_round_over').then(r => { ended = true; return r; });
+    b.emit('gr_progress', { pin: state.pin, round: 1, score: 2 });
+    await wait(30);
+    a.emit('gr_progress', { pin: state.pin, round: 1, score: 6 });
+    await wait(30);
+    expect(ended).toBe(false);
+    a.emit('gr_progress', { pin: state.pin, round: 1, score: 7 });
+    expect(await over).toEqual({ round: 1, scores: [7, 2] });
+
+    const bad = await call(client(), 'gr_create', { gameId: 'arqon-tortish', name: 'C', level: 99 });
+    expect(bad.state.level).toBe(1);
+  });
+
   it("noto'g'ri PIN, boshqa o'yin, to'lgan xona va boshqa o'yin kodi", async () => {
     const a = client(); const b = client(); const c = client();
     expect((await call(a, 'gr_join', { pin: '0000', gameId: 'shashka', name: 'X' })).ok).toBe(false);
@@ -144,6 +166,10 @@ describe("2 kishilik o'yin xonalari", () => {
 });
 
 describe('yordamchilar', () => {
+  it('arqon tortish qoidalari server va mijozda bir xil', () => {
+    expect(GAMES['arqon-tortish']).toMatchObject({ winLead: WIN_LEAD, raceMs: DURATION * 1000, levels: LEVELS.length });
+  });
+
   it("so'zlar to'plami tozalanadi, kam bo'lsa rad etiladi", () => {
     expect(cleanDeck([{ uzbek: 'a', english: 'b', options: ['c'] }], 'english')).toBeNull();
     expect(cleanDeck('x', 'english')).toBeNull();

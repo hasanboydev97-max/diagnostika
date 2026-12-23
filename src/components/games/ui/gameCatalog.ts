@@ -5,7 +5,7 @@
  */
 import {
   Flag, AudioLines, Earth, Grid3x3, Calculator, FlaskConical, SearchCheck, Layers, Zap, BookOpenText,
-  Languages, Puzzle, Goal, MapPin, Cpu, type LucideIcon,
+  Languages, Puzzle, Goal, MapPin, Cpu, MoveHorizontal, Store, type LucideIcon,
 } from 'lucide-react';
 
 export type GameCategory = 'math' | 'logic' | 'languages';
@@ -70,6 +70,10 @@ export const GAMES: GameMeta[] = [
     tagline: 'Shahar va tabiat obyektini globusda pin bilan belgilang' }),
   g({ id: 'pc-build', route: '/games/pc-build', title: "Kompyuterni yig'ish", tag: '3D informatika', category: 'logic', icon: Cpu,
     tagline: "Qismlarni taning va ona plataga o'rnating" }),
+  g({ id: 'arqon-tortish', route: '/games/arqon-tortish', title: 'Arqon tortish', tag: '3D matematika', category: 'math', icon: MoveHorizontal,
+    tagline: 'Misolni raqibdan tez yeching va arqonni torting' }),
+  g({ id: 'dokoncha', route: '/games/dokoncha', title: "Do'koncha", tag: '3D matematika', category: 'math', icon: Store,
+    tagline: "Sotuvchi bo'ling: narxlarni qo'shing va qaytim bering" }),
 ];
 
 export const GAME_BY_ID: Record<string, GameMeta> = Object.fromEntries(GAMES.map(x => [x.id, x]));

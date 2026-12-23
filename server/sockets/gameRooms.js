@@ -12,11 +12,16 @@
  */
 import { randomBytes, randomInt } from 'node:crypto';
 
-/** raceMs — poyga raundi davomiyligi (mijozdagi GAME_DURATION bilan bir xil) */
-const GAMES = {
+/**
+ * raceMs — poyga raundi davomiyligi (mijozdagi GAME_DURATION bilan bir xil)
+ * winLead — ballar farqi shunga yetsa raund darhol tugaydi (arqon tortish); g'olibni server belgilaydi
+ * levels — xona egasi tanlaydigan qiyinlik darajalari soni
+ */
+export const GAMES = {
   shashka: { kind: 'turns' },
   'english-words': { kind: 'race', raceMs: 60_000, answerKey: 'english' },
   'russian-words': { kind: 'race', raceMs: 60_000, answerKey: 'russian' },
+  'arqon-tortish': { kind: 'race', raceMs: 90_000, winLead: 5, levels: 5 },
 };
 
 const DEFAULTS = {
@@ -68,6 +73,7 @@ export function registerGameRooms(io, overrides = {}) {
   const publicState = (room) => ({
     pin: room.pin,
     gameId: room.gameId,
+    level: room.level,
     players: room.players.map(p => p ? { name: p.name, online: p.online, score: p.score, done: p.done } : null),
     seed: room.seed,
     round: room.round,
@@ -182,13 +188,13 @@ export function registerGameRooms(io, overrides = {}) {
       p.leaveTimer = setTimeout(finish, room.started ? cfg.reconnectMs : cfg.waitingMs);
     };
 
-    on('gr_create', ({ gameId, name, deck }, ack) => {
+    on('gr_create', ({ gameId, name, deck, level }, ack) => {
       if (!Object.hasOwn(GAMES, String(gameId))) return ack({ ok: false, error: "Bu o'yinda 2 kishilik rejim yo'q" });
       leaveOthers();
       if (rooms.size >= cfg.maxRooms) return ack({ ok: false, error: "Hozir xonalar band. Birozdan keyin urinib ko'ring." });
       const player = seatPlayer(name, socket);
       const room = {
-        pin: newPin(), gameId, deck: cleanDeck(deck, GAMES[gameId].answerKey), round: 0, turn: 0, seed: newSeed(),
+        pin: newPin(), gameId, level: Number.isInteger(level) && level >= 1 && level <= (GAMES[gameId].levels ?? 0) ? level : 1, deck: cleanDeck(deck, GAMES[gameId].answerKey), round: 0, turn: 0, seed: newSeed(),
         started: false, over: false, moves: [], rematch: [false, false], players: [player, null], idleTimer: null, raceTimer: null,
       };
       rooms.set(room.pin, room);
@@ -279,7 +285,9 @@ export function registerGameRooms(io, overrides = {}) {
       p.done = Boolean(data.done);
       touch(room);
       socket.to(channel(room)).emit('gr_progress', { seat, score: p.score, done: p.done });
-      if (GAMES[room.gameId].kind === 'race' && room.players.every(x => x?.done)) finishRace(room);
+      const { kind, winLead } = GAMES[room.gameId];
+      const pulled = winLead && Math.abs(room.players[0].score - room.players[1].score) >= winLead;
+      if (kind === 'race' && (pulled || room.players.every(x => x?.done))) finishRace(room);
     });
 
     on('gr_event', (data) => {

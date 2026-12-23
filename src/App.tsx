@@ -46,6 +46,8 @@ const NotFound = lazy(() => import('./pages/NotFound'));
 const Penalty = lazy(() => import('./pages/Games/Penalty'));
 const GlobePin = lazy(() => import('./pages/Games/GlobePin'));
 const PcBuild = lazy(() => import('./pages/Games/PcBuild'));
+const TugOfWar = lazy(() => import('./pages/Games/TugOfWar'));
+const Shop = lazy(() => import('./pages/Games/Shop'));
 
 import PwaInstallPrompt from './components/PwaInstallPrompt';
 import StageResultSheet from './components/games/journey/StageResultSheet';
@@ -111,6 +113,8 @@ function App() {
             <Route path="/games/penalty" element={<Penalty />} />
             <Route path="/games/globe-pin" element={<GlobePin />} />
             <Route path="/games/pc-build" element={<PcBuild />} />
+            <Route path="/games/arqon-tortish" element={<TugOfWar />} />
+            <Route path="/games/dokoncha" element={<Shop />} />
             
             {/* Catch-all route to prevent blank screens */}
             <Route path="*" element={<NotFound />} />

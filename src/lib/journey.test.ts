@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
-import { applyResult, starsFromScore, streakDays, STAGES, SECTIONS, type Progress } from './journey';
+import { describe, it, expect, vi } from 'vitest';
+import { applyResult, loadProgress, starsFromScore, streakDays, STAGES, SECTIONS, type Progress } from './journey';
 import { GAMES } from '../components/games/ui/gameCatalog';
 
 const p = (unlocked: number, stars: Record<number, number> = {}): Progress => ({ unlocked, stars });
@@ -37,6 +37,15 @@ describe("o'quv yo'li", () => {
   it('oxirgi bosqichdan keyin chegaradan chiqmaydi', () => {
     const last = STAGES[STAGES.length - 1];
     expect(applyResult(p(last.id), last, 3).progress.unlocked).toBe(last.id);
+  });
+
+  it("yo'lni tugatgan o'quvchiga keyin qo'shilgan bosqich ochiladi", () => {
+    const store: Record<string, string> = { hb_game_journey_progress: JSON.stringify({ unlockedLevel: 15, levelStars: { 15: 2 } }) };
+    vi.stubGlobal('localStorage', { getItem: (k: string) => store[k] ?? null });
+    expect(loadProgress().unlocked).toBe(16);
+    store.hb_game_journey_progress = JSON.stringify({ unlockedLevel: 15, levelStars: { 14: 2 } });
+    expect(loadProgress().unlocked).toBe(15);
+    vi.unstubAllGlobals();
   });
 
   it('ball bo\'yicha yulduz', () => {

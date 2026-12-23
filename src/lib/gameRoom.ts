@@ -9,11 +9,12 @@ import { io, type Socket } from 'socket.io-client';
 
 export const SOCKET_URL = import.meta.env.VITE_API_URL ? import.meta.env.VITE_API_URL.replace('/api', '') : 'http://localhost:5000';
 
-export type RoomGameId = 'shashka' | 'english-words' | 'russian-words';
+export type RoomGameId = 'shashka' | 'english-words' | 'russian-words' | 'arqon-tortish';
 export const ROOM_ROUTES: Record<RoomGameId, string> = {
   shashka: '/games/shashka',
   'english-words': '/games/english-words',
   'russian-words': '/games/russian-words',
+  'arqon-tortish': '/games/arqon-tortish',
 };
 export const inviteUrl = (gameId: RoomGameId, pin: string) => `${window.location.origin}${ROOM_ROUTES[gameId]}?room=${pin}`;
 
@@ -21,6 +22,8 @@ export interface RoomPlayer { name: string; online: boolean; score: number; done
 export interface RoomState {
   pin: string;
   gameId: RoomGameId;
+  /** Xona egasi tanlagan qiyinlik darajasi (arqon tortish) */
+  level?: number;
   players: (RoomPlayer | null)[];
   seed: number;
   round: number;
@@ -207,8 +210,8 @@ export function useGameRoom<M = unknown>(gameId: RoomGameId, handlers: RoomHandl
     });
   }, [connect, disconnect, gameId]);
 
-  const create = useCallback((name: string, deck?: unknown[]) => {
-    request('gr_create', { gameId, name, deck }, () => setStatus('waiting'));
+  const create = useCallback((name: string, deck?: unknown[], level?: number) => {
+    request('gr_create', { gameId, name, deck, level }, () => setStatus('waiting'));
   }, [request, gameId]);
 
   const join = useCallback((pin: string, name: string) => {
@@ -314,7 +317,7 @@ export function seededRandom(seed: number): () => number {
  * shuning uchun so'zlar va variantlar tartibi bir xil. Yakuniy ballarni server e'lon qiladi.
  */
 export function useRaceDuel<W>(gameId: RoomGameId, cb: {
-  onStart: (rng: () => number, deck: W[] | null) => void;
+  onStart: (rng: () => number, deck: W[] | null, state: RoomState) => void;
   /** Raund serverda tugadi (ikkalasi tugatdi yoki vaqt o'tdi) */
   onRoundOver: () => void;
   onRestoreWaiting: () => void;
@@ -338,7 +341,7 @@ export function useRaceDuel<W>(gameId: RoomGameId, cb: {
       setRematch(null);
       setClosed(null);
       setActive(true);
-      cbRef.current.onStart(seededRandom(st.seed), deck as W[] | null);
+      cbRef.current.onStart(seededRandom(st.seed), deck as W[] | null, st);
     },
     onRestoreWaiting: () => cbRef.current.onRestoreWaiting(),
     onProgress: p => { setOppScore(p.score); if (p.done) setOppDone(true); },

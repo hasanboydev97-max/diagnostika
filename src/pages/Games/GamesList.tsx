@@ -128,7 +128,7 @@ export default function GamesList() {
         <main className="mx-auto max-w-md px-4 py-16 text-center">
           <Crown className="mx-auto h-12 w-12 text-[#D99A00]" aria-hidden="true" />
           <h1 className="mt-4 font-display text-3xl font-semibold tracking-tight">O'yinlar Premium tarifda ochiladi</h1>
-          <p className="mt-2 text-base text-muted">Premium bilan o'quvchilaringiz 15 ta o'yinni bosqichma-bosqich o'ynaydi, natijalari sizning hisobotingizga tushadi.</p>
+          <p className="mt-2 text-base text-muted">Premium bilan o'quvchilaringiz {GAMES.length} ta o'yinni bosqichma-bosqich o'ynaydi, natijalari sizning hisobotingizga tushadi.</p>
           <PressButton className="mt-8" onClick={() => navigate('/')}>Tarifni tanlash</PressButton>
         </main>
       ) : (
