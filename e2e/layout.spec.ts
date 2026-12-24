@@ -21,6 +21,16 @@ const SCREENS: [string, string, 'guest' | 'teacher' | 'player'][] = [
 test.describe('telefon joylashuvi', () => {
   test.skip(({ isMobile }) => !isMobile, 'faqat telefon loyihasida');
 
+  // Tekshiruvchining o'zi: menyu ostidan aylanib o'tadigan tugma — joyida, menyu ostida qolib ketadigani — xato
+  for (const [space, found] of [[200, 0], [0, 1]]) {
+    test(`pastki menyu: ${found ? 'yopib qolingan' : 'aylanib chiqadigan'} tugma`, async ({ page }) => {
+      await page.setContent(`<body style="margin:0"><button style="display:block;height:60px;margin-top:calc(100vh - 60px)">Bosqich</button><div style="height:${space}px"></div>
+        <nav style="position:fixed;left:0;right:0;bottom:0;height:64px;background:#fff"><button style="height:64px">Reyting</button></nav></body>`);
+      const overlaps = (await findLayoutIssues(page)).filter(i => i.type === 'overlap');
+      expect(overlaps.length > 0).toBe(Boolean(found));
+    });
+  }
+
   for (const width of [320, 375]) {
     for (const [name, path, role] of SCREENS) {
       test(`${width}px: ${name}`, async ({ page }) => {

@@ -92,6 +92,20 @@ export async function findLayoutIssues(page: Page): Promise<LayoutIssue[]> {
       return box;
     };
 
+    const fixedBar = (el: Element) => {
+      for (let e: Element | null = el; e && e !== document.body; e = e.parentElement) if (getComputedStyle(e).position === 'fixed') return e;
+      return null;
+    };
+    // Kontent pastki qotirilgan menyu ostidan aylanib o'tadi — bu xato emas. Sahifa oxirigacha aylantirilganda ham chiqmasa — xato
+    const scrollsClear = (a: Element, b: Element) => {
+      const fa = fixedBar(a), fb = fixedBar(b);
+      if (Boolean(fa) === Boolean(fb)) return false;
+      const bar = (fa || fb)!.getBoundingClientRect();
+      if (bar.bottom < innerHeight - 1 || bar.top < innerHeight / 2) return false;
+      const left = document.documentElement.scrollHeight - innerHeight - scrollY;
+      return (fa ? b : a).getBoundingClientRect().bottom - left <= bar.top;
+    };
+
     // Matn bo'laklari (glif to'rtburchaklari) tugmalar ustiga chiqqanmi
     for (const el of textEls) {
       const range = document.createRange();
@@ -107,7 +121,7 @@ export async function findLayoutIssues(page: Page): Promise<LayoutIssue[]> {
             const cr = c.getBoundingClientRect();
             const ix = Math.min(tr.right, cr.right) - Math.max(tr.left, cr.left);
             const iy = Math.min(tr.bottom, cr.bottom) - Math.max(tr.top, cr.top);
-            if (ix > 3 && iy > 3) issues.push({ type: 'overlap', where: describe(el), detail: `${describe(c)} bilan ${Math.round(ix)}x${Math.round(iy)}px` });
+            if (ix > 3 && iy > 3 && !scrollsClear(el, c)) issues.push({ type: 'overlap', where: describe(el), detail: `${describe(c)} bilan ${Math.round(ix)}x${Math.round(iy)}px` });
           }
         }
       }
