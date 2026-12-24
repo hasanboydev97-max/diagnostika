@@ -48,6 +48,7 @@ const GlobePin = lazy(() => import('./pages/Games/GlobePin'));
 const PcBuild = lazy(() => import('./pages/Games/PcBuild'));
 const TugOfWar = lazy(() => import('./pages/Games/TugOfWar'));
 const Shop = lazy(() => import('./pages/Games/Shop'));
+const Garden = lazy(() => import('./pages/Games/Garden'));
 
 import PwaInstallPrompt from './components/PwaInstallPrompt';
 import StageResultSheet from './components/games/journey/StageResultSheet';
@@ -115,6 +116,7 @@ function App() {
             <Route path="/games/pc-build" element={<PcBuild />} />
             <Route path="/games/arqon-tortish" element={<TugOfWar />} />
             <Route path="/games/dokoncha" element={<Shop />} />
+            <Route path="/games/bogbon" element={<Garden />} />
             
             {/* Catch-all route to prevent blank screens */}
             <Route path="*" element={<NotFound />} />

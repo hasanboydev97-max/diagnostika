@@ -10,7 +10,7 @@ const GAME_SCREENS: [string, string][] = [
   ['formula-chain', '/games/formula-chain'], ['mistake-inspector', '/games/mistake-inspector'], ['match-master', '/games/match-master'],
   ['word-blast', '/games/word-blast'], ['global-trivia', '/games/global-trivia'], ['flag-quiz', '/games/flag-quiz'],
   ['spelling-bee', '/games/spelling-bee'], ['chess-puzzle', '/games/chess-puzzle'], ['shashka', '/games/shashka'],
-  ['arqon-tortish', '/games/arqon-tortish'], ['dokoncha', '/games/dokoncha'],
+  ['arqon-tortish', '/games/arqon-tortish'], ['dokoncha', '/games/dokoncha'], ['bogbon', '/games/bogbon'],
 ];
 
 const SCREENS: [string, string, 'guest' | 'teacher' | 'player'][] = [

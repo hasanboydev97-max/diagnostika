@@ -41,6 +41,7 @@ export const STAGES: Stage[] = [
   // Yangi o'yinlar oxiriga qo'shiladi: raqamlar surilsa, saqlangan yulduzlar boshqa o'yinga o'tib ketadi
   { id: 16, section: 3, gameId: 'arqon-tortish', route: '/games/arqon-tortish', goal: 'Arqon tortishda kompyuterni yuting' },
   { id: 17, section: 3, gameId: 'dokoncha', route: '/games/dokoncha', goal: "5 ta mijozga to'g'ri qaytim bering" },
+  { id: 18, section: 3, gameId: 'bogbon', route: '/games/bogbon', goal: "Bog'ni gullaguncha parvarish qiling" },
 ];
 
 export interface Progress {
