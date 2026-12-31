@@ -6,13 +6,17 @@
 import * as THREE from 'three';
 import gsap from 'gsap';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { canvasTexture } from '../common/canvas';
+import { isShared } from '../common/models';
+import { steady } from '../common/steady';
+import { models } from './models';
 
 const R = 1;
 const TILT = THREE.MathUtils.degToRad(23.44);
 const ELEV_MAX = 1.15;
 /** Kamera stol sathidan pastga tushmaydi */
 const ELEV_MIN = -0.3;
-const COLORS = { pen: 0xc8312b, tick: 0x1e7a46, ink: 0x1f3a93, brass: 0xb08d57, walnut: 0x5a3a22 };
+const COLORS = { pen: 0xc8312b, tick: 0x1e7a46, ink: 0x1f3a93 };
 
 export interface LatLon { lat: number; lon: number }
 
@@ -24,15 +28,6 @@ export function latLonToVec(lat: number, lon: number, r = R) {
 export function vecToLatLon(v: THREE.Vector3): LatLon {
   const n = v.clone().normalize();
   return { lat: THREE.MathUtils.radToDeg(Math.asin(n.y)), lon: THREE.MathUtils.radToDeg(Math.atan2(-n.z, n.x)) };
-}
-
-function canvasTexture(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) {
-  const cv = document.createElement('canvas');
-  cv.width = w; cv.height = h;
-  draw(cv.getContext('2d')!);
-  const t = new THREE.CanvasTexture(cv);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
 }
 
 const wrapPi = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -91,7 +86,9 @@ export class GlobeScene {
     }
 
     let last = performance.now();
+    const even = steady(this.renderer);
     const loop = (now: number) => {
+      even(now);
       if (this.disposed) return;
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
@@ -138,36 +135,12 @@ export class GlobeScene {
     this.tilt.rotation.z = TILT;
     this.tilt.add(this.spinGroup);
 
-    const brass = new THREE.MeshStandardMaterial({ color: COLORS.brass, metalness: 1, roughness: 0.32 });
-    // Qutb mixlari (o'q globus bilan birga og'gan)
-    for (const sy of [-1, 1]) {
-      const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.09, 12), brass);
-      pin.position.y = sy * (R + 0.04);
-      this.tilt.add(pin);
-    }
-    s.add(this.tilt);
-
-    // Meridian halqasi: o'q tekisligida, kameraga qaragan to'liq doira
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(R + 0.085, 0.022, 16, 180), brass);
-    ring.castShadow = true;
-    const ringFace = new THREE.Mesh(new THREE.TorusGeometry(R + 0.085, 0.006, 6, 180), new THREE.MeshStandardMaterial({ color: 0x8a6a3a, metalness: 1, roughness: 0.5 }));
-    ringFace.position.z = 0.022;
-    s.add(ring, ringFace);
-
-    // Tirgak va yong'oq taglik
-    const walnut = new THREE.MeshStandardMaterial({ color: COLORS.walnut, roughness: 0.42, metalness: 0 });
-    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 0.42, 20), brass);
-    stem.position.y = -(R + 0.085) - 0.2;
-    stem.castShadow = true;
-    const profile = [[0, 0], [0.62, 0], [0.64, 0.03], [0.6, 0.09], [0.36, 0.14], [0.2, 0.22], [0.12, 0.3], [0.09, 0.36], [0, 0.36]]
-      .map(([x, y]) => new THREE.Vector2(x, y));
-    const base = new THREE.Mesh(new THREE.LatheGeometry(profile, 64), walnut);
-    base.position.y = -(R + 0.085) - 0.41 - 0.36 + 0.06;
-    base.castShadow = true; base.receiveShadow = true;
-    s.add(stem, base);
+    // Latun meridian halqasi va yong'oq taglik; o'q uchlari globus bilan birga og'gan
+    this.tilt.add(models.get('Pole'));
+    s.add(this.tilt, models.get('Stand'));
 
     // Stol: yog'och tolalari
-    const deskY = base.position.y;
+    const deskY = -1.795;
     const wood = canvasTexture(1024, 1024, g => {
       g.fillStyle = '#6B4A30'; g.fillRect(0, 0, 1024, 1024);
       let seed = 11;
@@ -189,6 +162,12 @@ export class GlobeScene {
     desk.receiveShadow = true;
     s.add(desk);
     s.fog = new THREE.Fog(0x2a2420, 7, 16);
+    // Geografiya xonasi stoli: kitoblar, chiroq, lupa, qalamlar va kompas
+    for (const [name, x, z, turn] of [['Books', 2.15, -1.5, -0.35], ['Lamp', -2.35, -1.55, 0.5], ['Magnifier', -1.35, 1.15, 0.6], ['Pencils', 1.6, 0.35, 0.2], ['Compass', 1.25, 1.2, -0.3]] as const) {
+      const m = models.get(name);
+      m.position.set(x, deskY, z); m.rotation.y = turn;
+      s.add(m);
+    }
   }
 
   // ── Boshqaruv ───────────────────────────────────────────────
@@ -361,14 +340,7 @@ export class GlobeScene {
   // ── Belgilar ────────────────────────────────────────────────
 
   private makePin(color: number) {
-    const g = new THREE.Group();
-    const needle = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.11, 8), new THREE.MeshStandardMaterial({ color: 0xc9ced6, metalness: 1, roughness: 0.25 }));
-    needle.position.y = 0.055;
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.026, 24, 16), new THREE.MeshPhysicalMaterial({ color, roughness: 0.25, clearcoat: 1 }));
-    head.position.y = 0.115;
-    needle.castShadow = head.castShadow = true;
-    g.add(needle, head);
-    return g;
+    return models.get('Pin', { tint: { Tint: color } });
   }
 
   private placeOnSurface(obj: THREE.Object3D, p: LatLon, lift = 0) {
@@ -447,9 +419,9 @@ export class GlobeScene {
   private disposeObj(o: THREE.Object3D) {
     o.traverse(c => {
       const m = c as THREE.Mesh;
-      m.geometry?.dispose?.();
+      if (m.geometry && !isShared(m.geometry)) m.geometry.dispose();
       const mat = m.material as THREE.Material | THREE.Material[] | undefined;
-      (Array.isArray(mat) ? mat : mat ? [mat] : []).forEach(x => x.dispose());
+      (Array.isArray(mat) ? mat : mat ? [mat] : []).forEach(x => { if (!isShared(x)) x.dispose(); });
     });
   }
 
@@ -465,12 +437,13 @@ export class GlobeScene {
     el.removeEventListener('wheel', this.onWheel);
     this.scene.traverse(o => {
       const m = o as THREE.Mesh;
-      m.geometry?.dispose?.();
+      if (m.geometry && !isShared(m.geometry)) m.geometry.dispose();
       const mat = m.material as THREE.Material | THREE.Material[] | undefined;
-      (Array.isArray(mat) ? mat : mat ? [mat] : []).forEach(x => { (x as THREE.MeshStandardMaterial).map?.dispose(); x.dispose(); });
+      (Array.isArray(mat) ? mat : mat ? [mat] : []).forEach(x => { if (!isShared(x)) { (x as THREE.MeshStandardMaterial).map?.dispose(); x.dispose(); } });
     });
     (this.scene.background as THREE.Texture | null)?.dispose?.();
     this.env.dispose();
+    models.release();
     this.renderer.dispose();
   }
 }

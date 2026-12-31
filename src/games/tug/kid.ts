@@ -4,12 +4,18 @@
  * shuning uchun harakat oldindan yozilgan pozalarsiz ham tabiiy chiqadi.
  */
 import * as THREE from 'three';
+import { Body } from '../common/body';
 import { solve } from '../common/ik';
+import { models } from './models';
 
 const THIGH = 0.36, SHIN = 0.36, UPPER_ARM = 0.24, FOREARM = 0.23, SPINE = 0.42, ANKLE = 0.07;
+/** Bilakdan mushtning o'rtasigacha: arqon musht ichidan o'tadi */
+const PALM = 0.04;
 const UP = new THREE.Vector3(0, 1, 0);
+/** +z ga qaragan modelni figuraning +x yo'nalishiga buradi */
+const FACE = new THREE.Quaternion().setFromAxisAngle(UP, Math.PI / 2);
 
-export interface KidLook { shirt: number; shorts: number; skin: number; hair: number; shoe: number; girl: boolean; scale: number }
+export interface KidLook { shirt: number; shorts: number; skin: number; hair: number; shoe: number; hairstyle: 'Short' | 'Side' | 'Pony'; number: number; scale: number }
 
 /** Figuraning shu kadrdagi holati (scene.ts dagi GSAP qiymatlaridan yig'iladi) */
 export interface KidState {
@@ -35,13 +41,15 @@ export class Kid {
   private z: number;
   private phase: number;
   private torso = new THREE.Group();
-  private pelvis: THREE.Mesh;
+  private body: Body;
   private head = new THREE.Group();
-  private eyes: THREE.Mesh[] = [];
-  private mouth: THREE.Mesh;
+  private lids: THREE.Group[] = [];
+  private brows: THREE.Group[] = [];
+  private mouth: THREE.Group;
+  private laugh: THREE.Group;
+  private frown: THREE.Group;
   private tail?: THREE.Group;
-  private limbs: Record<'thigh' | 'shin' | 'arm' | 'fore', THREE.Group[]>;
-  private hands: THREE.Mesh[] = [];
+  private hands: THREE.Group[] = [];
   private shoes: THREE.Group[] = [];
   private feet: [Foot, Foot];
   private hip = new THREE.Vector3();
@@ -51,7 +59,6 @@ export class Kid {
   private mid = new THREE.Vector3();
   private end = new THREE.Vector3();
   private pole = new THREE.Vector3();
-  private q = new THREE.Quaternion();
   private m = new THREE.Matrix4();
   private vx = new THREE.Vector3();
   private vy = new THREE.Vector3();
@@ -64,89 +71,43 @@ export class Kid {
     this.dir = dir;
     this.z = z;
     this.phase = phase;
-    const mat = (color: number, roughness = 0.85) => new THREE.MeshStandardMaterial({ color, roughness });
-    const skin = mat(look.skin, 0.65), shirt = mat(look.shirt, 0.95), shorts = mat(look.shorts, 0.95);
-    const hair = mat(look.hair, 0.6), shoe = mat(look.shoe, 0.7), white = mat(0xf7f7f4, 0.6), dark = mat(0x21160f, 0.35), lip = mat(0x8c3b35, 0.7);
-    const mesh = (geo: THREE.BufferGeometry, m: THREE.Material, parent: THREE.Object3D, x = 0, y = 0, z = 0) => {
-      const o = new THREE.Mesh(geo, m);
-      o.position.set(x, y, z);
-      o.castShadow = true;
-      o.receiveShadow = true;
-      parent.add(o);
-      return o;
-    };
-    /** Suyak: markazdan ikki tomonga; uchlari yumaloq, bo'g'imda choksiz qo'shiladi */
-    const bone = (len: number, r0: number, r1: number, m: THREE.Material) => {
+    const tint = { Skin: look.skin, Shirt: look.shirt, Shorts: look.shorts, Hair: look.hair, Shoe: look.shoe };
+    /** Modellar +z ga qaraydi, figura hisobi esa +x ga: gavda, bosh va oyoq kiyimi shu burchakka buriladi */
+    const facing = (parent: THREE.Object3D) => {
       const g = new THREE.Group();
-      const pts = [];
-      for (let i = 0; i <= 5; i++) { const t = (i / 5) * Math.PI / 2; pts.push(new THREE.Vector2(Math.max(0.001, Math.sin(t) * r1), -len / 2 - Math.cos(t) * r1)); }
-      pts.push(new THREE.Vector2((r0 + r1) / 2 * 1.06, 0.02));
-      for (let i = 5; i >= 0; i--) { const t = (i / 5) * Math.PI / 2; pts.push(new THREE.Vector2(Math.max(0.001, Math.sin(t) * r0), len / 2 + Math.cos(t) * r0)); }
-      mesh(new THREE.LatheGeometry(pts, 14), m, g);
-      this.root.add(g);
+      g.rotation.y = Math.PI / 2;
+      parent.add(g);
       return g;
     };
-    /** Kiyim: suyakning yuqori qismini yopadi */
-    const cloth = (g: THREE.Group, len: number, r0: number, r1: number, y: number, m: THREE.Material) =>
-      mesh(new THREE.CylinderGeometry(r0, r1, len, 14), m, g, 0, y);
+    const pair = (name: string) => [0, 1].map(() => { const g = models.get(name, { tint }); this.root.add(g); return g; });
 
-    this.limbs = {
-      thigh: [0, 1].map(() => { const g = bone(THIGH, 0.074, 0.056, skin); cloth(g, 0.25, 0.088, 0.084, 0.07, shorts); return g; }),
-      shin: [0, 1].map(() => { const g = bone(SHIN, 0.055, 0.036, skin); cloth(g, 0.1, 0.044, 0.042, -0.13, white); return g; }),
-      arm: [0, 1].map(() => { const g = bone(UPPER_ARM, 0.046, 0.036, skin); cloth(g, 0.15, 0.058, 0.06, 0.05, shirt); mesh(new THREE.SphereGeometry(0.0585, 14, 10), shirt, g, 0, UPPER_ARM / 2); return g; }),
-      fore: [0, 1].map(() => bone(FOREARM, 0.036, 0.027, skin)),
-    };
+    this.body = new Body(models, 'KidBody', { shoulder: [0.142, 0.378], upper: UPPER_ARM, hip: [0.07, -0.03], thigh: THIGH }, { tint });
+    this.root.add(this.body.root);
+    this.hands = pair('KidFist');
+    facing(this.torso).add(models.get(`KidNo${look.number}`));
+    this.root.add(this.torso, this.head);
 
-    // Gavda: ko'krak kengroq, bel torroq; oldi-orqasi yassi
-    this.root.add(this.torso);
-    const profile = [[0.001, -0.05], [0.124, -0.045], [0.122, 0], [0.122, 0.08], [0.128, 0.2], [0.142, 0.31], [0.135, 0.38], [0.095, 0.43], [0.045, 0.455], [0.001, 0.46]];
-    const body = mesh(new THREE.LatheGeometry(profile.map(p => new THREE.Vector2(p[0], p[1])), 20), shirt, this.torso);
-    body.scale.set(0.74, 1, 1.12);
-    mesh(new THREE.CylinderGeometry(0.038, 0.043, 0.1, 12), skin, this.torso, 0, 0.475);
-    this.pelvis = mesh(new THREE.SphereGeometry(0.125, 18, 12), shorts, this.root);
-    this.pelvis.scale.set(0.85, 0.75, 1.05);
-
-    // Bosh: +x — yuz tomoni
-    this.root.add(this.head);
-    mesh(new THREE.SphereGeometry(0.115, 24, 18), skin, this.head, 0, 0.1).scale.set(0.98, 1.12, 0.92);
-    mesh(new THREE.SphereGeometry(0.07, 16, 12), skin, this.head, 0.014, 0.035).scale.set(1, 0.8, 1);
-    mesh(new THREE.SphereGeometry(0.017, 10, 8), skin, this.head, 0.115, 0.085);
+    const face = facing(this.head);
+    face.add(models.get(`KidHead${look.hairstyle}`, { tint }));
     for (const s of [-1, 1]) {
-      mesh(new THREE.SphereGeometry(0.024, 10, 8), skin, this.head, -0.005, 0.09, s * 0.107).scale.set(0.8, 1.15, 0.5);
-      const eye = mesh(new THREE.SphereGeometry(0.02, 12, 10), white, this.head, 0.098, 0.118, s * 0.042);
-      eye.scale.set(0.5, 0.85, 1);
-      mesh(new THREE.SphereGeometry(0.0115, 10, 8), dark, eye, 0.012, 0, 0);
-      this.eyes.push(eye);
-      mesh(new THREE.CapsuleGeometry(0.0045, 0.028, 3, 6), hair, this.head, 0.108, 0.15, s * 0.042).rotation.x = Math.PI / 2 + s * 0.15;
+      const eye = models.get('Eye'), brow = models.get('Brow', { tint }), lid = models.get('Lid', { tint });
+      eye.position.set(s * 0.0345, 0.111, 0.0765);
+      lid.position.copy(eye.position);
+      brow.position.set(s * 0.035, 0.14, 0.0945);
+      brow.scale.x = s;
+      face.add(eye, brow, lid);
+      this.lids.push(lid); this.brows.push(brow);
     }
-    this.mouth = mesh(new THREE.SphereGeometry(0.02, 12, 8), lip, this.head, 0.101, 0.045);
-    this.mouth.scale.set(0.4, 0.3, 1.1);
-    // Soch: orqa va tepa qismi, peshona ochiq
-    const cap = mesh(new THREE.SphereGeometry(0.123, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.52), hair, this.head, -0.012, 0.112);
-    cap.scale.set(1, 1.14, 0.97);
-    cap.rotation.z = 0.36;
-    if (look.girl) {
-      this.tail = new THREE.Group();
-      this.tail.position.set(-0.115, 0.15, 0);
-      mesh(new THREE.SphereGeometry(0.03, 10, 8), shirt, this.tail);
-      mesh(new THREE.CapsuleGeometry(0.036, 0.17, 4, 10), hair, this.tail, -0.015, -0.12);
-      this.head.add(this.tail);
-    } else {
-      // Kalta soch: tepada yumaloq tutamlar
-      for (let i = 0; i < 16; i++) {
-        const a = i * 2.4, r = 0.085 * Math.sqrt((i + 0.5) / 16);
-        mesh(new THREE.SphereGeometry(0.032, 10, 8), hair, this.head, -0.012 + Math.cos(a) * r, 0.112 + Math.sqrt(0.0135 - r * r) * 1.13, Math.sin(a) * r * 0.95).scale.set(1.15, 0.6, 1);
-      }
+    const lips = (name: string) => { const m = models.get(name); m.position.y = 0.0445; face.add(m); return m; };
+    this.mouth = lips('MouthSmile'); this.laugh = lips('MouthLaugh'); this.frown = lips('MouthSad');
+    if (look.hairstyle === 'Pony') {
+      this.tail = models.get('KidTail', { tint });
+      this.tail.position.set(0, 0.166, -0.121);
+      face.add(this.tail);
     }
-
     for (let i = 0; i < 2; i++) {
-      const hand = mesh(new THREE.SphereGeometry(0.04, 12, 10), skin, this.root);
-      hand.scale.set(0.95, 1.1, 1.05);
-      this.hands.push(hand);
       const s = new THREE.Group();
-      mesh(new THREE.CapsuleGeometry(0.046, 0.12, 5, 12), shoe, s, 0.045, 0.002).rotation.z = Math.PI / 2;
-      const sole = mesh(new THREE.CapsuleGeometry(0.044, 0.122, 5, 12), white, s, 0.045, -0.014);
-      sole.rotation.z = Math.PI / 2;
+      facing(s).add(models.get('KidShoe', { tint }));
       this.shoes.push(s);
       this.root.add(s);
     }
@@ -163,12 +124,6 @@ export class Kid {
 
   private footOffset(i: number, effort: number) { return this.dir * (i === 0 ? 0.2 + effort * 0.13 : -0.12 + effort * 0.1); }
   private footZ(i: number) { return this.z / this.root.scale.x + (i === 0 ? -1 : 1) * 0.1; }
-
-  private place(o: THREE.Object3D, a: THREE.Vector3, b: THREE.Vector3) {
-    // Suyakning «yuqori» uchi a nuqtada
-    o.position.copy(a).add(b).multiplyScalar(0.5);
-    o.quaternion.copy(this.q.setFromUnitVectors(UP, this.vy.copy(a).sub(b).normalize()));
-  }
 
   update(s: KidState) {
     const { dir } = this;
@@ -192,16 +147,28 @@ export class Kid {
     this.vz.crossVectors(this.vx, this.vy);
     this.torso.position.copy(this.hip);
     this.torso.quaternion.setFromRotationMatrix(this.m.makeBasis(this.vx, this.vy, this.vz));
-    this.pelvis.position.copy(this.hip);
+    // Yaxlit gavda +z ga qaraydi; tos ko'krakdan kamroq egiladi — belda tabiiy bukilish chiqadi
+    this.body.chest.position.copy(this.hip);
+    this.body.chest.quaternion.copy(this.torso.quaternion).multiply(FACE);
+    this.body.pelvis.position.copy(this.hip);
+    this.body.pelvis.quaternion.setFromAxisAngle(UP, dir > 0 ? 0 : Math.PI).multiply(FACE).slerp(this.body.chest.quaternion, 0.35);
     const side = this.b.copy(this.vz).clone();
 
     // Bosh: gavda og'sa ham raqibga qaraydi
-    this.head.position.copy(this.hip).addScaledVector(this.vy, 0.5);
-    this.head.rotation.set(Math.sin(s.time * 1.3 + this.phase) * 0.04, dir > 0 ? 0 : Math.PI, lean * 0.45 - s.sad * 0.55 + s.cheer * 0.18, 'YXZ');
+    this.head.position.copy(this.hip).addScaledVector(this.vy, 0.474);
+    // Yuz biroz tomoshabin tomonga burilgan: ifodasi ko'rinadi
+    const turn = 0.34 + s.cheer * 0.5;
+    this.head.rotation.set(Math.sin(s.time * 1.3 + this.phase) * 0.04, dir > 0 ? -turn : Math.PI + turn, lean * 0.45 - s.sad * 0.55 + s.cheer * 0.18, 'YXZ');
     const blink = Math.sin(s.time * 0.9 + this.phase * 3) > 0.985 ? 0.1 : 1;
-    this.eyes.forEach(o => { o.scale.y = 0.85 * blink * (1 - e * 0.45); });
-    this.mouth.scale.set(0.4, 0.25 + e * 0.35 + s.cheer * 0.6, 1.1 + s.cheer * 0.35 - s.sad * 0.4);
-    if (this.tail) this.tail.rotation.z = -lean * 0.8 - 0.25 + Math.sin(s.time * 3 + this.phase) * 0.06 - hop * 3;
+    this.lids.forEach(o => { o.visible = blink < 1; });
+    // Qoshlar: zo'riqqanda chimiriladi, xafa bo'lganda ichki uchi ko'tariladi
+    this.brows.forEach((o, i) => { o.position.y = 0.14 - e * 0.004 + s.cheer * 0.004; o.rotation.z = (i ? 1 : -1) * (e * 0.3 - s.sad * 0.35); });
+    // Og'iz: zo'riqqanda qisiladi, quvonganda ochilib kuladi
+    this.laugh.visible = s.cheer > 0.3;
+    this.frown.visible = !this.laugh.visible && (s.sad > 0.3 || e > 0.7);
+    this.mouth.visible = !this.laugh.visible && !this.frown.visible;
+    this.laugh.scale.y = 0.85 + Math.sin(s.time * 7 + this.phase) * 0.12;
+    if (this.tail) this.tail.rotation.x = lean * 0.8 - 0.05 + Math.sin(s.time * 3 + this.phase) * 0.06 + hop * 3;
 
     // Oyoqlar: yerda turadi, tana uzoqlashsa — navbat bilan qadam
     for (let i = 0; i < 2; i++) {
@@ -229,8 +196,7 @@ export class Kid {
       this.pole.set(dir, 0.25, (i === 0 ? -1 : 1) * 0.12);
       this.vx.copy(this.end);
       solve(this.a, this.vx, THIGH, SHIN, this.pole, this.mid, this.end);
-      this.place(this.limbs.thigh[i], this.a, this.mid);
-      this.place(this.limbs.shin[i], this.mid, this.end);
+      this.body.leg(dir > 0 ? 1 - i : i, this.a, this.mid, this.end);
       this.shoes[i].position.copy(this.end);
       this.shoes[i].position.y -= 0.01;
       // Tortayotganda tovonga tayanadi: oyoq uchi biroz ko'tariladi
@@ -240,7 +206,7 @@ export class Kid {
     // Qo'llar: arqonda; g'alabada yuqorida silkinadi, mag'lubda osilib turadi
     for (let i = 0; i < 2; i++) {
       const sx = (i === 0 ? -1 : 1) * dir;
-      this.a.copy(this.hip).addScaledVector(this.chest.clone().sub(this.hip).normalize(), 0.385).addScaledVector(side, sx * 0.152);
+      this.a.copy(this.hip).addScaledVector(this.chest.clone().sub(this.hip).normalize(), 0.378).addScaledVector(side, sx * 0.142);
       const grip = i === 0 ? s.gripFront : s.gripBack;
       this.vx.copy(grip).multiplyScalar(k);
       if (calm < 1) {
@@ -253,10 +219,15 @@ export class Kid {
         this.vx.lerp(this.vz, 1 - calm);
       }
       this.pole.set(-dir * 0.35, -1 + s.cheer * 0.9, side.z * sx * 0.65);
-      solve(this.a, this.vx, UPPER_ARM, FOREARM, this.pole, this.mid, this.end);
-      this.place(this.limbs.arm[i], this.a, this.mid);
-      this.place(this.limbs.fore[i], this.mid, this.end);
+      solve(this.a, this.vx, UPPER_ARM, FOREARM + PALM, this.pole, this.mid, this.end);
+      this.body.arm(dir > 0 ? 1 - i : i, this.a, this.mid, this.end);
+      this.vy.copy(this.mid).sub(this.end).normalize();
+      // Musht: barmoqlar arqonni (x o'qi) o'rab turadi, bilak tirsak tomonda
       this.hands[i].position.copy(this.end);
+      this.vx.set(1, 0, 0);
+      this.vy.addScaledVector(this.vx, -this.vy.x).normalize();
+      this.vz.crossVectors(this.vx, this.vy);
+      this.hands[i].quaternion.setFromRotationMatrix(this.m.makeBasis(this.vx, this.vy, this.vz));
     }
   }
 }

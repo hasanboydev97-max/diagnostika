@@ -4,7 +4,7 @@
  */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { canvasTexture } from '../shop/products';
+import { canvasTexture } from '../common/canvas';
 import type { PlantKind } from './engine';
 
 const clamp = THREE.MathUtils.clamp;

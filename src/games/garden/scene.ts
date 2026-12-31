@@ -4,8 +4,11 @@
  */
 import * as THREE from 'three';
 import gsap from 'gsap';
-import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { canvasTexture } from '../shop/products';
+import { canvasTexture } from '../common/canvas';
+import { grassField } from '../common/grass';
+import { isShared, skyEnvironment } from '../common/models';
+import { steady } from '../common/steady';
+import { models } from './models';
 import type { Bug, Day, PlantKind, Weather } from './engine';
 import { PlantModel } from './plants';
 import { SOIL_Y, makeButterfly, makeCan, makeCaterpillar, makeCrate, makeLadybug, makeParasol, makeWeed } from './props';
@@ -25,7 +28,7 @@ const SKY: Record<Mood, { top: number; low: number; sun: number; light: number; 
 };
 
 interface Weed { root: THREE.Object3D; hit: THREE.Mesh }
-interface Critter { kind: Bug; root: THREE.Group; hit: THREE.Mesh; segs?: THREE.Mesh[]; wings?: THREE.Group[]; busy: boolean }
+interface Critter { kind: Bug; root: THREE.Group; hit: THREE.Mesh; segs?: THREE.Object3D[]; wings?: THREE.Group[]; busy: boolean }
 interface Bed {
   root: THREE.Group;
   soil: THREE.MeshStandardMaterial;
@@ -52,6 +55,7 @@ export class GardenScene {
   private st = { light: 2.7, hemi: 1.25, cloud: 0.35, disc: 1, rain: 0, sunT: 0.3, flutter: 0 };
   private disc!: THREE.Sprite;
   private clouds: THREE.Sprite[] = [];
+  private trees: THREE.Object3D[] = [];
   private rain!: THREE.LineSegments;
   private drops: THREE.InstancedMesh;
   private dropState = Array.from({ length: 70 }, () => ({ on: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0 }));
@@ -88,7 +92,9 @@ export class GardenScene {
     this.drops.frustumCulled = false;
     this.scene.add(this.drops, this.can.root);
     this.butterflies.forEach(b => this.scene.add(b.root));
+    const even = steady(this.renderer);
     const loop = (now: number) => {
+      even(now);
       if (this.disposed) return;
       const dt = Math.min(0.05, (now - (this.last || now)) / 1000);
       this.last = now;
@@ -138,50 +144,39 @@ export class GardenScene {
     }
     const lawnTex = canvasTexture(256, 256, g => { g.fillStyle = '#6fa045'; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 2600; i++) { const x = (i * 97.3) % 256, y = (i * 57.7 + (i % 13) * 9) % 256; g.strokeStyle = ['#5b8c37', '#82b554', '#699a40', '#93c060'][i % 4]; g.globalAlpha = 0.55; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (i % 5) - 2, y - 7); g.stroke(); } });
     lawnTex.wrapS = lawnTex.wrapT = THREE.RepeatWrapping; lawnTex.repeat.set(60, 24);
-    const lawn = new THREE.Mesh(new THREE.PlaneGeometry(90, 36), new THREE.MeshStandardMaterial({ map: lawnTex, roughness: 1 }));
+    const lawn = new THREE.Mesh(new THREE.PlaneGeometry(90, 36), new THREE.MeshStandardMaterial({ map: lawnTex, color: 0xc2cdb0, roughness: 1 }));
     lawn.rotation.x = -Math.PI / 2; lawn.position.z = -10; lawn.receiveShadow = true; s.add(lawn);
-    const o = new THREE.Object3D(), col = new THREE.Color();
-    const blade = new THREE.BufferGeometry();
-    blade.setAttribute('position', new THREE.Float32BufferAttribute([-0.008, 0, 0, 0.008, 0, 0, 0.006, 0.06, 0.012, -0.008, 0, 0, 0.006, 0.06, 0.012, 0.004, 0.11, 0.035], 3));
-    blade.setAttribute('normal', new THREE.Float32BufferAttribute(Array.from({ length: 18 }, (_, i) => (i % 3 === 1 ? 1 : 0)), 3));
-    const N = 5200, grassMat = new THREE.MeshStandardMaterial({ roughness: 0.9, side: THREE.DoubleSide });
-    // Maysa ikkala tomondan ham osmondagidek yoritiladi
-    grassMat.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;'); };
-    const grass = new THREE.InstancedMesh(blade, grassMat, N);
     let seed = 11;
     const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-    for (let i = 0; i < N; i++) {
-      o.position.set((rnd() - 0.5) * 15, 0, -2 + rnd() * 4.2); o.rotation.set(0, rnd() * 6.28, 0); o.scale.setScalar(0.5 + rnd() * 0.75); o.updateMatrix();
-      grass.setMatrixAt(i, o.matrix); grass.setColorAt(i, col.setHSL(0.25 + rnd() * 0.05, 0.46, 0.3 + rnd() * 0.16));
-    }
-    grass.receiveShadow = true; s.add(grass);
+    s.add(grassField(5200, (o, c) => {
+      o.position.set((rnd() - 0.5) * 15, 0, -2.1 + rnd() * 4.2); o.rotation.set(0, rnd() * 6.28, 0); o.scale.setScalar(0.5 + rnd() * 0.75);
+      c.setHSL(0.24 + rnd() * 0.05, 0.55, 0.2 + rnd() * 0.11);
+    }));
 
     // Oq panjara
-    const pick = new THREE.Shape([[-0.055, 0], [0.055, 0], [0.055, 0.72], [0, 0.82], [-0.055, 0.72]].map(p => new THREE.Vector2(p[0], p[1])));
-    const picket = new THREE.InstancedMesh(new THREE.ExtrudeGeometry(pick, { depth: 0.025, bevelEnabled: false }), std(0xfbf7ee, 0.7), 130);
-    for (let i = 0; i < 130; i++) { o.position.set(-14.4 + i * 0.222, 0.05, -2.3); o.rotation.set(0, 0, Math.sin(i * 5) * 0.012); o.scale.set(1, 0.97 + ((i * 7) % 5) * 0.012, 1); o.updateMatrix(); picket.setMatrixAt(i, o.matrix); }
-    picket.castShadow = picket.receiveShadow = true; s.add(picket);
-    for (const y of [0.27, 0.6]) { const r = new THREE.Mesh(new THREE.BoxGeometry(29, 0.07, 0.03), std(0xf2ecdf, 0.7)); r.position.set(0, y, -2.33); s.add(r); }
+    s.add(...models.instanced('Picket', 130, (i, o) => { o.position.set(-14.4 + i * 0.222, 0.05, -2.3); o.rotation.z = Math.sin(i * 5) * 0.012; o.scale.y = 0.97 + ((i * 7) % 5) * 0.012; }));
+    s.add(...models.instanced('Rail', 24, (i, o) => { o.position.set(-13.2 + (i % 12) * 2.4, i < 12 ? 0.27 : 0.6, -2.335); }));
 
-    // Daraxtlar: tana va ko'p bo'lakli toj
-    const ico = new THREE.IcosahedronGeometry(1, 5);
-    ico.deleteAttribute('normal'); ico.deleteAttribute('uv');
-    const leafGeo = mergeVertices(ico), lp = leafGeo.attributes.position;
-    for (let i = 0; i < lp.count; i++) { this.v.fromBufferAttribute(lp, i); const k = 1 + 0.08 * Math.sin(this.v.x * 9 + this.v.y * 6) * Math.sin(this.v.z * 8 + this.v.y * 5) + 0.035 * Math.sin(this.v.x * 23 + 2) * Math.sin(this.v.y * 21) * Math.sin(this.v.z * 22); lp.setXYZ(i, this.v.x * k, this.v.y * k, this.v.z * k); }
-    leafGeo.computeVertexNormals();
-    const trunk = std(0x7d5a3c), tones = [std(0x5c9240), std(0x6ea64b), std(0x4f8439)];
-    [[-7.6, -6.5, 1.15], [-3.7, -8.6, 1], [4.2, -7.4, 1.1], [8.6, -6.3, 1.25], [-12.5, -8, 1.3], [13.4, -8.5, 1.3], [0.6, -11.5, 1]].forEach(([x, z, k], i) => {
-      const t = new THREE.Group(); t.position.set(x, 0, z); t.scale.setScalar(k);
-      const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.22, 1.7, 10), trunk); tr.position.y = 0.85; t.add(tr);
-      for (const [a, b, c, r] of [[0, 2.35, 0, 0.95], [-0.7, 1.95, 0.15, 0.66], [0.72, 2.02, 0.1, 0.7], [0.15, 2.95, -0.1, 0.62], [-0.25, 1.9, 0.55, 0.55]]) { const l = new THREE.Mesh(leafGeo, tones[(i + Math.round(b * 3)) % 3]); l.position.set(a, b, c); l.scale.setScalar(r); l.rotation.y = i + a; t.add(l); }
-      s.add(t);
-    });
+    // Panjara ortida: daraxtlar, butalar, bog' uychasi; oldida — gulli aravacha
+    const put = (name: string, x: number, z: number, k = 1, turn = 0) => {
+      const m = models.get(name);
+      m.position.set(x, 0, z); m.scale.setScalar(k); m.rotation.y = turn;
+      s.add(m);
+      return m;
+    };
+    ([['TreeA', -7.6, -6.5, 1.15], ['TreeB', -3.4, -8.8, 1], ['TreeC', 5.6, -8.2, 1.1], ['TreeB', 9.2, -6.6, 1.2], ['TreeC', -12.5, -8, 1.3], ['TreeA', 13.6, -8.5, 1.3], ['TreeA', 0.9, -11.5, 1]] as const)
+      .forEach(([n, x, z, k], i) => this.trees.push(put(n, x, z, k, i * 1.9)));
+    ([['BushA', -5.3, -3.1, 1.2], ['BushB', -2.2, -3.2, 1.05], ['BushC', 0.5, -3.3, 1.2], ['BushA', 5.9, -3.2, 1.15], ['BushB', 7.8, -3.4, 1.25], ['BushC', -7.4, -3.4, 1.3]] as const)
+      .forEach(([n, x, z, k], i) => put(n, x, z, k, i * 2.1));
+    put('Shed', 3.1, -5.2, 1, -0.28);
+    put('Barrow', -3.05, -1.15, 1, 0.5);
 
     const pos = new Float32Array(420 * 6);
     for (let i = 0; i < 420; i++) { const x = (rnd() - 0.5) * 12, y = rnd() * 4, z = -2 + rnd() * 3.4; pos.set([x, y, z, x + 0.012, y + 0.17, z], i * 6); }
     const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     this.rain = new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: 0xe6f3fb, transparent: true, opacity: 0 }));
     this.rain.frustumCulled = false; s.add(this.rain);
+    s.environment = skyEnvironment(this.renderer, 0x7fb4e2, 0xe6eef2, 0x6f8248);
     this.mood('quyosh', 0);
   }
 
@@ -210,7 +205,8 @@ export class GardenScene {
 
   private frame(dt: number) {
     const st = this.st, time = this.time;
-    this.key.intensity = st.light; this.hemi.intensity = st.hemi; this.fill.intensity = st.hemi * 0.6;
+    this.key.intensity = st.light; this.hemi.intensity = st.hemi * 0.5; this.fill.intensity = st.hemi * 0.4;
+    this.scene.environmentIntensity = st.hemi * 0.36;
     const a = Math.PI * (1 - st.sunT);
     this.disc.position.set(Math.cos(a) * 11, -1 + Math.sin(a) * 7.2, -23);
     (this.disc.material as THREE.SpriteMaterial).opacity = Math.min(1, st.disc);
@@ -220,6 +216,7 @@ export class GardenScene {
       const m = c.material as THREE.SpriteMaterial; m.opacity = st.cloud * 0.9; m.color.setScalar(0.35 + 0.65 * Math.min(1, st.hemi / 1.3));
     });
 
+    this.trees.forEach((t, i) => { t.rotation.z = Math.sin(time * 0.8 + i) * 0.008; });
     this.beds.forEach(b => {
       b.plant.update(time);
       const w = b.wet.v / 100;
@@ -427,9 +424,9 @@ export class GardenScene {
     root.traverse(o => {
       const mesh = o as THREE.Mesh;
       if (mesh.material === this.hitMat) return;
-      mesh.geometry?.dispose?.();
+      if (mesh.geometry && !isShared(mesh.geometry)) mesh.geometry.dispose();
       const mat = mesh.material as THREE.Material | THREE.Material[] | undefined;
-      (Array.isArray(mat) ? mat : mat ? [mat] : []).forEach(m => { (m as THREE.MeshStandardMaterial).map?.dispose(); m.dispose(); });
+      (Array.isArray(mat) ? mat : mat ? [mat] : []).forEach(m => { if (!isShared(m)) { (m as THREE.MeshStandardMaterial).map?.dispose(); m.dispose(); } });
       if ((o as THREE.InstancedMesh).isInstancedMesh) (o as THREE.InstancedMesh).dispose();
     });
   }
@@ -469,6 +466,7 @@ export class GardenScene {
     this.clear();
     this.free(this.scene);
     this.hitGeo.dispose(); this.boxGeo.dispose(); this.hitMat.dispose();
+    models.release(); this.scene.environment?.dispose();
     this.renderer.dispose();
   }
 }

@@ -4,9 +4,13 @@
  */
 import * as THREE from 'three';
 import gsap from 'gsap';
-import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { canvasTexture } from '../common/canvas';
+import { grassField } from '../common/grass';
+import { isShared, skyEnvironment } from '../common/models';
+import { steady } from '../common/steady';
 import { WIN_LEAD } from './engine';
 import { Kid, type KidLook } from './kid';
+import { models } from './models';
 
 /** Bir qadam ustunlik arqonni shuncha metr siljitadi */
 const STEP = 0.27;
@@ -22,15 +26,6 @@ const KID_AT = [1.75, 2.65, 3.55];
 
 export const TEAM_COLORS = { left: '#1F3A93', right: '#B4501E' } as const;
 
-function canvasTexture(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) {
-  const cv = document.createElement('canvas');
-  cv.width = w; cv.height = h;
-  draw(cv.getContext('2d')!);
-  const t = new THREE.CanvasTexture(cv);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4;
-  return t;
-}
 /** Takrorlanadigan tasodif: sahna har ochilganda bir xil */
 const random = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 
@@ -72,7 +67,9 @@ export class TugScene {
     this.buildDust();
     this.teams = [this.buildTeam(0), this.buildTeam(1)];
     this.reset();
+    const even = steady(this.renderer);
     const loop = (now: number) => {
+      even(now);
       if (this.disposed) return;
       const dt = Math.min(0.05, (now - (this.last || now)) / 1000);
       this.last = now;
@@ -87,20 +84,29 @@ export class TugScene {
   private buildWorld() {
     const s = this.scene;
     const rnd = random(11);
-    s.background = canvasTexture(4, 256, g => {
-      const grd = g.createLinearGradient(0, 0, 0, 256);
-      grd.addColorStop(0, '#4E93D2'); grd.addColorStop(0.55, '#A9D1EE'); grd.addColorStop(1, '#F3EBD8');
-      g.fillStyle = grd; g.fillRect(0, 0, 4, 256);
+    s.background = canvasTexture(1024, 512, g => {
+      const grd = g.createLinearGradient(0, 0, 0, 512);
+      grd.addColorStop(0, '#3F86CC'); grd.addColorStop(0.5, '#9CCAEC'); grd.addColorStop(0.8, '#F1ECDD');
+      g.fillStyle = grd; g.fillRect(0, 0, 1024, 512);
+      // Yengil bulutlar: ustma-ust yumshoq dog'lar
+      for (const [cx, cy, w] of [[150, 70, 150], [470, 38, 120], [800, 92, 190], [990, 30, 110], [330, 128, 110]]) for (let i = 0; i < 34; i++) {
+        const x = cx + (rnd() + rnd() - 1) * w, y = cy + (rnd() - 0.6) * w * 0.17, r = w * (0.09 + rnd() * 0.11) * (1.15 - Math.abs(x - cx) / w);
+        const c = g.createRadialGradient(x, y, 0, x, y, r);
+        c.addColorStop(0, 'rgba(255,255,255,.34)'); c.addColorStop(1, 'rgba(255,255,255,0)');
+        g.fillStyle = c; g.beginPath(); g.ellipse(x, y, r, r * 0.62, 0, 0, Math.PI * 2); g.fill();
+      }
     });
+    s.environment = skyEnvironment(this.renderer, 0x6fa8dc, 0xe9eef0, 0x6d7d44);
+    s.environmentIntensity = 0.6;
     s.fog = new THREE.Fog(0xcfe0ea, 22, 75);
-    s.add(new THREE.HemisphereLight(0xdcecff, 0x6f7f45, 1.7));
+    s.add(new THREE.HemisphereLight(0xdcecff, 0x6f7f45, 0.55));
     const sun = new THREE.DirectionalLight(0xfff0d2, 3.1);
     sun.position.set(-6, 11, 8);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 1024);
     sun.shadow.radius = 4;
     sun.shadow.bias = -0.0006;
-    sun.shadow.normalBias = 0.02;
+    sun.shadow.normalBias = 0.035;
     Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 4, bottom: -4, near: 1, far: 30 });
     s.add(sun);
 
@@ -118,11 +124,11 @@ export class TugScene {
         g.beginPath(); g.ellipse(210 + rnd() * 604, y, 4 + rnd() * 15, 2 + rnd() * 5, 0, 0, Math.PI * 2); g.fill();
       }
     });
-    const field = new THREE.Mesh(new THREE.PlaneGeometry(26, 13), new THREE.MeshStandardMaterial({ map: grass, roughness: 1 }));
+    const field = new THREE.Mesh(new THREE.PlaneGeometry(26, 13), new THREE.MeshStandardMaterial({ map: grass, color: 0xc4cdb4, roughness: 1 }));
     field.rotation.x = -Math.PI / 2;
     field.receiveShadow = true;
     s.add(field);
-    const far = new THREE.Mesh(new THREE.PlaneGeometry(160, 90), new THREE.MeshStandardMaterial({ color: 0x6f9a44, roughness: 1 }));
+    const far = new THREE.Mesh(new THREE.PlaneGeometry(160, 90), new THREE.MeshStandardMaterial({ color: 0x587d36, roughness: 1 }));
     far.rotation.x = -Math.PI / 2;
     far.position.set(0, -0.02, -22);
     s.add(far);
@@ -140,21 +146,13 @@ export class TugScene {
     line(WIN_X, TEAM_COLORS.right, 0.08);
 
     // O't tolalari: yo'lakdan chetda qalinroq
-    const blade = new THREE.ConeGeometry(0.011, 0.12, 3);
-    blade.translate(0, 0.06, 0);
-    const blades = new THREE.InstancedMesh(blade, new THREE.MeshStandardMaterial({ roughness: 1 }), 5000);
-    const o = new THREE.Object3D(); const c = new THREE.Color();
-    for (let i = 0; i < 5000; i++) {
-      const front = rnd() > 0.55;
+    s.add(grassField(5200, (o, c) => {
+      const front = rnd() > 0.5;
       o.position.set((rnd() - 0.5) * 20, 0, front ? 0.85 + rnd() * 2.8 : -0.85 - rnd() * 5);
-      o.rotation.set((rnd() - 0.5) * 0.7, rnd() * 3, (rnd() - 0.5) * 0.7);
-      o.scale.setScalar(0.55 + rnd() * 0.9);
-      o.updateMatrix();
-      blades.setMatrixAt(i, o.matrix);
-      blades.setColorAt(i, c.setHSL(0.23 + rnd() * 0.05, 0.45, 0.2 + rnd() * 0.12));
-    }
-    blades.receiveShadow = true;
-    s.add(blades);
+      o.rotation.set(0, rnd() * 6.28, 0);
+      o.scale.setScalar(0.55 + rnd() * 0.85);
+      c.setHSL(0.225 + rnd() * 0.05, 0.62, 0.17 + rnd() * 0.1);
+    }));
 
     this.buildBackdrop(rnd);
   }
@@ -162,8 +160,6 @@ export class TugScene {
   /** Orqa fon: maktab binosi, daraxtlar va uzoqdagi tog'lar */
   private buildBackdrop(rnd: () => number) {
     const s = this.scene;
-    const std = (color: number) => new THREE.MeshStandardMaterial({ color, roughness: 1 });
-
     for (const [color, z, h, seed] of [[0xa7bccb, -62, 11, 1], [0x8fa9b0, -52, 7, 5]] as const) {
       const shape = new THREE.Shape().moveTo(-80, 0);
       for (let x = -80; x <= 80; x += 4) shape.lineTo(x, h * (0.55 + 0.3 * Math.sin(x * 0.09 + seed) + 0.17 * Math.sin(x * 0.27 + seed * 2)) + rnd() * 0.5);
@@ -173,72 +169,43 @@ export class TugScene {
       s.add(ridge);
     }
 
-    const front = canvasTexture(1024, 256, g => {
-      g.fillStyle = '#EBDDC0'; g.fillRect(0, 0, 1024, 256);
-      g.fillStyle = '#C9B48D'; g.fillRect(0, 226, 1024, 30); g.fillRect(0, 122, 1024, 7);
-      for (let row = 0; row < 2; row++) for (let i = 0; i < 14; i++) {
-        if (row === 1 && (i === 6 || i === 7)) continue;
-        const x = 24 + i * 71, y = 28 + row * 112;
-        g.fillStyle = '#FBF7EC'; g.fillRect(x - 4, y - 4, 58, 74);
-        const glass = g.createLinearGradient(x, y, x + 50, y + 66);
-        glass.addColorStop(0, '#7FA9C2'); glass.addColorStop(1, '#466F8B');
-        g.fillStyle = glass; g.fillRect(x, y, 50, 66);
-        g.fillStyle = '#FBF7EC'; g.fillRect(x + 23, y, 4, 66); g.fillRect(x, y + 22, 50, 3);
-      }
-      g.fillStyle = '#7A4B2C'; g.fillRect(462, 142, 100, 114);
-      g.fillStyle = '#F0E6CF'; g.fillRect(510, 142, 4, 114);
-    });
-    const school = new THREE.Mesh(new THREE.BoxGeometry(19, 4.7, 4), [std(0xd9c8a6), std(0xd9c8a6), std(0x9c5a3c), std(0x9c5a3c), new THREE.MeshStandardMaterial({ map: front, roughness: 1 }), std(0xd9c8a6)]);
-    school.position.set(1.5, 2.35, -20);
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(19.8, 0.32, 4.8), std(0x9c5a3c));
-    roof.position.set(1.5, 4.85, -20);
-    s.add(school, roof);
+    const put = (name: string, x: number, z: number, scale = 1, turn = 0) => {
+      const m = models.get(name);
+      m.position.set(x, 0, z); m.scale.setScalar(scale); m.rotation.y = turn;
+      s.add(m);
+      return m;
+    };
+    put('School', 1.5, -20);
+    ([['TreeA', -10.5, -9, 1.05], ['TreeB', -6.8, -12.5, 0.95], ['TreeC', -14, -14, 1.2], ['TreeB', 7.8, -10.5, 1], ['TreeA', 11.8, -9, 1.12], ['TreeC', 15.5, -14, 1.15], ['TreeC', -4.4, -15.5, 0.72]] as const)
+      .forEach(([name, x, z, k], i) => this.trees.push(put(name, x, z, k, i * 1.7)));
+    ([['BushA', -8.4, -8.2, 1.1], ['BushC', -4.9, -10.8, 1.2], ['BushA', 5.6, -9.4, 1.15], ['BushC', 9.6, -8.4, 1.2], ['BushC', -12.6, -9.2, 1.3], ['BushA', 13.6, -8.6, 1.2]] as const)
+      .forEach(([name, x, z, k], i) => put(name, x, z, k, i * 2.3));
+    put('Bench', -3.1, -5.4, 1, 0.12);
+    put('Bench', 3.4, -5.6, 1, -0.1);
 
-    // Daraxt: notekis barg to'plamlari
-    const bark = std(0x6b4d35);
-    const leaves = [std(0x5d8f3a), std(0x4d7d33), std(0x74a046)];
-    const ico = new THREE.IcosahedronGeometry(1, 5);
-    ico.deleteAttribute('uv'); ico.deleteAttribute('normal');
-    const clump = mergeVertices(ico); // umumiy uchlar: barglar silliq soyalanadi
-    const pos = clump.attributes.position;
-    for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
-      const k = 1 + 0.07 * Math.sin(x * 7 + y * 5) + 0.06 * Math.sin(z * 9 - y * 6) + 0.045 * Math.sin(x * 19 + z * 17) * Math.sin(y * 21);
-      pos.setXYZ(i, x * k, y * k, z * k);
+    // Bayram bayroqchalari: ustunlar orasida osilgan ip
+    const posts = [-7.2, -2.4, 2.4, 7.2], colors = [0xd8433b, 0xf2b632, 0x2f6fc4, 0x3f9a5a, 0xf6f1e4];
+    const flags: { p: THREE.Vector3; turn: number }[] = [], cord: THREE.Vector3[] = [];
+    posts.forEach(x => put('Post', x, -6.6));
+    for (let k = 0; k < 3; k++) for (let i = 0; i <= 16; i++) {
+      const t = i / 16, p = new THREE.Vector3(THREE.MathUtils.lerp(posts[k], posts[k + 1], t), 2.72 - 0.62 * 4 * t * (1 - t), -6.6);
+      cord.push(p);
+      if (i > 0 && i < 16) flags.push({ p, turn: Math.cos(Math.PI * t) * 0.32 });
     }
-    clump.computeVertexNormals();
-    for (const [x, z, k] of [[-10.5, -9, 1.15], [-6.6, -12, 1], [-14, -14, 1.3], [7.4, -10.5, 1.1], [11.5, -9, 1.25], [15, -14, 1.2], [-2.6, -14.5, 0.8]]) {
-      const tree = new THREE.Group();
-      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.2, 2.3, 9), bark);
-      trunk.position.y = 1.15;
-      tree.add(trunk);
-      const crown = new THREE.Group();
-      crown.position.y = 2.1;
-      for (let i = 0; i < 7; i++) {
-        const m = new THREE.Mesh(clump, leaves[i % 3]);
-        const a = (i / 6) * Math.PI * 2;
-        m.position.set(i === 6 ? 0 : Math.cos(a) * 0.75, i === 6 ? 1.35 : 0.45 + rnd() * 0.55, i === 6 ? 0 : Math.sin(a) * 0.6);
-        m.scale.setScalar(0.68 + rnd() * 0.3);
-        crown.add(m);
-      }
-      tree.add(crown);
-      tree.position.set(x, 0, z);
-      tree.scale.setScalar(k);
-      this.trees.push(crown);
-      s.add(tree);
-    }
+    s.add(...models.instanced('Bunting', flags.length, (i, o) => { o.position.copy(flags[i].p); o.rotation.set(0, (i % 3 - 1) * 0.25, -flags[i].turn); return colors[i % colors.length]; }));
+    s.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(cord), new THREE.LineBasicMaterial({ color: 0xf3eee0 })));
   }
 
   private buildTeam(side: 0 | 1): Team {
     const shirt = side === 0 ? 0x2747b8 : 0xd8602a;
     const looks: Omit<KidLook, 'shirt'>[] = side === 0 ? [
-      { shorts: 0x2b3140, skin: 0xd9a47c, hair: 0x1d1410, shoe: 0xc8433b, girl: false, scale: 1.02 },
-      { shorts: 0x3a4766, skin: 0xe3b48e, hair: 0x3a2216, shoe: 0x4a7fc1, girl: true, scale: 0.97 },
-      { shorts: 0x2b3140, skin: 0xc48c62, hair: 0x15100d, shoe: 0x37474f, girl: false, scale: 1.1 },
+      { shorts: 0x2b3140, skin: 0xd9a47c, hair: 0x1d1410, shoe: 0xc8433b, hairstyle: 'Short', number: 7, scale: 1.02 },
+      { shorts: 0x3a4766, skin: 0xe3b48e, hair: 0x3a2216, shoe: 0x4a7fc1, hairstyle: 'Pony', number: 10, scale: 0.97 },
+      { shorts: 0x2b3140, skin: 0xc48c62, hair: 0x15100d, shoe: 0x37474f, hairstyle: 'Side', number: 9, scale: 1.1 },
     ] : [
-      { shorts: 0x33363f, skin: 0xe0ae86, hair: 0x2c1a11, shoe: 0x3c78a8, girl: true, scale: 0.99 },
-      { shorts: 0x4b3a33, skin: 0xcf986e, hair: 0x17100c, shoe: 0x3f8f5b, girl: false, scale: 1.03 },
-      { shorts: 0x33363f, skin: 0xdba67d, hair: 0x241712, shoe: 0x37474f, girl: false, scale: 1.09 },
+      { shorts: 0x33363f, skin: 0xe0ae86, hair: 0x2c1a11, shoe: 0x3c78a8, hairstyle: 'Pony', number: 8, scale: 0.99 },
+      { shorts: 0x4b3a33, skin: 0xcf986e, hair: 0x17100c, shoe: 0x3f8f5b, hairstyle: 'Side', number: 11, scale: 1.03 },
+      { shorts: 0x33363f, skin: 0xdba67d, hair: 0x241712, shoe: 0x37474f, hairstyle: 'Short', number: 4, scale: 1.09 },
     ];
     const kids = looks.map((l, i) => {
       const kid = new Kid({ ...l, shirt }, side === 0 ? 1 : -1, (i + side) % 2 ? 0.17 : -0.17, i * 2.1 + side * 1.3);
@@ -392,7 +359,7 @@ export class TugScene {
       else dp.setXYZ(i, dp.getX(i) + vel[i * 3] * dt, dp.getY(i) + vel[i * 3 + 1] * dt * life[i], dp.getZ(i) + vel[i * 3 + 2] * dt);
     }
     dp.needsUpdate = true;
-    this.trees.forEach((t, i) => { t.rotation.z = Math.sin(this.time * 0.8 + i) * 0.018; });
+    this.trees.forEach((t, i) => { t.rotation.z = Math.sin(this.time * 0.8 + i) * 0.007; });
 
     this.camera.position.x = this.look.x + Math.sin(this.time * 0.25) * 0.12;
     this.camera.lookAt(this.look.x, this.camera.userData.aimY ?? 0.75, 0);
@@ -477,10 +444,13 @@ export class TugScene {
     gsap.killTweensOf(this.targets());
     this.scene.traverse(o => {
       const mesh = o as THREE.Mesh;
-      mesh.geometry?.dispose?.();
+      if (mesh.geometry && !isShared(mesh.geometry)) mesh.geometry.dispose();
+      if (mesh instanceof THREE.InstancedMesh) mesh.dispose();
       const mat = mesh.material as THREE.Material | THREE.Material[] | undefined;
-      (Array.isArray(mat) ? mat : mat ? [mat] : []).forEach(m => { (m as THREE.MeshStandardMaterial).map?.dispose(); m.dispose(); });
+      (Array.isArray(mat) ? mat : mat ? [mat] : []).forEach(m => { if (!isShared(m)) { (m as THREE.MeshStandardMaterial).map?.dispose(); m.dispose(); } });
     });
+    models.release();
+    this.scene.environment?.dispose();
     (this.scene.background as THREE.Texture | null)?.dispose?.();
     this.renderer.dispose();
   }

@@ -5,28 +5,19 @@
 import * as THREE from 'three';
 import gsap from 'gsap';
 import type { Corner } from './engine';
+import { canvasTexture } from '../common/canvas';
+import { grassField } from '../common/grass';
+import { isShared, skyEnvironment } from '../common/models';
+import { steady } from '../common/steady';
 import { Keeper } from './keeper';
+import { models } from './models';
 
 import { GOAL_W, GOAL_H, cornerPoint } from './geometry';
 export { GOAL_W, GOAL_H, cornerPoint };
 const SPOT_Z = 11;
 const NET_DEPTH = 1.6;
 
-const COLORS = {
-  skyTop: '#1C3557', skyHorizon: '#E9A86B',
-  grassA: '#2F7D3A', grassB: '#378A43', chalk: '#F4F7F2',
-  ink: 0x1f3a93, pen: 0xc8312b, skin: 0xc68e62, shorts: 0x1b1f24,
-};
-
-function canvasTexture(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) {
-  const cv = document.createElement('canvas');
-  cv.width = w; cv.height = h;
-  draw(cv.getContext('2d')!);
-  const t = new THREE.CanvasTexture(cv);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4;
-  return t;
-}
+const COLORS = { skyTop: '#16294A', skyHorizon: '#E9A86B', grassA: '#2C7436', grassB: '#378A43', chalk: '#F4F7F2' };
 
 export class PenaltyScene {
   private renderer: THREE.WebGLRenderer;
@@ -48,16 +39,21 @@ export class PenaltyScene {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.1;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.build();
     if (!opts.reducedMotion) this.keeper.startIdle();
-    const loop = () => {
+    const even = steady(this.renderer);
+    const loop = (now: number) => {
+      even(now);
       if (this.disposed) return;
+      this.keeper.update();
       this.renderer.render(this.scene, this.camera);
       this.raf = requestAnimationFrame(loop);
     };
-    loop();
+    this.raf = requestAnimationFrame(loop);
   }
 
   private build() {
@@ -72,12 +68,19 @@ export class PenaltyScene {
     });
     s.fog = new THREE.Fog(0x6f6f8f, 40, 95);
 
-    s.add(new THREE.HemisphereLight(0xdfe8ff, 0x2a4a2a, 1.4));
-    const flood = new THREE.DirectionalLight(0xfff1dc, 2.2);
-    flood.position.set(-12, 22, 18);
+    s.environment = skyEnvironment(this.renderer, 0x3c5a8c, 0xf0c79a, 0x35603a);
+    s.environmentIntensity = 0.75;
+    s.add(new THREE.HemisphereLight(0xdfe8ff, 0x2a4a2a, 0.45));
+    // Projektorlar: asosiysi chapdan, ikkinchisi qarshi tomondan qirrani ajratadi
+    const rim = new THREE.DirectionalLight(0xbcd2ff, 0.9);
+    rim.position.set(14, 16, -10);
+    s.add(rim);
+    const flood = new THREE.DirectionalLight(0xfff1dc, 2.6);
+    flood.position.set(-10, 20, 16);
     flood.castShadow = true;
-    flood.shadow.mapSize.set(1024, 1024);
-    Object.assign(flood.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 1, far: 70 });
+    flood.shadow.mapSize.set(2048, 2048);
+    flood.shadow.bias = -0.0005; flood.shadow.normalBias = 0.03;
+    Object.assign(flood.shadow.camera, { left: -8, right: 8, top: 10, bottom: -9, near: 1, far: 50 });
     s.add(flood);
 
     this.buildPitch();
@@ -90,7 +93,7 @@ export class PenaltyScene {
 
   /** Maydon: o'rilgan chiziqlar va bo'r chiziqlari (jarima maydoni haqiqiy o'lchamda) */
   private buildPitch() {
-    const W = 1024, H = 1024, X0 = -30, X1 = 30, Z0 = -12, Z1 = 28;
+    const W = 2048, H = 2048, X0 = -30, X1 = 30, Z0 = -12, Z1 = 28;
     const px = (x: number) => ((x - X0) / (X1 - X0)) * W;
     const pz = (z: number) => ((z - Z0) / (Z1 - Z0)) * H;
     const tex = canvasTexture(W, H, g => {
@@ -98,76 +101,88 @@ export class PenaltyScene {
         g.fillStyle = i % 2 ? COLORS.grassA : COLORS.grassB;
         g.fillRect(0, (i * H) / 16, W, H / 16 + 1);
       }
-      g.strokeStyle = COLORS.chalk; g.lineWidth = 3.2; g.globalAlpha = 0.92;
+      // O't tolalari va biroz tepalgan darvoza oldi
+      let seed = 5;
+      const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+      for (let i = 0; i < 26000; i++) { g.globalAlpha = 0.1 + rnd() * 0.16; g.fillStyle = ['#23602C', '#4B9E50', '#6BB55B', '#2C7436'][i % 4]; g.fillRect(rnd() * W, rnd() * H, 1 + rnd(), 2 + rnd() * 4); }
+      for (let i = 0; i < 500; i++) { g.globalAlpha = 0.05; g.fillStyle = '#A98F5A'; g.beginPath(); g.ellipse(px((rnd() + rnd() - 1) * 3), pz(0.5 + rnd() * rnd() * 1.6), 5 + rnd() * 9, 2 + rnd() * 4, 0, 0, 7); g.fill(); }
+      g.globalAlpha = 1;
+      g.strokeStyle = COLORS.chalk; g.lineWidth = 5; g.globalAlpha = 0.92;
       const rect = (x0: number, z0: number, x1: number, z1: number) => g.strokeRect(px(x0), pz(z0), px(x1) - px(x0), pz(z1) - pz(z0));
       g.beginPath(); g.moveTo(0, pz(0)); g.lineTo(W, pz(0)); g.stroke();      // darvoza chizig'i
       rect(-9.16, 0, 9.16, 5.5);                                              // darvoza maydoni
       rect(-20.16, 0, 20.16, 16.5);                                           // jarima maydoni
       g.fillStyle = COLORS.chalk;
-      g.beginPath(); g.arc(px(0), pz(SPOT_Z), 5, 0, Math.PI * 2); g.fill();  // penalti nuqtasi
+      g.beginPath(); g.arc(px(0), pz(SPOT_Z), 8, 0, Math.PI * 2); g.fill();  // penalti nuqtasi
       g.beginPath();
       g.ellipse(px(0), pz(SPOT_Z), (9.15 / (X1 - X0)) * W, (9.15 / (Z1 - Z0)) * H, 0, Math.asin(5.5 / 9.15), Math.PI - Math.asin(5.5 / 9.15));
       g.stroke();
     });
-    const pitch = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0, Z1 - Z0), new THREE.MeshLambertMaterial({ map: tex }));
+    const pitch = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0, Z1 - Z0), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95 }));
     pitch.rotation.x = -Math.PI / 2;
     pitch.position.set(0, 0, (Z0 + Z1) / 2);
     pitch.receiveShadow = true;
     this.scene.add(pitch);
+    // Yaqin o'tlar: chiziqlar ustini yopmaydi
+    let seed = 9;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    this.scene.add(grassField(7000, (o, c) => {
+      const z = -4 + rnd() * 17, band = Math.floor(((z - Z0) / (Z1 - Z0)) * 16) % 2;
+      o.position.set((rnd() - 0.5) * 17, -0.012, z); o.rotation.y = rnd() * 6.28; o.scale.setScalar(0.35 + rnd() * 0.35);
+      if (Math.abs(z) < 0.12 || Math.abs(z - 5.5) < 0.12 || Math.hypot(o.position.x, z - SPOT_Z) < 0.3) o.scale.setScalar(0.0001);
+      c.setHSL(0.32 + rnd() * 0.03, 0.5, (band ? 0.19 : 0.23) + rnd() * 0.05);
+    }));
   }
 
-  /** Tribuna, muxlislar (bitta InstancedMesh) va projektor minoralari */
+  /** Tribuna, muxlislar (InstancedMesh qatlamlari), tom va projektor minoralari */
   private buildStands() {
-    const ROWS = 9;
-    const stepMat = [new THREE.MeshLambertMaterial({ color: 0x343c52 }), new THREE.MeshLambertMaterial({ color: 0x2b3245 })];
-    for (let r = 0; r < ROWS; r++) {
-      const step = new THREE.Mesh(new THREE.BoxGeometry(72, 0.72 * (r + 1), 0.95), stepMat[r % 2]);
-      step.position.set(0, (0.72 * (r + 1)) / 2, -15 - r * 0.95);
-      this.scene.add(step);
+    const s = this.scene, BAYS = 7, SEATS = 14, ROWS = 9;
+    const add = (list: THREE.InstancedMesh[]) => list.forEach(m => { m.castShadow = m.receiveShadow = false; s.add(m); });
+    add(models.instanced('StandBay', BAYS, (i, o) => { o.position.set((i - 3) * 8, 0, -15); }));
+    add(models.instanced('RoofBay', BAYS, (i, o) => { o.position.set((i - 3) * 8, 9.6, -14.6); }));
+    const boards = ['BoardA', 'BoardB', 'BoardC'];
+    for (let i = 0; i < 9; i++) {
+      const b = models.get(boards[i % 3]);
+      b.position.set((i - 4) * 6.05, 0, -9);
+      s.add(b);
     }
-    // Reklama bortigi: maydon va tribuna orasidagi chiziq
-    const board = new THREE.Mesh(new THREE.BoxGeometry(60, 0.8, 0.15), new THREE.MeshLambertMaterial({ color: COLORS.ink }));
-    board.position.set(0, 0.4, -9);
-    this.scene.add(board);
-
-    const palette = [COLORS.ink, COLORS.pen, 0xf4f7f2, 0xe9a86b, 0x2f7d3a, 0x6b7bb3, 0xd9d9d9];
-    const count = 900;
-    const crowd = new THREE.InstancedMesh(new THREE.BoxGeometry(0.42, 0.62, 0.3), new THREE.MeshLambertMaterial(), count);
-    const m = new THREE.Matrix4(); const c = new THREE.Color();
-    for (let i = 0; i < count; i++) {
-      const row = i % ROWS, col = Math.floor(i / ROWS);
-      const x = -32 + col * 0.64 + (row % 2) * 0.3;
-      const y = 0.72 * (row + 1) + 0.31;
-      const z = -15 - row * 0.95;
-      m.makeTranslation(x, y, z);
-      crowd.setMatrixAt(i, m);
-      crowd.setColorAt(i, c.setHex(palette[(i * 7 + row * 3) % palette.length]));
-    }
-    crowd.instanceMatrix.needsUpdate = true;
-    this.scene.add(crowd);
-
     for (const side of [-1, 1]) {
-      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.25, 22), new THREE.MeshLambertMaterial({ color: 0x3a3f4d }));
-      pole.position.set(side * 26, 11, -16);
-      const lamp = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.6, 0.4), new THREE.MeshBasicMaterial({ color: 0xfff3d6 }));
-      lamp.position.set(side * 26, 22, -15.8);
-      this.scene.add(pole, lamp);
+      const mast = models.get('Mast');
+      mast.position.set(side * 27, 0, -17);
+      mast.rotation.y = -side * 0.5;
+      s.add(mast);
     }
+
+    // O'rindiqlar va muxlislar: har uchinchi o'rindiq atrofida bo'sh joy, kimdir qo'lini ko'targan
+    let seed = 21;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    const pick = (list: number[]) => list[Math.floor(rnd() * list.length)];
+    interface Fan { x: number; y: number; z: number; turn: number; k: number; shirt: number; skin: number; hair: number }
+    const seats: THREE.Vector3[] = [], calm: Fan[] = [], wild: Fan[] = [];
+    for (let b = 0; b < BAYS; b++) for (let r = 0; r < ROWS; r++) for (let c = 0; c < SEATS; c++) {
+      const x = (b - 3) * 8 - 3.72 + c * 0.51, y = 0.72 * (r + 1), z = -15 - r * 0.95 + 0.05;
+      seats.push(new THREE.Vector3(x, y, z));
+      if (rnd() < 0.2) continue;
+      (rnd() < 0.24 ? wild : calm).push({
+        x: x + (rnd() - 0.5) * 0.06, y: y + 0.3 + rnd() * 0.04, z: z + 0.06, turn: -x * 0.012 + (rnd() - 0.5) * 0.4, k: 0.9 + rnd() * 0.2,
+        shirt: pick([0x1f3a93, 0x1f3a93, 0xc8312b, 0xc8312b, 0xd9d6cb, 0xc98a1f, 0x2f7d3a, 0x6b7bb3, 0x39414f]),
+        skin: pick([0xd9a47c, 0xe3b48e, 0xc48c62, 0xcf986e]), hair: pick([0x1d1410, 0x2c1a11, 0x15100d, 0x4a2f1d, 0x8d867c]),
+      });
+    }
+    // Tribuna maydondan qorong'iroq: ko'z avval darvozabon va to'pga tushadi
+    const dusk = (hex: number) => new THREE.Color(hex).multiplyScalar(0.55);
+    add(models.instanced('Seat', seats.length, (i, o) => { o.position.copy(seats[i]); return i % SEATS < SEATS / 2 ? dusk(0x2b4aa8) : dusk(0x31539f); }));
+    for (const [name, list] of [['FanA', calm], ['FanB', wild]] as const) for (const [layer, key] of [['Shirt', 'shirt'], ['Skin', 'skin'], ['Hair', 'hair']] as const)
+      add(models.instanced(name + layer, list.length, (i, o) => { const f = list[i]; o.position.set(f.x, f.y, f.z); o.rotation.y = f.turn; o.scale.setScalar(f.k); return dusk(f[key]); }));
   }
 
   private buildGoal() {
-    const white = new THREE.MeshLambertMaterial({ color: 0xffffff });
-    const post = (len: number) => new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, len, 12), white);
-    const l = post(GOAL_H); l.position.set(-GOAL_W / 2, GOAL_H / 2, 0);
-    const r = post(GOAL_H); r.position.set(GOAL_W / 2, GOAL_H / 2, 0);
-    const bar = post(GOAL_W + 0.12); bar.rotation.z = Math.PI / 2; bar.position.set(0, GOAL_H, 0);
-    for (const p of [l, r, bar]) p.castShadow = true;
-    this.scene.add(l, r, bar);
+    this.scene.add(models.get('Goal'));
 
     // To'r: chiziqlar to'ri (orqa, ikki yon, tepa)
     const pts: number[] = [];
     const seg = (a: number[], b: number[]) => pts.push(...a, ...b);
-    const step = 0.3;
+    const step = 0.15;
     for (let x = -GOAL_W / 2; x <= GOAL_W / 2 + 1e-6; x += step) { seg([x, 0, -NET_DEPTH], [x, GOAL_H, -NET_DEPTH]); seg([x, GOAL_H, 0], [x, GOAL_H, -NET_DEPTH]); }
     for (let y = 0; y <= GOAL_H + 1e-6; y += step) {
       seg([-GOAL_W / 2, y, -NET_DEPTH], [GOAL_W / 2, y, -NET_DEPTH]);
@@ -179,27 +194,17 @@ export class PenaltyScene {
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-    this.net.add(new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: 0xe8ecf2, transparent: true, opacity: 0.55 })));
+    this.net.add(new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: 0xe8ecf2, transparent: true, opacity: 0.42 })));
     this.scene.add(this.net);
   }
 
-  /** Darvozabon: qizil qalam rangidagi forma, bo'g'imli figura (keeper.ts) */
   private buildKeeper() {
-    this.keeper = new Keeper({ kit: COLORS.pen, shorts: COLORS.shorts, skin: COLORS.skin, hair: 0x2a1d14, glove: 0xd7f25a, boot: 0x111111, sock: COLORS.pen });
-    this.keeper.root.traverse(o => { o.castShadow = true; });
+    this.keeper = new Keeper();
     this.scene.add(this.keeper.root);
   }
 
   private buildBall() {
-    const tex = canvasTexture(256, 128, g => {
-      g.fillStyle = '#ffffff'; g.fillRect(0, 0, 256, 128);
-      g.fillStyle = '#1F3A93';
-      const spots = [[20, 30], [84, 64], [148, 30], [212, 64], [52, 100], [180, 100], [116, 100], [244, 20]];
-      for (const [x, y] of spots) { g.beginPath(); g.arc(x, y, 13, 0, Math.PI * 2); g.fill(); }
-    });
-    const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.11, 24, 16), new THREE.MeshLambertMaterial({ map: tex }));
-    mesh.castShadow = true;
-    this.ball.add(mesh);
+    this.ball.add(models.get('Ball'));
     this.scene.add(this.ball);
   }
 
@@ -286,10 +291,13 @@ export class PenaltyScene {
     gsap.killTweensOf([this.ball.position, this.net.scale, this.camera.position]);
     this.scene.traverse(o => {
       const mesh = o as THREE.Mesh;
-      mesh.geometry?.dispose?.();
+      if (mesh.geometry && !isShared(mesh.geometry)) mesh.geometry.dispose();
+      if (mesh instanceof THREE.InstancedMesh) mesh.dispose();
       const mat = mesh.material as THREE.Material | THREE.Material[] | undefined;
-      (Array.isArray(mat) ? mat : mat ? [mat] : []).forEach(m => { (m as THREE.MeshLambertMaterial).map?.dispose(); m.dispose(); });
+      (Array.isArray(mat) ? mat : mat ? [mat] : []).forEach(m => { if (!isShared(m)) { (m as THREE.MeshStandardMaterial).map?.dispose(); m.dispose(); } });
     });
+    models.release();
+    this.scene.environment?.dispose();
     (this.scene.background as THREE.Texture | null)?.dispose?.();
     this.renderer.dispose();
   }

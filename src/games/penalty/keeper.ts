@@ -1,12 +1,19 @@
 /**
- * Darvozabon: bo'g'imli past poligonli figura (son markazi, gavda, elka–tirsak, son–tizza) va GSAP harakatlari.
+ * Darvozabon: yaxlit egiladigan gavda (bo'g'imlari: son markazi, gavda, elka–tirsak, son–tizza) va GSAP harakatlari.
  * Tayyor turish: tizzalar bukilgan, gavda oldinga egilgan, qo'llar ochiq. Sakrash: cho'kish → itarilish →
  * gavda og'irlik markazi (son) atrofida yotiq holatga keladi, qo'llar to'p tomonga cho'ziladi → yonbosh qo'nish.
  */
 import * as THREE from 'three';
 import gsap from 'gsap';
+import { Body } from '../common/body';
+import { models } from './models';
 
-const HIP_READY = 0.86;
+const HIP_READY = 0.925;
+/** Bo'g'imlar va suyak uzunligi: modeldagidek (scripts/blender/people.py, keeper) */
+const SHOULDER: [number, number] = [0.225, 0.545], HIP: [number, number] = [0.1, -0.1];
+const UPPER = 0.33, FORE = 0.32, THIGH = 0.46, SHIN = 0.41;
+
+const X = new THREE.Vector3(1, 0, 0);
 
 interface Limb { upper: THREE.Group; lower: THREE.Group }
 
@@ -18,57 +25,47 @@ export class Keeper {
   private legs: [Limb, Limb];
   private idle?: gsap.core.Timeline;
 
-  constructor(colors: { kit: number; shorts: number; skin: number; hair: number; glove: number; boot: number; sock: number }) {
-    const mat = (color: number) => new THREE.MeshLambertMaterial({ color });
-    const kit = mat(colors.kit), shorts = mat(colors.shorts), skin = mat(colors.skin);
-    const glove = mat(colors.glove), boot = mat(colors.boot), sock = mat(colors.sock), hair = mat(colors.hair);
-    const mesh = (geo: THREE.BufferGeometry, m: THREE.Material, parent: THREE.Object3D, x = 0, y = 0, z = 0) => {
-      const o = new THREE.Mesh(geo, m);
-      o.position.set(x, y, z);
-      o.castShadow = true;
-      parent.add(o);
-      return o;
-    };
-    /** Bo'g'im: pivot guruhi va undan pastga osilgan kapsula */
-    const segment = (parent: THREE.Object3D, x: number, y: number, len: number, r: number, m: THREE.Material) => {
-      const g = new THREE.Group();
-      g.position.set(x, y, 0);
-      mesh(new THREE.CapsuleGeometry(r, len, 4, 10), m, g, 0, -len / 2 - r * 0.5);
-      parent.add(g);
-      return g;
-    };
+  private body = new Body(models, 'KeeperBody', { shoulder: SHOULDER, upper: UPPER, hip: HIP, thigh: THIGH });
+  private gloves = [models.get('KeeperGloveA'), models.get('KeeperGloveB')];
+  private boots = [models.get('KeeperBoot'), models.get('KeeperBoot')];
+  private a = new THREE.Vector3(); private b = new THREE.Vector3(); private c = new THREE.Vector3(); private q = new THREE.Quaternion();
+  private foot = new THREE.Quaternion();
 
-    this.root.add(this.hips);
+  constructor() {
+    this.root.add(this.hips, this.body.root, ...this.gloves, ...this.boots);
     this.hips.add(this.torso);
-
-    // Gavda: yelka tomonga kengayadigan ko'krak, kalta shim
-    mesh(new THREE.CylinderGeometry(0.25, 0.19, 0.56, 12), kit, this.torso, 0, 0.3);
-    mesh(new THREE.CapsuleGeometry(0.1, 0.4, 4, 10), kit, this.torso, 0, 0.56).rotation.z = Math.PI / 2;
-    mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.2, 12), shorts, this.hips, 0, -0.04);
-    // Bo'yin, bosh, soch
-    mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.08, 8), skin, this.torso, 0, 0.66);
-    const head = mesh(new THREE.SphereGeometry(0.12, 18, 14), skin, this.torso, 0, 0.8);
-    head.scale.set(0.92, 1.08, 1);
-    const cap = mesh(new THREE.SphereGeometry(0.125, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2.1), hair, this.torso, 0, 0.82, -0.01);
-    cap.scale.set(0.95, 1.05, 1.02);
-
-    // Qo'llar: yelka → tirsak, katta qo'lqoplar
-    const arm = (sx: number): Limb => {
-      const upper = segment(this.torso, sx * 0.29, 0.55, 0.22, 0.055, kit);
-      const lower = segment(upper, 0, -0.33, 0.2, 0.05, kit);
-      mesh(new THREE.BoxGeometry(0.11, 0.15, 0.07), glove, lower, 0, -0.38);
-      return { upper, lower };
-    };
-    // Oyoqlar: son → tizza, getr va butsa
-    const leg = (sx: number): Limb => {
-      const upper = segment(this.hips, sx * 0.11, -0.1, 0.32, 0.075, shorts);
-      const lower = segment(upper, 0, -0.46, 0.3, 0.06, sock);
-      mesh(new THREE.BoxGeometry(0.1, 0.07, 0.22), boot, lower, 0, -0.44, 0.05);
-      return { upper, lower };
-    };
-    this.arms = [arm(-1), arm(1)];
-    this.legs = [leg(-1), leg(1)];
+    const head = models.get('KeeperHead');
+    head.position.set(0, 0.665, -0.008);
+    head.rotation.x = -0.26; // gavda egilganda ham zarbachiga qaraydi
+    this.torso.add(head);
+    /** Bo'g'im: burilish markazlari; ko'rinadigan gavda update() da shularga ergashadi */
+    const joint = (parent: THREE.Object3D, x: number, y: number) => { const g = new THREE.Group(); g.position.set(x, y, 0); parent.add(g); return g; };
+    const limb = (parent: THREE.Object3D, x: number, y: number, len: number): Limb => { const upper = joint(parent, x, y); return { upper, lower: joint(upper, 0, -len) }; };
+    this.arms = [limb(this.torso, -SHOULDER[0], SHOULDER[1], UPPER), limb(this.torso, SHOULDER[0], SHOULDER[1], UPPER)];
+    this.legs = [limb(this.hips, -HIP[0], HIP[1], THIGH), limb(this.hips, HIP[0], HIP[1], THIGH)];
     this.ready(true);
+  }
+
+  /** Har kadrda: bo'g'imlar holatini yaxlit gavdaga ko'chiradi */
+  update() {
+    const { body, a, b, c, q } = this;
+    this.hips.updateMatrix(); this.torso.updateMatrix();
+    body.pelvis.position.copy(this.hips.position); body.pelvis.quaternion.copy(this.hips.quaternion);
+    body.chest.position.copy(this.hips.position).add(a.copy(this.torso.position).applyQuaternion(this.hips.quaternion));
+    body.chest.quaternion.copy(this.hips.quaternion).multiply(this.torso.quaternion);
+    const chain = (l: Limb, base: THREE.Bone, low: number) => {
+      a.copy(l.upper.position).applyQuaternion(base.quaternion).add(base.position);
+      q.copy(base.quaternion).multiply(l.upper.quaternion);
+      b.copy(l.lower.position).applyQuaternion(q).add(a);
+      q.multiply(l.lower.quaternion);
+      c.set(0, -low, 0).applyQuaternion(q).add(b);
+    };
+    this.arms.forEach((l, i) => { chain(l, body.chest, FORE); body.arm(i, a, b, c); this.gloves[i].position.copy(c); this.gloves[i].quaternion.copy(q); });
+    this.legs.forEach((l, i) => { chain(l, body.pelvis, SHIN); body.leg(i, a, b, c); this.boots[i].position.copy(c); 
+      // Tik turganda tovon yerga tekis bosiladi, sakrashda oyoq uchi cho'ziladi
+      const flat = Math.max(0, 1 - Math.abs(this.hips.rotation.z));
+      this.boots[i].quaternion.copy(q).multiply(this.foot.setFromAxisAngle(X, -(l.upper.rotation.x + l.lower.rotation.x) * flat));
+    });
   }
 
   /** Tayyor turish pozasi (darhol yoki silliq) */
@@ -160,6 +157,7 @@ export class Keeper {
 
   dispose() {
     this.idle?.kill();
+    this.body.dispose();
     gsap.killTweensOf(this.targets());
   }
 }

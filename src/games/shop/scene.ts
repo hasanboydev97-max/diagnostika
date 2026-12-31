@@ -6,7 +6,11 @@ import * as THREE from 'three';
 import gsap from 'gsap';
 import { som, type Order } from './engine';
 import { MONEY_STYLE } from './money';
-import { ProductStore, canvasTexture } from './products';
+import { canvasTexture } from '../common/canvas';
+import { isShared, skyEnvironment } from '../common/models';
+import { steady } from '../common/steady';
+import { models, people } from './models';
+import { product } from './products';
 import { Customer, LOOKS } from './customer';
 
 const TOP = 0.95;
@@ -21,7 +25,6 @@ export class ShopScene {
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
   private camera = new THREE.PerspectiveCamera(34, 1, 0.1, 60);
-  private store = new ProductStore();
   private customers: Customer[];
   private current: Customer | null = null;
   private goods: THREE.Object3D[] = [];
@@ -50,9 +53,13 @@ export class ShopScene {
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.buildRoom();
     this.buildCounter();
-    this.bag = this.buildBag();
+    this.bag = models.get('Bag');
+    this.bag.visible = false;
+    this.scene.add(this.bag);
     this.customers = LOOKS.map(l => { const c = new Customer(l); c.root.position.z = STAND_Z; this.scene.add(c.root); return c; });
+    const even = steady(this.renderer);
     const loop = (now: number) => {
+      even(now);
       if (this.disposed) return;
       const dt = Math.min(0.05, (now - (this.last || now)) / 1000);
       this.last = now;
@@ -97,13 +104,15 @@ export class ShopScene {
     const s = this.scene;
     const std = (color: number, roughness = 0.9) => new THREE.MeshStandardMaterial({ color, roughness });
     s.background = new THREE.Color(0xf1e4cb);
-    s.add(new THREE.HemisphereLight(0xfff6e6, 0x9a7a58, 1.55));
-    const key = new THREE.DirectionalLight(0xfff0d6, 2.3);
+    s.add(new THREE.HemisphereLight(0xfff6e6, 0x9a7a58, 0.55));
+    s.environment = skyEnvironment(this.renderer, 0xfff1d8, 0xf0e0c4, 0x8a6238);
+    s.environmentIntensity = 0.45;
+    const key = new THREE.DirectionalLight(0xffedd0, 2.5);
     key.position.set(-2.6, 4.4, 3.4);
     key.target.position.set(0, 0.9, -0.4);
     key.castShadow = true;
     key.shadow.mapSize.set(2048, 2048);
-    key.shadow.radius = 5; key.shadow.bias = -0.0005; key.shadow.normalBias = 0.015;
+    key.shadow.radius = 5; key.shadow.bias = -0.0005; key.shadow.normalBias = 0.02;
     Object.assign(key.shadow.camera, { left: -4, right: 4, top: 2.6, bottom: -2.6, near: 0.5, far: 11 });
     s.add(key, key.target);
 
@@ -116,125 +125,68 @@ export class ShopScene {
 
     // Eshik (o'ngda) va deraza (chapda): ko'cha yorug'i
     const street = canvasTexture(256, 256, g => {
+      g.filter = 'blur(2.5px)'; // ko'cha fokusdan tashqarida
       const sky = g.createLinearGradient(0, 0, 0, 256);
       sky.addColorStop(0, '#8FC6EC'); sky.addColorStop(0.6, '#DDEFF6'); sky.addColorStop(0.61, '#9DB87A'); sky.addColorStop(1, '#C9BC9C');
       g.fillStyle = sky; g.fillRect(0, 0, 256, 256);
       for (const [x, r] of [[50, 40], [120, 30], [205, 46]]) { g.fillStyle = '#6E4B30'; g.fillRect(x - 4, 130, 8, 50); g.fillStyle = '#5E9445'; g.beginPath(); g.arc(x, 120, r, 0, 7); g.fill(); g.fillStyle = '#79AE58'; g.beginPath(); g.arc(x - r * 0.25, 108, r * 0.6, 0, 7); g.fill(); }
     });
     const view = new THREE.MeshBasicMaterial({ map: street });
-    const frame = std(0x7a4f2e, 0.6);
-    for (const [x, y, w, h] of [[-3.55, 1.55, 1.5, 1.35], [3.55, 1.12, 1.1, 2.24]]) {
-      this.box(w, h, 0.02, view, x, y, -2.68).castShadow = false;
-      for (const k of [-1, 1]) { this.box(0.08, h + 0.08, 0.1, frame, x + (k * w) / 2, y, -2.64); this.box(w + 0.16, 0.08, 0.1, frame, x, y + (k * h) / 2, -2.64); }
-      this.box(0.045, h, 0.05, frame, x, y, -2.65);
-      this.box(w, 0.045, 0.05, frame, x, y + h * 0.12, -2.65);
+    for (const [name, x, y, w, h] of [['Window', -3.55, 1.55, 1.5, 1.35], ['Door', 3.55, 1.12, 1.1, 2.24]] as const) {
+      this.box(w, h, 0.02, view, x, y, -2.69).castShadow = false;
+      const m = models.get(name);
+      m.position.set(x, y, -2.67);
+      s.add(m);
     }
 
-    // Javonlar va ulardagi mollar
-    const shelfWood = new THREE.MeshStandardMaterial({ map: this.wood('#A8713F', '#6B4221', 2, 0.4), roughness: 0.65 });
-    const back = std(0xe2c79c);
+    // Javonlar va ulardagi mollar: har tokcha uch bo'lak, bir xil mollar qatori — haqiqiy do'kondagidek
     let seed = 7;
     const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-    const palette = [0xc8403a, 0x2f7fc4, 0xf0b73a, 0x3f8f5b, 0xe9e2d2, 0x8a4f9b, 0xe57e33, 0x4bb0a8];
-    const cans: { x: number; y: number; z: number; c: number }[] = [], packs: { x: number; y: number; z: number; w: number; h: number; c: number }[] = [], jars: { x: number; y: number; z: number; c: number }[] = [];
+    const palette = [0xc8403a, 0x2f7fc4, 0xf0b73a, 0x3f8f5b, 0xf3ead6, 0x8a4f9b, 0xe57e33, 0x4bb0a8], jams = [0xb3202a, 0xe08a1e, 0x6b1f3a, 0xd9a92c];
+    /** Model nomi, qatordagi soni, oraligi */
+    const kinds = [['ShCan', 5, 0.093], ['ShBox', 4, 0.122], ['ShJar', 4, 0.115], ['ShBottle', 5, 0.092], ['ShBag', 3, 0.155], ['ShTea', 4, 0.12]] as const;
+    const stock = new Map<string, { x: number; y: number; z: number; turn: number; c: number }[]>();
     for (const cx of [-1.72, 0, 1.72]) {
-      this.box(1.66, 2.3, 0.03, back, cx, 1.2, -2.66);
-      for (const k of [-1, 1]) this.box(0.045, 2.36, 0.36, shelfWood, cx + k * 0.83, 1.2, -2.5);
-      for (let r = 0; r < 5; r++) {
-        const y = 0.32 + r * 0.49;
-        this.box(1.64, 0.035, 0.36, shelfWood, cx, y, -2.5);
-        // Har tokcha 3 bo'lak: bir xil mollar qatori — haqiqiy do'kondagidek
-        for (let b = 0; b < 3; b++) {
-          const x0 = cx - 0.75 + b * 0.51, kind = Math.floor(rnd() * 3), c = palette[Math.floor(rnd() * palette.length)];
-          if (r === 4) continue;
-          if (kind === 0) for (let i = 0; i < 5; i++) cans.push({ x: x0 + 0.05 + i * 0.093, y: y + 0.083, z: -2.42, c });
-          else if (kind === 1) { const w = 0.115, h = 0.19 + rnd() * 0.09; for (let i = 0; i < 4; i++) packs.push({ x: x0 + 0.06 + i * 0.122, y: y + 0.018 + h / 2, z: -2.44, w, h, c }); }
-          else for (let i = 0; i < 4; i++) jars.push({ x: x0 + 0.06 + i * 0.118, y: y + 0.018, z: -2.43, c });
-        }
+      const bay = models.get('ShelfBay');
+      bay.position.set(cx, 0, -2.5);
+      bay.traverse(o => { o.castShadow = false; });
+      s.add(bay);
+      for (let r = 0; r < 4; r++) for (let b = 0; b < 3; b++) {
+        const [name, n, gap] = kinds[Math.floor(rnd() * kinds.length)], list = stock.get(name) ?? [];
+        const c = name === 'ShJar' ? jams[Math.floor(rnd() * jams.length)] : palette[Math.floor(rnd() * palette.length)];
+        const x0 = cx - 0.52 + b * 0.52 - ((n - 1) * gap) / 2;
+        for (let i = 0; i < n; i++) list.push({ x: x0 + i * gap, y: 0.338 + r * 0.49, z: -2.44, turn: (rnd() - 0.5) * 0.16, c });
+        stock.set(name, list);
       }
     }
-    const o = new THREE.Object3D(); const col = new THREE.Color();
-    const instanced = <T extends { x: number; y: number; z: number; c: number }>(geo: THREE.BufferGeometry, m: THREE.Material, list: T[], scale?: (t: T) => [number, number, number], tint = true) => {
-      const mesh = new THREE.InstancedMesh(geo, m, list.length);
-      list.forEach((t, i) => {
-        o.position.set(t.x, t.y, t.z); o.scale.set(...(scale?.(t) ?? [1, 1, 1])); o.updateMatrix();
-        mesh.setMatrixAt(i, o.matrix);
-        if (tint) mesh.setColorAt(i, col.setHex(t.c));
-      });
-      mesh.castShadow = mesh.receiveShadow = true;
-      s.add(mesh);
-    };
-    const strip = canvasTexture(64, 64, g => { g.fillStyle = '#fff'; g.fillRect(0, 0, 64, 64); g.fillStyle = 'rgba(255,255,255,1)'; g.fillRect(0, 0, 64, 64); g.fillStyle = 'rgba(40,30,20,.28)'; g.fillRect(0, 22, 64, 3); g.fillRect(0, 44, 64, 3); g.fillStyle = 'rgba(40,30,20,.4)'; g.fillRect(14, 30, 36, 6); });
-    instanced(new THREE.CylinderGeometry(0.041, 0.041, 0.13, 18), new THREE.MeshStandardMaterial({ map: strip, roughness: 0.35 }), cans);
-    instanced(new THREE.BoxGeometry(1, 1, 0.09), new THREE.MeshStandardMaterial({ map: strip, roughness: 0.7 }), packs, p => [p.w, p.h, 1]);
-    instanced(new THREE.LatheGeometry([[0.001, 0], [0.047, 0], [0.05, 0.01], [0.05, 0.12], [0.038, 0.145], [0.001, 0.145]].map(p => new THREE.Vector2(p[0], p[1])), 20), std(0xffffff, 0.2), jars);
-    instanced(new THREE.CylinderGeometry(0.041, 0.041, 0.025, 18), std(0xd6d2c8, 0.4), jars.map(j => ({ ...j, y: j.y + 0.157 })), undefined, false);
+    // Soyasi modelga singdirilgan: soya xaritasiga qayta chizilmaydi
+    stock.forEach((list, name) => models.instanced(name, list.length, (i, o) => { const t = list[i]; o.position.set(t.x, t.y, t.z); o.rotation.y = t.turn; return t.c; })
+      .forEach(m => { m.castShadow = false; s.add(m); }));
 
-    // Peshlavha
-    const sign = canvasTexture(1024, 160, g => {
-      g.fillStyle = '#1E6B52'; g.fillRect(0, 0, 1024, 160); g.strokeStyle = '#F2D48B'; g.lineWidth = 6; g.strokeRect(12, 12, 1000, 136);
-      g.fillStyle = '#FFF6DF'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '800 88px system-ui, sans-serif'; g.fillText("DO'KONCHA", 512, 84);
-    });
-    const plain = std(0x1e6b52);
-    this.box(2.3, 0.36, 0.06, [plain, plain, plain, plain, new THREE.MeshStandardMaterial({ map: sign, roughness: 0.6 }), plain], 0, 2.62, -2.44);
-    // Osma chiroqlar
+    // Peshlavha va osma chiroqlar
+    const sign = models.get('Sign');
+    sign.position.set(0, 2.62, -2.44);
+    s.add(sign);
     for (const x of [-2.4, 0, 2.4]) {
-      this.box(0.012, 1, 0.012, std(0x2b2b2b), x, 3.25, -1.3).castShadow = false;
-      const shade = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.17, 28, 1, true), new THREE.MeshStandardMaterial({ color: 0x1e6b52, side: THREE.DoubleSide, roughness: 0.5 }));
-      shade.position.set(x, 2.75, -1.3);
-      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.055, 16, 12), new THREE.MeshBasicMaterial({ color: 0xfff1c4 }));
-      bulb.position.set(x, 2.69, -1.3);
-      s.add(shade, bulb);
+      const lamp = models.get('Lamp'), glow = new THREE.PointLight(0xffd9a0, 1.1, 3.2, 1.6);
+      lamp.position.set(x, 3.75, -1.3);
+      glow.position.set(x, 2.55, -1.4);
+      s.add(lamp, glow);
     }
   }
 
   private buildCounter() {
-    const std = (color: number, roughness = 0.6, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
-    const top = new THREE.MeshStandardMaterial({ map: this.wood('#C98F55', '#8A5A2E', 5, 1), roughness: 0.42 });
-    this.box(12, 0.06, 1.15, top, 0, TOP - 0.03, 0.32);
-    this.box(12, 0.9, 0.9, std(0x8b5a34, 0.8), 0, 0.45, 0.32);
+    const s = this.scene;
+    models.instanced('Counter', 8, (i, o) => { o.position.set(i - 3.5, TOP, 0.32); }).forEach(m => { m.castShadow = false; s.add(m); });
     // Yashil gilamcha: pul qo'yiladigan joy
-    const mat = this.box(0.52, 0.006, 0.2, std(0x2c6e57, 0.95), CASH.x, TOP + 0.003, CASH.z);
+    const mat = this.box(0.52, 0.006, 0.2, new THREE.MeshStandardMaterial({ color: 0x2c6e57, roughness: 0.95 }), CASH.x, TOP + 0.003, CASH.z);
     mat.castShadow = false;
 
-    // Kassa apparati
-    const till = new THREE.Group();
-    const body = std(0x39414f, 0.45), light = std(0xdfe3e8, 0.5);
-    this.box(0.34, 0.11, 0.3, body, 0, 0.055, 0, till);
-    const slope = this.box(0.32, 0.06, 0.24, light, 0, 0.14, 0.01, till); slope.rotation.x = 0.35;
-    const keys = new THREE.InstancedMesh(new THREE.BoxGeometry(0.032, 0.014, 0.028), std(0xf6f4ee), 15);
-    const o = new THREE.Object3D();
-    for (let i = 0; i < 15; i++) { const z = -0.035 + Math.floor(i / 5) * 0.042; o.position.set(-0.1 + (i % 5) * 0.045, 0.176 - z * 0.36, z + 0.02); o.rotation.x = 0.35; o.updateMatrix(); keys.setMatrixAt(i, o.matrix); }
-    till.add(keys);
-    this.box(0.24, 0.1, 0.03, body, 0, 0.27, -0.12, till);
-    this.box(0.03, 0.12, 0.03, body, 0, 0.18, -0.12, till);
-    this.box(0.2, 0.065, 0.004, new THREE.MeshStandardMaterial({ color: 0x0f2a22, emissive: 0x1d8f63, emissiveIntensity: 0.55 }), 0, 0.27, -0.103, till);
-    till.position.set(1.12, TOP, 0.3); till.rotation.y = -0.45;
-    this.scene.add(till);
-
-    // Tarozi
-    const scale = new THREE.Group();
-    this.box(0.27, 0.07, 0.25, light, 0, 0.035, 0, scale);
-    const pan = new THREE.Mesh(new THREE.LatheGeometry([[0.001, 0.012], [0.12, 0.012], [0.148, 0.034], [0.151, 0.03], [0.123, 0], [0.001, 0]].map(p => new THREE.Vector2(p[0], p[1])), 40), new THREE.MeshStandardMaterial({ color: 0xc9ced6, metalness: 0.75, roughness: 0.28, side: THREE.DoubleSide }));
-    pan.position.y = 0.085; pan.castShadow = pan.receiveShadow = true;
-    scale.add(pan);
-    scale.position.set(-1.14, TOP, 0.22); scale.rotation.y = 0.4;
-    this.scene.add(scale);
-  }
-
-  private buildBag() {
-    const g = new THREE.Group();
-    const kraft = new THREE.MeshStandardMaterial({ color: 0xc89b66, roughness: 0.95, side: THREE.DoubleSide });
-    const w = 0.24, h = 0.27, d = 0.14;
-    for (const k of [-1, 1]) {
-      const f = new THREE.Mesh(new THREE.PlaneGeometry(w, h), kraft); f.position.set(0, h / 2, (k * d) / 2);
-      const e = new THREE.Mesh(new THREE.PlaneGeometry(d, h), kraft); e.position.set((k * w) / 2, h / 2, 0); e.rotation.y = Math.PI / 2;
-      const handle = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.005, 8, 20, Math.PI), new THREE.MeshStandardMaterial({ color: 0x8a5f34, roughness: 0.9 })); handle.position.set(0, h, (k * d) / 2);
-      for (const m of [f, e, handle]) { m.castShadow = m.receiveShadow = true; g.add(m); }
+    for (const [name, x, z, turn] of [['Till', 1.12, 0.3, -0.45], ['Scale', -1.14, 0.22, 0.4], ['Crate', -1.85, 0.1, 0.25]] as const) {
+      const m = models.get(name);
+      m.position.set(x, TOP, z); m.rotation.y = turn;
+      s.add(m);
     }
-    g.visible = false;
-    this.scene.add(g);
-    return g;
   }
 
   private priceTag(price: number) {
@@ -333,7 +285,7 @@ export class ShopScene {
         const place = this.v.set(x, TOP + 0.13, BUY_Z).clone();
         tl.to(c.target, { x: place.x, y: place.y, z: place.z, duration: li ? 0.3 : 0.01 }, at).to(c.state, { reach: 1, duration: 0.3, ease: 'power2.out' }, at);
         for (let i = 0; i < l.qty; i++) {
-          const g = this.store.get(l.product);
+          const g = product(l.product);
           const [ox, oz] = l.qty === 1 ? [0, 0] : COPIES[i];
           g.position.set(x * 0.6, TOP + 0.24, -0.2);
           g.scale.setScalar(0.001);
@@ -464,12 +416,14 @@ export class ShopScene {
     this.reset();
     const free = (root: THREE.Object3D) => root.traverse(o => {
       const mesh = o as THREE.Mesh;
-      mesh.geometry?.dispose?.();
+      if (mesh.geometry && !isShared(mesh.geometry)) mesh.geometry.dispose();
+      if (mesh instanceof THREE.InstancedMesh) mesh.dispose();
       const mat = mesh.material as THREE.Material | THREE.Material[] | undefined;
-      (Array.isArray(mat) ? mat : mat ? [mat] : []).forEach(m => { (m as THREE.MeshStandardMaterial).map?.dispose(); m.dispose(); });
+      (Array.isArray(mat) ? mat : mat ? [mat] : []).forEach(m => { if (!isShared(m)) { (m as THREE.MeshStandardMaterial).map?.dispose(); m.dispose(); } });
     });
     free(this.scene);
-    this.store.all().forEach(free);
+    models.release(); people.release();
+    this.scene.environment?.dispose();
     this.noteTex.forEach(t => t.dispose());
     this.renderer.dispose();
   }
